@@ -3,7 +3,7 @@
 > 這份文件是所有 spec、plan、tasks 與實作都必須遵守的原則。
 > AI 代理或人類開發者在任何階段發現衝突時，以本文件為準；要改原則，先改這份文件並寫下原因。
 
-版本：1.0.0 · 制定日期：2026-12-10 · 擁有者：Hannah
+版本：3.0.0 · 制定日期：2026-12-10 · 擁有者：Hannah
 
 ---
 
@@ -40,9 +40,9 @@
 - 新增 token 前先更新 tokens 檔與 Figma Variables，兩邊保持一致。
 
 ### V. 測試（Testing）
-- spec 裡的**每一條驗收標準都要有對應的 Playwright 測試**，測試名稱標註驗收編號（例如 `F06-AC1`）。
+- spec 裡的**每一條驗收標準都要有對應的 Playwright 測試**，測試名稱標註驗收編號（例如 `001-AC4`）。
 - 邏輯函式（例如 mailto 連結產生、語系切換、地圖資料轉換）用 Vitest 寫單元測試。
-- PR 上 lint、Vitest、Playwright、Lighthouse CI 任一失敗即阻擋合併。
+- push 到 main 時執行 lint、Vitest、Playwright、Lighthouse CI，任一失敗即**不部署**，網站維持上一個正常版本。
 
 ### VI. 內容與程式分離（Content as Data）
 - 文章、作品、經歷、近況、旅行足跡都放在 `content/` 或 `data/`（Markdown／YAML）。
@@ -52,7 +52,7 @@
 ### VII. 隱私與保密（Privacy & Confidentiality）
 - 不公開電話與住址；分析工具不蒐集可識別個人的資料。
 - PostHog 以 `cookieless_mode: "on_reject"` 運作：訪客同意前不寫入 Cookie，同意後才記錄地理位置。
-- **不放任何公司內部系統的畫面、程式碼或內部名稱**；在職專案只寫角色與成果。
+- **不放任何公司內部系統的畫面、程式碼或內部名稱**；在職專案寫角色與成果，可以寫技術挑戰與解法，但只描述問題類型與做法，不寫內部系統名稱、架構細節、數據或程式碼；封面不用實際畫面。
 - 不把金鑰、token 寫進程式碼；前端公開值用 `NUXT_PUBLIC_*`，其他放 GitHub Actions secrets。
 
 ### VIII. 簡單優先（Simplicity）
@@ -93,3 +93,5 @@
 
 ### 修訂紀錄
 - 1.0.0（2026-12-10）：初版。
+- 2.0.0（2026-12-11）：VII 放寬在職專案的寫法，允許以抽象方式描述技術挑戰與解法（原為只寫角色與成果）。原因：招募方最想看解題過程，005-AC2 要求每個作品都有此段落。
+- 3.0.0（2026-12-11）：V 的品質關卡從「PR 失敗即阻擋合併」改為「push 到 main 時失敗即不部署」。原因：一人開發，直接 push 到 main，不走 PR；用部署前的測試關卡防止壞掉的版本上線。main 另以 GitHub ruleset 禁止刪除與 force push。

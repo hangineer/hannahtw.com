@@ -6,6 +6,12 @@
 ## 目標
 展示工作之外的 Hannah：旅行、運動、閱讀、料理；旅行足跡以世界地圖呈現，不另開分頁。
 
+## Clarifications
+
+### Session 2026-12-11
+- Q: 台灣、香港、澳門怎麼計算？`travel.yml` 用什麼代碼？ → A: 用 ISO 3166 alpha-2 代碼（`JP`、`HK`、`MO`）；香港、澳門各算一個地區；台灣標為「家」，不計入 N，但 M 包含台灣的城市。
+- Q: 地圖 Popover 的「遊記」連到哪裡？要不要有遊記頁？ → A: V1.1 不做遊記；Popover 只顯示國名與城市，可附外部連結（例如 IG 貼文）。
+
 ## 頁面結構
 1. 開場：一句話介紹工作之外的我
 2. 世界足跡地圖
@@ -17,11 +23,11 @@
 ## 功能需求
 
 ### 世界足跡地圖
-- FR-1：頂部統計「去過 N 個國家／地區、M 座城市」，由 `data/travel.yml` 計算。
+- FR-1：頂部統計「去過 N 個國家／地區、M 座城市」，由 `data/travel.yml` 計算。每個地點以 ISO 3166 alpha-2 代碼記錄（例如 `JP`、`HK`、`MO`），香港、澳門各算一個地區。台灣（`TW`）標為「家」，**不計入 N**，但台灣的城市計入 M。代碼不在 ISO 3166 清單時建置失敗。
 - FR-2：以 d3-geo + world-atlas TopoJSON 繪製 SVG；地圖區塊捲動到視窗內才動態載入。
 - FR-3：配色：去過的國家用主色（水藍），台灣（家）用暖橘，沒去過的用 `--color-map-unvisited`。
 - FR-4：新加坡、香港、澳門等小面積地區以圓點標記。
-- FR-5：滑過顯示 Tooltip、點擊顯示 Popover（Reka UI）：國名、去過的城市；有遊記或照片時附連結。
+- FR-5：滑過顯示 Tooltip、點擊顯示 Popover（Reka UI）：國名、去過的城市；該地點在 `travel.yml` 有 `links` 時附外部連結（例如 IG 貼文），在新分頁開啟並加 `rel="noopener"`。V1.1 不做站內遊記頁。
 - FR-6：不顯示年份。
 - FR-7：地圖下方依洲別列出國家與城市清單，同時作為螢幕閱讀器的文字版。
 - FR-8：新增旅行只需修改 `data/travel.yml`。
@@ -32,11 +38,14 @@
 - FR-11：料理：拿手菜照片牆，可附簡短做法。
 
 ## 驗收標準
-- **F11-AC2** Then 依興趣分類呈現，書單連結可正常開啟。
-- **F11-AC3** Given 手機，Then 足跡地圖可以點擊國家並看到資訊。
-- **F11-AC4** Then 地圖下方有文字版地點清單，螢幕閱讀器可讀。
-- **F11-AC5** Then 照片都有替代文字並延遲載入，頁面 Lighthouse 效能仍 ≥ 95。
-- **F11-AC6** When 在 `travel.yml` 新增一個國家並重新部署，Then 地圖與統計數字自動更新。
+- **009-AC1** Then 依興趣分類呈現，書單連結可正常開啟。
+- **009-AC2** Given 手機，Then 足跡地圖可以點擊國家並看到資訊。
+- **009-AC3** Then 地圖下方有文字版地點清單，螢幕閱讀器可讀。
+- **009-AC4** Then 照片都有替代文字並延遲載入，頁面 Lighthouse 效能仍 ≥ 95。
+- **009-AC5** When 在 `travel.yml` 新增一個國家並重新部署，Then 地圖與統計數字自動更新。
+- **009-AC6** Given `travel.yml` 有 `TW`（3 座城市）、`JP`（2 座）、`HK`（1 座）、`MO`（1 座），Then 顯示「去過 3 個國家／地區、7 座城市」，台灣以暖橘色標示。
+- **009-AC7** Given `JP` 有一個 IG 連結、`HK` 沒有連結，When 點擊日本，Then Popover 顯示國名、城市與在新分頁開啟的 IG 連結；When 點擊香港，Then Popover 只有國名與城市。
 
 ## 資料
-- `data/travel.yml`、`data/life.yml`、`content/*/life/`
+- `data/travel.yml`：每個地點有 `code`（ISO 3166 alpha-2）、`cities`（中英文名稱）、`links`（選填，外部連結）
+- `data/life.yml`

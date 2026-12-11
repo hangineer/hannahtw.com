@@ -89,6 +89,7 @@ function statusOf(f) {
   if (f.hasTasks) {
     const { done, total } = f.tasks
     if (total === 0) return 'tasks.md 沒有任務'
+    if (done === 0) return `待實作 0/${total}（/speckit-implement）`
     return done === total ? `完成 ${done}/${total}` : `實作中 ${done}/${total}`
   }
   if (f.hasPlan) return '已規劃，待拆任務（/speckit-tasks）'
