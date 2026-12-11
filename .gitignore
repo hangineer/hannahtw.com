@@ -1,0 +1,47 @@
+# 系統檔
+.DS_Store
+Thumbs.db
+
+# 套件
+node_modules/
+
+# Nuxt 建置產物
+.nuxt/
+.output/
+.data/
+.nitro/
+.cache/
+dist/
+
+# 環境變數（.env.example 可以 commit）
+.env
+.env.*
+!.env.example
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+
+# 測試報告
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+coverage/
+.lighthouseci/
+
+# Log
+*.log
+logs/
+
+# 編輯器
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Claude Code 個人設定
+.claude/settings.local.json
+
+# Spec Kit：目前在做哪個功能，是個人的工作狀態
+.specify/feature.json
