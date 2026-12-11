@@ -31,21 +31,25 @@ hannahtw/
 │  ├─ zh/ en/
 │  │  ├─ blog/                       技術文章
 │  │  ├─ projects/                   作品詳細頁
-│  │  ├─ life/                       遊記與生活紀錄
 │  │  ├─ about.md                    關於我的故事與工作方式
 │  │  └─ privacy.md                  隱私權聲明
 ├─ data/
 │  ├─ profile.yml                    姓名、介紹、Email、社群連結
 │  ├─ now.yml                        最近在做的事
 │  ├─ services.yml                   服務卡片（首頁與關於我共用）
+│  ├─ tags.yml                       文章標籤與作品技術標籤清單（id 與中英文名稱）
 │  ├─ resume.yml                     經歷、年資、期望職位
 │  ├─ life.yml                       興趣卡片
 │  └─ travel.yml                     世界足跡地圖資料
 ├─ locales/                          zh-TW.json、en.json
-├─ components/                       Nav、Footer、ServiceCard、StatusBubble、ProjectCard、WorldMap、CookieConsent…
-├─ composables/                      useMailto、useTheme、useAnalytics…
-├─ pages/                            各頁路由
-├─ assets/css/tokens.css    設計 tokens
+├─ app/                              Nuxt 4 預設的程式碼目錄
+│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、WorldMap、CookieConsent…
+│  ├─ composables/                   useMailto、useTheme、useAnalytics…
+│  ├─ layouts/                       共用外框
+│  ├─ pages/                         各頁路由
+│  └─ error.vue                      404 頁
+├─ modules/                          本地 Nuxt 模組（例如最後更新日期）
+├─ assets/css/tokens.css             設計 tokens
 ├─ public/                           圖片、中英 PDF 履歷
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
 ├─ tests/unit/                       Vitest
@@ -56,7 +60,7 @@ hannahtw/
 
 | 情境 | 流程 |
 |---|---|
-| 更新內容 | 改 Markdown 或 YAML → 開 PR → CI 檢查 → 合併後自動部署 |
+| 更新內容 | 改 Markdown 或 YAML → push 到 main → CI 檢查 → 全部通過才自動部署 |
 | 訪客瀏覽 | CDN 回傳靜態頁面 → 瀏覽器載入字型與分析腳本 |
 | 聯絡 | 點 Email 連結 → 開啟訪客自己的郵件程式（mailto，主旨依卡片帶入） |
 | 足跡地圖 | 捲動到地圖時才載入 d3-geo 與 world-atlas，讀取建置時打包的 travel.yml |
@@ -110,7 +114,7 @@ Figma 檔案「hannahtw.com 個人網站」中的 Variables 與 Text Styles 和 
 
 ### mailto 連結
 - `useMailto(topic?: string)` 產生 `mailto:hanforwork896@gmail.com?subject=<encodeURIComponent(topic)>`。
-- 服務卡片資料（`data/services.yml`）：`title`、`description`、`icon`、`action: mailto | url`、`url`（action 為 url 時）。
+- 服務卡片資料（`data/services.yml`）：`id`（固定英文代號，例如 `project-mentoring`）、`title`、`description`（皆為 `{ zh, en }`）、`icon`、`action: mailto | url`、`url`（action 為 url 時）。mailto 主旨用目前語系的 `title`。
 
 ## 7. 分析事件
 
@@ -122,8 +126,8 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
-| `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（home、resume） |
-| `email_click` | 點擊頁尾或服務卡片的 Email 連結 | `source`（footer、service_card）、`topic`（卡片名稱） |
+| `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（resume） |
+| `email_click` | 點擊頁尾或服務卡片的 Email 連結 | `source`（footer、service_card）、`topic`（卡片 `id`，中英文版相同） |
 | `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
 | 首頁跳出率 | 不必自訂事件 | 由 PostHog 網站分析從自動收集的瀏覽資料計算 |
 
@@ -136,9 +140,9 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 | 主機 | Cloudflare Workers 靜態資源：`nuxt generate` 產出 `.output/public`，`wrangler.jsonc` 的 `assets.directory` 指向這個資料夾，用 `wrangler deploy` 部署 |
 | 網域 | hannahtw.com 的 DNS 交給 Cloudflare 管理，在 Worker 設定自訂網域；www 轉址到主網域 |
 | 環境變數 | PostHog 專案金鑰是前端公開值，以 `NUXT_PUBLIC_*` 在建置時注入；Cloudflare API token 放 GitHub Actions secrets |
-| CI／CD | PR：lint、Vitest、Playwright、Lighthouse CI；合併到 main 後自動建置與部署 |
+| CI／CD | push 到 main 時依序執行 lint、Vitest、generate、Playwright、Lighthouse CI；全部通過才執行 `wrangler deploy`，任一失敗即不部署 |
+| 分支保護 | GitHub ruleset `protect-main`：只限制刪除 main 與 force push；不要求 PR 或狀態檢查（一人開發直接 push） |
 | 還原 | 從 Cloudflare 後台的部署紀錄回滾到上一版，或在本機重新部署上一個 commit |
-| PR 預覽 | ⚠️ 待確認：Workers 的分支部署設定和 Pages 不同 |
 
 ## 9. OG 分享圖
 
@@ -150,12 +154,12 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 
 ## 10. 測試
 
-- E2E 用 Playwright：每條 spec 驗收標準一個測試，測試名稱帶驗收編號（例如 `test('F06-AC2 footer email is mailto', …)`）。
+- E2E 用 Playwright：每條 spec 驗收標準一個測試，測試名稱帶驗收編號（例如 `test('001-AC4 footer email is mailto', …)`）。
 - 單元測試用 Vitest：優先測 mailto 連結（收件人與主旨）、語系切換、主題切換、地圖資料轉換。
-- 兩者都在 PR 的 CI 執行，失敗就擋合併。
+- 兩者都在 push 到 main 時的 CI 執行，失敗就不部署。
 - 無障礙：Playwright 搭配 `@axe-core/playwright` 掃描各頁，0 個嚴重或重大問題。
 
 ## 11. 待決事項
 
-- [ ] PR 預覽在 Cloudflare Workers 的做法
-- [ ] 職涯諮詢申請表單的網址
+- [x] PR 預覽在 Cloudflare Workers 的做法：不需要，一人開發不走 PR（憲章 3.0.0）
+- [x] 職涯諮詢申請表單的網址：已決定，見 `specs/002-home/spec.md` 待決事項
