@@ -1,0 +1,167 @@
+/* hannahtw.com 設計 tokens（Tailwind CSS v4）
+ * 1. 色票：深海藍底 × 水藍輔助色。預設深色，<html data-theme="light"> 切換淺色
+ *    所有文字色在 bg / surface 上對比皆 ≥ 4.5:1（WCAG 2.1 AA）
+ * 2. 字型：Inter + Noto Sans TC，程式碼與標籤用 JetBrains Mono
+ * 3. 字級：倍率 1.25、基準 16px；標題以 clamp() 在 375px → 1280px 之間流動縮放
+ *
+ * 用法：
+ * - 這個檔案就是 Tailwind 的入口，在 nuxt.config.ts 的 css 陣列引入：
+ *   css: ['~/assets/css/tokens.css']
+ * - @theme 裡的變數會自動變成 utility class，例如：
+ *   bg-bg、bg-surface、border-border、text-text、text-text-secondary、text-accent、
+ *   font-sans、text-h1、text-body、leading-body、tracking-heading
+ * - 切換深淺色只要改 <html data-theme>，utility class 不用加 dark: 前綴
+ * - Tailwind 預設色票（gray、blue…、black、white）保留可用；
+ *   但頁面上的底色、文字、邊框、強調色請優先用下面的 tokens，深淺色才會自動切換
+ *
+ * 字型載入（@nuxt/fonts 或 nuxt.config.ts 的 app.head.link）：
+ * https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap
+ * Google Fonts 會依 unicode-range 切片，中文只下載頁面用到的字
+ */
+
+@import "tailwindcss";
+
+/* ── Theme：預設值 = 深色 ── */
+@theme {
+  /* 底色 */
+  --color-bg: #0f1b26;            /* 頁面底色：深海藍 */
+  --color-surface: #16242f;       /* 卡片 */
+  --color-raised: #1e2f3c;        /* 浮層、hover、tooltip */
+  --color-border: #2a3d4c;        /* 分隔線、卡片邊框 */
+
+  /* 文字 */
+  --color-text: #eaf2f7;          /* 主要文字 15.4:1 */
+  --color-text-secondary: #a3b3c2;/* 次要文字 8.1:1 */
+  --color-text-muted: #8396a7;    /* 日期、說明 5.7:1 */
+
+  /* 水藍輔助色 */
+  --color-accent: #7ccbe8;        /* 連結、按鈕、重點 9.6:1 */
+  --color-accent-hover: #9ad8ef;
+  --color-on-accent: #082636;     /* 水藍按鈕上的文字 8.6:1 */
+  --color-accent-subtle: #173445; /* 標籤底、選取狀態 */
+
+  /* 暖橘：台灣、強調 */
+  --color-warm: #f2a65a;          /* 8.6:1 */
+
+  /* 狀態 */
+  --color-danger: #f28b82;        /* 錯誤 7.3:1 */
+  --color-success: #7fd1a8;       /* 成功 9.6:1 */
+
+  /* 足跡地圖 */
+  --color-map-visited: #7ccbe8;
+  --color-map-home: #f2a65a;
+  --color-map-unvisited: #24394a;
+  --color-map-stroke: #0f1b26;
+
+  /* 字型 */
+  --font-sans: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* 字重 */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;        /* 標題；Noto Sans TC 沒有 600 時會用 700 */
+
+  /* 字級：手機 → 桌機（class：text-display、text-h1…） */
+  --text-display: clamp(2rem, 1.586rem + 1.768vw, 3rem);         /* 32 → 48px，首頁 Hero */
+  --text-display--line-height: 1.2;
+  --text-h1: clamp(1.75rem, 1.465rem + 1.215vw, 2.438rem);       /* 28 → 39px，頁面標題 */
+  --text-h1--line-height: 1.3;
+  --text-h2: clamp(1.5rem, 1.319rem + 0.7735vw, 1.938rem);       /* 24 → 31px，區塊標題 */
+  --text-h2--line-height: 1.3;
+  --text-h3: clamp(1.25rem, 1.121rem + 0.5525vw, 1.562rem);      /* 20 → 25px，卡片／經歷標題 */
+  --text-h3--line-height: 1.3;
+  --text-body-lg: 1.125rem;       /* 18px，Hero 介紹、文章導言 */
+  --text-body-lg--line-height: 1.75;
+  --text-body: 1rem;              /* 16px，內文 */
+  --text-body--line-height: 1.75;
+  --text-small: 0.875rem;         /* 14px，卡片說明 */
+  --text-small--line-height: 1.6;
+  --text-caption: 0.75rem;        /* 12px，日期、圖說、頁尾 */
+  --text-caption--line-height: 1.6;
+
+  /* 行高：中文內文需要比英文寬鬆 */
+  --leading-tight: 1.2;           /* display */
+  --leading-heading: 1.3;         /* h1–h3 */
+  --leading-body: 1.75;           /* 內文 */
+  --leading-small: 1.6;           /* small、caption */
+
+  /* 字距 */
+  --tracking-heading: -0.01em;    /* 大標題稍微收緊 */
+  --tracking-body: 0.02em;        /* 中文內文稍微放鬆 */
+}
+
+/* ── 深色（明確指定時） ── */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* ── 淺色：覆寫同名變數，utility class 自動跟著換 ── */
+[data-theme="light"] {
+  --color-bg: #f5f9fc;
+  --color-surface: #ffffff;
+  --color-raised: #eaf2f8;
+  --color-border: #d3e0ea;
+
+  --color-text: #0f1b26;          /* 16.5:1 */
+  --color-text-secondary: #46596a;/* 6.9:1 */
+  --color-text-muted: #5b6e80;    /* 5.0:1 */
+
+  /* 淺色底上水藍太淡，文字與按鈕改用深一階的海藍 */
+  --color-accent: #1b7399;        /* 5.0:1 */
+  --color-accent-hover: #155e7e;
+  --color-on-accent: #ffffff;     /* 5.3:1 */
+  --color-accent-subtle: #ddf1f9;
+
+  --color-warm: #a8500f;          /* 5.2:1 */
+
+  --color-danger: #c0392b;        /* 5.1:1 */
+  --color-success: #23784a;       /* 5.1:1 */
+
+  --color-map-visited: #7ccbe8;   /* 地圖填色可用原本的水藍，不需文字對比 */
+  --color-map-home: #f2a65a;
+  --color-map-unvisited: #dce6ee;
+  --color-map-stroke: #ffffff;
+
+  color-scheme: light;
+}
+
+/* ── 基礎樣式 ── */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 100%;              /* 尊重使用者瀏覽器的字級設定 */
+    background: var(--color-bg);
+    color: var(--color-text);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    letter-spacing: var(--tracking-body);
+  }
+  h1, h2, h3 {
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--color-text);
+  }
+  h1 { font-size: var(--text-h1); }
+  h2 { font-size: var(--text-h2); }
+  h3 { font-size: var(--text-h3); }
+  p { max-width: 68ch; }          /* 每行字數不要太長，比較好讀 */
+  code, kbd { font-family: var(--font-mono); font-size: 0.875em; }
+  a { color: var(--color-accent); }
+  a:hover { color: var(--color-accent-hover); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

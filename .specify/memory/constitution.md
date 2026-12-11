@@ -1,0 +1,95 @@
+# hannahtw.com 專案憲章（Constitution）
+
+> 這份文件是所有 spec、plan、tasks 與實作都必須遵守的原則。
+> AI 代理或人類開發者在任何階段發現衝突時，以本文件為準；要改原則，先改這份文件並寫下原因。
+
+版本：1.0.0 · 制定日期：2026-12-10 · 擁有者：Hannah
+
+---
+
+## 1. 網站定位
+
+- hannahtw.com 是 Hannah 的**個人數位家園**：文章、作品與生活紀錄放在一起，讓人認識完整的她。
+- 履歷是其中一頁，**不是網站主角**；不放數字亮點、不放醒目的推銷按鈕、不公開價格。
+- 語氣是第一人稱、像跟朋友打招呼，而不是行銷文案。
+
+## 2. 不可妥協的原則
+
+### I. 規格優先（Spec First）
+- 每個功能都先有 `specs/NNN-*/spec.md`，再有 plan、tasks、程式碼。
+- 需求變更時**先改 spec，再改程式**；程式與 spec 不一致時，視為 bug。
+- spec 裡不能留「待確認」進入實作；有未決事項就先停下來問。
+
+### II. 無障礙（Accessibility）
+- 符合 **WCAG 2.1 AA**；文字對比 ≥ 4.5:1（深淺色主題都要）。
+- 全站可只用鍵盤操作，且有可見的焦點樣式。
+- 所有圖片有替代文字；裝飾性圖片用 `alt=""`。
+- 尊重 `prefers-reduced-motion`：輪播、動畫在使用者要求時停止。
+- 互動元件（選單、對話框、下拉、Tooltip、Popover）一律以 **Reka UI** 為基礎，不自己重寫無障礙行為。
+
+### III. 效能（Performance）
+- Lighthouse（手機模式）效能、無障礙、最佳做法、SEO 四項皆 **≥ 95**，每個頁面都測。
+- 手機 LCP ≤ 2.5 秒、CLS ≤ 0.1、INP ≤ 200 ms。
+- 首頁 JS ≤ 150 KB（gzip）；圖片使用 WebP／AVIF 並延遲載入。
+- 重量級模組（例如 d3-geo、world-atlas）只在需要時動態載入。
+
+### IV. 設計系統（Design Tokens）
+- 顏色、字型、字級、行高只能使用 `assets/css/tokens.css` 裡的 CSS 變數，**不可寫死色碼或字級**。
+- 預設深色主題（深海藍 `#0F1B26` 底、水藍 `#7CCBE8` 輔助色），提供淺色切換。
+- 字型：Inter + Noto Sans TC；程式碼與標籤用 JetBrains Mono。
+- 新增 token 前先更新 tokens 檔與 Figma Variables，兩邊保持一致。
+
+### V. 測試（Testing）
+- spec 裡的**每一條驗收標準都要有對應的 Playwright 測試**，測試名稱標註驗收編號（例如 `F06-AC1`）。
+- 邏輯函式（例如 mailto 連結產生、語系切換、地圖資料轉換）用 Vitest 寫單元測試。
+- PR 上 lint、Vitest、Playwright、Lighthouse CI 任一失敗即阻擋合併。
+
+### VI. 內容與程式分離（Content as Data）
+- 文章、作品、經歷、近況、旅行足跡都放在 `content/` 或 `data/`（Markdown／YAML）。
+- 新增內容**不需要改元件程式碼**；如果需要，代表資料結構設計錯了。
+- 所有介面文字放 `locales/zh-TW.json`、`locales/en.json`，元件裡不寫死文案。
+
+### VII. 隱私與保密（Privacy & Confidentiality）
+- 不公開電話與住址；分析工具不蒐集可識別個人的資料。
+- PostHog 以 `cookieless_mode: "on_reject"` 運作：訪客同意前不寫入 Cookie，同意後才記錄地理位置。
+- **不放任何公司內部系統的畫面、程式碼或內部名稱**；在職專案只寫角色與成果。
+- 不把金鑰、token 寫進程式碼；前端公開值用 `NUXT_PUBLIC_*`，其他放 GitHub Actions secrets。
+
+### VIII. 簡單優先（Simplicity）
+- 靜態網站（Nuxt SSG），不自架後端與資料庫。
+- 不做會員、留言、後台 CMS、線上金流、聯絡表單。
+- 新想法先放 V2，不擴大 MVP 範圍。
+
+## 3. 技術基準
+
+| 項目 | 選擇 |
+|---|---|
+| 框架 | Nuxt（SSG，`nuxt generate`） |
+| 內容 | Nuxt Content（Markdown／YAML） |
+| 樣式 | Tailwind CSS + `tokens.css` |
+| 語言 | TypeScript（strict） |
+| 元件基礎 | Reka UI（`reka-ui/nuxt`） |
+| 多語系 | @nuxtjs/i18n（zh-TW 預設、`/en` 前綴） |
+| 分析 | PostHog（同意後用 Cookie） |
+| OG 圖 | nuxt-og-image |
+| 地圖 | d3-geo + world-atlas TopoJSON |
+| 測試 | Playwright（E2E）+ Vitest（單元） |
+| 部署 | Cloudflare Workers 靜態資源 + hannahtw.com |
+| CI | GitHub Actions |
+
+更換任何一項都要先更新本表並寫下原因。
+
+## 4. 程式碼規範
+
+- ESLint + Prettier；commit 前自動格式化。
+- 元件命名 PascalCase；composables 以 `use` 開頭。
+- 事件名稱一律小寫英文加底線（例如 `resume_download`、`email_click`），屬性不放姓名、Email 等個資。
+- 外部連結在新分頁開啟並加 `rel="noopener"`。
+
+## 5. 治理
+
+- 本憲章優先於所有 spec 與 plan。
+- 修改原則時：更新版本號（MAJOR：移除或改變原則；MINOR：新增原則；PATCH：文字修正），並在下方記錄。
+
+### 修訂紀錄
+- 1.0.0（2026-12-10）：初版。
