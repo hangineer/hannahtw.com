@@ -1,0 +1,20 @@
+/* 全域樣式：只用 tokens.css 的變數（憲章 IV）
+ *
+ * 焦點樣式（憲章 II）已在 tokens.css 的 @layer base 定義：
+ *   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+ * --color-accent 在深色（#7ccbe8）與淺色（#1b7399）底色上對比都足夠，這裡不重複定義。
+ */
+
+/* 跳到主要內容：平常移出畫面，取得焦點時出現 */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100%;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.skip-link:focus {
+  top: 1rem;
+}

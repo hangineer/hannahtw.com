@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers 靜態資源
+  "name": "hannahtw",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "./.output/public",
+    // 找不到檔案時回傳最近的 404.html，並帶 404 狀態碼
+    "not_found_handling": "404-page"
+  }
+}

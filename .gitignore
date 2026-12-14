@@ -11,7 +11,7 @@ node_modules/
 .data/
 .nitro/
 .cache/
-dist/
+dist
 
 # 環境變數（.env.example 可以 commit）
 .env

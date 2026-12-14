@@ -1,0 +1,40 @@
+{
+  "site": {
+    "description": "Hannah Wang 的個人網站：技術文章、作品與生活紀錄。"
+  },
+  "nav": {
+    "main": "主要導覽",
+    "skipToContent": "跳到主要內容",
+    "home": "首頁",
+    "about": "關於我",
+    "blog": "文章",
+    "projects": "作品",
+    "resume": "經歷",
+    "menu": "開啟選單",
+    "close": "關閉選單",
+    "language": "{current}，切換語系"
+  },
+  "theme": {
+    "toLight": "切換到淺色",
+    "toDark": "切換到深色"
+  },
+  "footer": {
+    "invite": "想聊聊技術、旅行或任何事，歡迎寫信給我。",
+    "copyright": "© {year} {name}",
+    "privacy": "隱私權聲明",
+    "cookieSettings": "Cookie 設定",
+    "lastUpdated": "最後更新：{date}",
+    "social": {
+      "linkedin": "LinkedIn（另開新分頁）",
+      "github": "GitHub（另開新分頁）"
+    }
+  },
+  "notFound": {
+    "title": "找不到這個頁面",
+    "titleEn": "Page not found",
+    "description": "網址可能打錯了，或這個頁面已經移除。",
+    "descriptionEn": "The link may be broken, or the page may have been removed.",
+    "home": "回首頁",
+    "homeEn": "Back to home"
+  }
+}

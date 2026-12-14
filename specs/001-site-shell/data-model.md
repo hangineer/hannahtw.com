@@ -71,6 +71,7 @@
 | 鍵 | 用途 |
 |---|---|
 | `nav.about`、`nav.blog`、`nav.projects`、`nav.resume` | 導覽連結 |
+| `site.description` | 預設 meta description（各頁可覆寫） |
 | `nav.main` | `<nav>` 的 `aria-label` |
 | `nav.skipToContent` | 「跳到主要內容」連結 |
 | `nav.menu`、`nav.close` | 手機選單按鈕與關閉按鈕的 `aria-label` |

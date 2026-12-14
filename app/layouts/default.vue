@@ -1,0 +1,30 @@
+<script setup lang="ts">
+// contracts §1、§1a；research R6a：lang、hreflang、canonical 由 layout 統一輸出
+const { t } = useI18n()
+const head = useLocaleHead()
+useHead(() => ({
+  // 各頁用 useHead({ title }) 設定自己的標題；沒設定時就是「Hannah Wang」
+  titleTemplate: (title?: string) =>
+    title && title !== "Hannah Wang" ? `${title} · Hannah Wang` : "Hannah Wang",
+  htmlAttrs: { lang: head.value.htmlAttrs.lang },
+  link: [...(head.value.link || [])],
+  meta: [...(head.value.meta || [])],
+}))
+// 各頁可用 useSeoMeta({ description }) 覆寫；沒設定時用全站預設（Lighthouse SEO）
+useSeoMeta({ description: () => t("site.description") })
+</script>
+
+<template>
+  <div class="flex min-h-screen flex-col">
+    <a href="#main" class="skip-link">{{ t("nav.skipToContent") }}</a>
+    <header>
+      <AppHeader />
+    </header>
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <footer>
+      <AppFooter />
+    </footer>
+  </div>
+</template>

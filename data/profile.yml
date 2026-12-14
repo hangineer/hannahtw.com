@@ -1,0 +1,15 @@
+# 全站共用的個人資料（specs/001-site-shell/data-model.md「Profile」）
+name:
+  zh: Hannah Wang
+  en: Hannah Wang
+email: hanforwork896@gmail.com
+social:
+  - type: linkedin
+    url: https://www.linkedin.com/in/harn-wang-9b40b0242
+  - type: github
+    url: https://github.com/hangineer
+# 002、003 使用；內容待補
+intro:
+  zh: 嗨，我是 Hannah。
+  en: Hi, I'm Hannah.
+avatar: /images/avatar.webp

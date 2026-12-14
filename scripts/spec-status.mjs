@@ -6,19 +6,19 @@
 //   4. 版本還沒輪到     → 排在 V1.1（等 MVP 完成）
 //   5. 其他             → 可以開始
 // 用法：pnpm spec:status
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync, existsSync } from "node:fs"
+import { join } from "node:path"
 
-const specsDir = new URL('../specs/', import.meta.url).pathname
+const specsDir = new URL("../specs/", import.meta.url).pathname
 // 版本先後順序，與 docs/prd.md「4. 範圍」一致
-const VERSION_ORDER = ['MVP', 'V1.1', 'V2']
+const VERSION_ORDER = ["MVP", "V1.1", "V2"]
 
-const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '')
+const read = (file) => (existsSync(file) ? readFileSync(file, "utf8") : "")
 
 // 回傳不在 code block 裡的行
 function linesOutsideFences(text) {
   let inFence = false
-  return text.split('\n').filter((line) => {
+  return text.split("\n").filter((line) => {
     if (/^\s*```/.test(line)) {
       inFence = !inFence
       return false
@@ -34,14 +34,14 @@ function countTasks(text) {
     const m = line.match(/^\s*- \[([ xX])\]/)
     if (!m) continue
     total++
-    if (m[1] !== ' ') done++
+    if (m[1] !== " ") done++
   }
   return { done, total }
 }
 
 function readVersion(spec) {
-  const line = spec.split('\n').find((l) => /^-\s*版本[：:]/.test(l)) ?? ''
-  return line.match(/MVP|V\d+(?:\.\d+)?/)?.[0] ?? 'MVP'
+  const line = spec.split("\n").find((l) => /^-\s*版本[：:]/.test(l)) ?? ""
+  return line.match(/MVP|V\d+(?:\.\d+)?/)?.[0] ?? "MVP"
 }
 
 function countOpenQuestions(spec) {
@@ -59,15 +59,15 @@ const features = readdirSync(specsDir, { withFileTypes: true })
   .filter((d) => d.isDirectory() && /^\d{3}-/.test(d.name))
   .map((d) => {
     const dir = join(specsDir, d.name)
-    const spec = read(join(dir, 'spec.md'))
-    const tasks = read(join(dir, 'tasks.md'))
+    const spec = read(join(dir, "spec.md"))
+    const tasks = read(join(dir, "tasks.md"))
     return {
       name: d.name,
       version: readVersion(spec),
       spec,
-      hasSpec: spec !== '',
-      hasPlan: existsSync(join(dir, 'plan.md')),
-      hasTasks: tasks !== '',
+      hasSpec: spec !== "",
+      hasPlan: existsSync(join(dir, "plan.md")),
+      hasTasks: tasks !== "",
       tasks: countTasks(tasks),
     }
   })
@@ -85,20 +85,20 @@ const versionRank = (v) => {
 }
 
 function statusOf(f) {
-  if (!f.hasSpec) return '缺 spec.md'
+  if (!f.hasSpec) return "缺 spec.md"
   if (f.hasTasks) {
     const { done, total } = f.tasks
-    if (total === 0) return 'tasks.md 沒有任務'
+    if (total === 0) return "tasks.md 沒有任務"
     if (done === 0) return `待實作 0/${total}（/speckit-implement）`
     return done === total ? `完成 ${done}/${total}` : `實作中 ${done}/${total}`
   }
-  if (f.hasPlan) return '已規劃，待拆任務（/speckit-tasks）'
+  if (f.hasPlan) return "已規劃，待拆任務（/speckit-tasks）"
   const open = countOpenQuestions(f.spec)
   if (open > 0) return `待釐清 ${open} 項（/speckit-clarify）`
   if (versionRank(f.version) > versionRank(currentVersion)) {
     return `排在 ${f.version}（等 ${currentVersion} 完成）`
   }
-  return '可以開始（/speckit-plan）'
+  return "可以開始（/speckit-plan）"
 }
 
 console.log(`目前版本：${currentVersion}\n`)

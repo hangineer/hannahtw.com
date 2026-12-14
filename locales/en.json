@@ -1,0 +1,40 @@
+{
+  "site": {
+    "description": "Hannah Wang's personal site: writing, projects, and life outside work."
+  },
+  "nav": {
+    "main": "Main",
+    "skipToContent": "Skip to main content",
+    "home": "Home",
+    "about": "About",
+    "blog": "Blog",
+    "projects": "Projects",
+    "resume": "Resume",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "language": "{current}, change language"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "footer": {
+    "invite": "Want to talk about tech, travel, or anything else? Feel free to email me.",
+    "copyright": "© {year} {name}",
+    "privacy": "Privacy",
+    "cookieSettings": "Cookie settings",
+    "lastUpdated": "Last updated: {date}",
+    "social": {
+      "linkedin": "LinkedIn (opens in a new tab)",
+      "github": "GitHub (opens in a new tab)"
+    }
+  },
+  "notFound": {
+    "title": "找不到這個頁面",
+    "titleEn": "Page not found",
+    "description": "網址可能打錯了，或這個頁面已經移除。",
+    "descriptionEn": "The link may be broken, or the page may have been removed.",
+    "home": "回首頁",
+    "homeEn": "Back to home"
+  }
+}

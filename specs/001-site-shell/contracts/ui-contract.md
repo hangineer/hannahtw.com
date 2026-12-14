@@ -40,7 +40,7 @@
 
 ## 4. 主題
 
-- `<html data-theme="dark|light">`；靜態 HTML 預設 `dark`。
+- `<html data-theme="dark|light">` 由 head 的 inline script 設定；靜態 HTML 本身沒有這個屬性，沒有屬性時就是深色。`data-theme` 不交給 `useHead`／`htmlAttrs` 管理（會在 hydration 時被重設）。
 - head 中的 inline script 必須在第一個 stylesheet 之前執行，並在 `localStorage` 讀取失敗時（例如隱私模式）安靜地使用預設值。
 
 ## 5. 供其他功能使用的 composables

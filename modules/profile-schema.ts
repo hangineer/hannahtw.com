@@ -1,0 +1,79 @@
+// 建置時驗證 data/profile.yml，並以 #profile 提供給 app 使用。
+// 規則見 specs/001-site-shell/data-model.md「Profile」「SocialLink」。
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
+import { parse } from "yaml"
+
+export type Localized = { zh: string; en: string }
+export type SocialType = "linkedin" | "github"
+export type SocialLink = { type: SocialType; url: string }
+export type Profile = {
+  name: Localized
+  email: string
+  social: SocialLink[]
+  intro: Localized
+  avatar: string
+}
+
+const SOCIAL_TYPES: SocialType[] = ["linkedin", "github"]
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isLocalized(v: unknown): v is Localized {
+  const o = v as Localized
+  return !!o && typeof o.zh === "string" && o.zh !== "" && typeof o.en === "string" && o.en !== ""
+}
+
+/** 回傳錯誤訊息清單；空陣列代表通過 */
+export function validateProfile(data: unknown): string[] {
+  const errors: string[] = []
+  const p = (data ?? {}) as Partial<Profile>
+
+  if (!isLocalized(p.name)) errors.push("name：需要 zh 與 en")
+  if (typeof p.email !== "string" || !EMAIL.test(p.email)) errors.push("email：不是合法的 Email")
+  if (!isLocalized(p.intro)) errors.push("intro：需要 zh 與 en")
+  if (typeof p.avatar !== "string" || p.avatar === "") errors.push("avatar：必填")
+
+  if (!Array.isArray(p.social)) {
+    errors.push("social：必須是清單")
+  } else {
+    p.social.forEach((s, i) => {
+      if (!SOCIAL_TYPES.includes(s?.type))
+        errors.push(`social[${i}].type：只能是 ${SOCIAL_TYPES.join("、")}`)
+      if (typeof s?.url !== "string" || !s.url.startsWith("https://")) {
+        errors.push(`social[${i}].url：必須以 https:// 開頭`)
+      }
+    })
+    for (const type of SOCIAL_TYPES) {
+      if (!p.social.some((s) => s?.type === type)) errors.push(`social：缺少 ${type}`)
+    }
+  }
+  return errors
+}
+
+export default defineNuxtModule({
+  meta: { name: "profile-schema" },
+  setup(_options, nuxt) {
+    const file = resolve(nuxt.options.rootDir, "data/profile.yml")
+    const data = parse(readFileSync(file, "utf8"))
+    const errors = validateProfile(data)
+    if (errors.length) {
+      throw new Error(`data/profile.yml 格式錯誤：\n- ${errors.join("\n- ")}`)
+    }
+
+    const template = addTemplate({
+      filename: "profile.mjs",
+      getContents: () => `export default ${JSON.stringify(data)}\n`,
+    })
+    nuxt.options.alias["#profile"] = template.dst
+    addTypeTemplate(
+      {
+        filename: "types/profile.d.ts",
+        getContents: () =>
+          `declare module '#profile' {\n  const profile: import(${JSON.stringify(resolve(nuxt.options.rootDir, "modules/profile-schema"))}).Profile\n  export default profile\n}\n`,
+      },
+      { nuxt: true, nitro: true, node: true },
+    )
+    nuxt.options.watch.push(file)
+  },
+})

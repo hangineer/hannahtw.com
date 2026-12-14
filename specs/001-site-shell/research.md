@@ -18,7 +18,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 
 - **決定**：
   - `localStorage` 鍵名 `hannahtw:theme`，值為 `dark` 或 `light`；沒有值時用 `dark`。
-  - 在 `app.head.script` 放一段 inline script（`tagPosition: 'head'`），在 CSS 套用前讀取 `localStorage` 並設定 `document.documentElement.dataset.theme`。靜態 HTML 預設輸出 `data-theme="dark"`。
+  - 在 `app.head.script` 放一段 inline script（`tagPosition: 'head'`），在 CSS 套用前讀取 `localStorage` 並設定 `document.documentElement.dataset.theme`。靜態 HTML **不**輸出 `data-theme`（沒有屬性時 `tokens.css` 的 `@theme` 預設值就是深色），由 inline script 一律設定 `dark` 或 `light`。（實作時調整：若用 `app.head.htmlAttrs` 宣告 `data-theme`，hydration 時 Nuxt 的 head 管理會把它重設成 `dark`，蓋掉使用者選的淺色。）
   - `useTheme()` composable 負責讀寫與切換；切換按鈕用 Reka UI `Toggle`，`aria-label` 依目前狀態顯示「切換到淺色」／「切換到深色」（文案在 `locales/*.json`）。
 - **理由**：靜態網站沒有伺服器可以依 Cookie 輸出主題，只能在 head 用同步 script 搶在第一次繪製前設定，才不會閃爍。依 008 FR-7a，主題是同意前允許存放的兩項必要設定之一。
 - **考慮過**：`@nuxtjs/color-mode` 模組：功能重疊，而且預設會依系統偏好；spec 規定預設深色，自己寫十幾行就夠，不多加依賴。
@@ -46,6 +46,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **待實作時確認**：`restructureDir: '.'` 是否能把根目錄當成 i18n 目錄。
   - **驗證方式**（列為 001 的獨立任務，在做任何元件前完成）：`pnpm generate` 沒有 i18n 找不到檔案的警告；`.output/public/index.html` 含 `locales/zh-TW.json` 的導覽文字，`.output/public/en/index.html` 含 `locales/en.json` 的導覽文字。
   - **如果不行**：保留預設的 `restructureDir: 'i18n'`，改設 `langDir: '../locales'`（相對路徑，從 `i18n/` 往上一層解析到根目錄的 `locales/`）。**不要用絕對路徑**：官方文件註明 `langDir` 用絕對路徑在正式建置會失敗。
+  - **實作結果（2026-12-11，T048）**：`restructureDir: '.'` + `langDir: 'locales'` 可行，`nuxt generate` 沒有 i18n 警告，`_i18n/*/zh-TW`、`_i18n/*/en` 兩份訊息檔都有產出，不需要改用備案。
   - 不論用哪一種，結果都寫回本節，並同步更新 plan 的 Source Code 與 tech-spec。
 
 ## R6a. 語系 head：`<html lang>`、hreflang、canonical（007 FR-3）
@@ -99,3 +100,8 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **決定**：用 `@nuxt/fonts` 1.2 自動處理 Google Fonts（Inter、Noto Sans TC、JetBrains Mono），只載入 tokens 檔註解裡列的字重。
 - **理由**：tech-spec 架構圖已包含 Google Fonts；模組會自動加 `preconnect`／`font-display`，有助於 LCP 和 CLS。
 - **待實作時確認**：中文字型對 LCP 的影響，用 Lighthouse CI 驗證是否達到 95 分。
+- **實作結果（2026-12-11，T049）**：7 個頁面手機模式 LCP 0.8–0.9 s，效能／無障礙／SEO 皆 1.0、最佳做法 0.96，字型不需調整。
+- **⚠️ JS 預算餘裕很小**：首頁 JS 傳輸 150,417 bytes，上限 153,600（約 98%）。幾乎全部在同一個入口 chunk：Vue、vue-router、vue-i18n、Reka UI 的 Dialog／DropdownMenu／Toggle（含定位用的 floating-ui）。002 加上首頁內容後很可能超標，可考慮：
+  - `MobileMenu`、`LocaleSwitcher` 改成 lazy 元件並延遲 hydration（使用者互動時才載入）
+  - 檢查 vue-i18n 是否只打包 runtime（翻譯已在建置時預先編譯）
+  - 必要時改用不需要 floating-ui 的語系切換（例如兩個連結）
