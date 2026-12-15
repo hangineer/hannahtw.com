@@ -1,21 +1,17 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
 import { parse } from "yaml"
 import type { NowItem, TravelPlace } from "../../modules/site-data"
 import { pickNowItems } from "../../app/utils/now"
 import { countVisited } from "../../app/utils/travel"
+import { collectTrack, fixturePosts, gotoHydrated, nowText } from "./helpers"
 
 // specs/002-home/spec.md 驗收標準；測試名稱以驗收編號開頭（憲章 V）
 // 測試用的建置會設定 E2E_FIXTURES=1：近況和文章改用 tests/fixtures/ 裡的測試資料，結果才固定
 
 const fixtureNow = parse(readFileSync("tests/fixtures/data/now.yml", "utf8")) as NowItem[]
 const picked = pickNowItems(fixtureNow)
-const zhText = (i: NowItem) =>
-  ({
-    reading: `在讀《${i.text.zh}》`,
-    travel: `最近去了${i.text.zh}`,
-    learning: `在學 ${i.text.zh}`,
-  })[i.type]
+const zhText = (i: NowItem) => nowText(i)
 
 const bubble = (page: Page) => page.getByTestId("status-bubble")
 const bubbleText = (page: Page) => bubble(page).locator("p")
@@ -145,24 +141,6 @@ test.describe("002 自我介紹與狀態泡泡", () => {
 })
 
 // ── US2 最新文章（fixtures：中文 4 篇已發布 + 1 篇 draft；英文 2 篇）──
-type FixturePost = {
-  title: string
-  date: string | Date
-  tags: string[]
-  draft?: boolean
-  external?: string
-}
-function fixturePosts(lang: "zh" | "en") {
-  const dir = `tests/fixtures/content/${lang}/blog`
-  return readdirSync(dir)
-    .map((f) => parse(readFileSync(`${dir}/${f}`, "utf8").split("---")[1]!) as FixturePost)
-    .map((p) => ({
-      ...p,
-      date: (p.date instanceof Date ? p.date.toISOString() : p.date).slice(0, 10),
-    }))
-    .filter((p) => !p.draft)
-    .sort((a, b) => b.date.localeCompare(a.date))
-}
 const tags = parse(readFileSync("data/tags.yml", "utf8")) as { id: string; name: { zh: string } }[]
 
 test.describe("002 最新文章", () => {
@@ -223,27 +201,6 @@ test.describe("002 最新文章", () => {
 type ServiceData = { id: string; title: { zh: string; en: string }; action: string; url?: string }
 const services = parse(readFileSync("data/services.yml", "utf8")) as ServiceData[]
 const EMAIL = "hanforwork896@gmail.com"
-
-/** 記錄頁面送出的分析事件，讓測試檢查事件名稱與內容；也擋掉 mailto，避免真的開郵件程式 */
-async function collectTrack(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __track: unknown[] }
-    w.__track = []
-    window.addEventListener("hannahtw:track", (e) => w.__track.push((e as CustomEvent).detail))
-    // 點 mailto 不要真的離開頁面
-    document.addEventListener("click", (e) => {
-      const a = (e.target as Element).closest("a")
-      if (a?.href.startsWith("mailto:")) e.preventDefault()
-    })
-  })
-  return () => page.evaluate(() => (window as unknown as { __track: unknown[] }).__track)
-}
-
-/** 開頁並等 Vue hydration 完成（點擊事件的 track() 要 hydration 後才會掛上） */
-async function gotoHydrated(page: Page, url: string) {
-  await page.goto(url)
-  await expect(bubble(page)).toHaveAttribute("data-hydrated", "true")
-}
 
 test.describe("002 提供的服務", () => {
   test("002-AC6 顯示 6 張卡片，順序與 data/services.yml 相同", async ({ page }, testInfo) => {

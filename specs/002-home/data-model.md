@@ -22,7 +22,7 @@
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
 | `type` | `'reading' \| 'travel' \| 'learning'` | ✔ | 其他值建置失敗 |
-| `text` | Localized | ✔ | 只寫內容本身，例如書名「原子習慣」；前綴（「在讀《…》」）由 locales 加上。中文 ≤ 20 字、英文 ≤ 48 字元（泡泡最多兩行） |
+| `text` | Localized | ✔ | 只寫內容本身，例如書名「原子習慣」；前綴（「讀《…》」）由 locales 加上。中文 ≤ 20 字、英文 ≤ 48 字元（泡泡最多兩行） |
 | `updatedAt` | string | ✔ | `YYYY-MM-DD`，必須是合法日期 |
 
 ### 選取規則（`pickNowItems`，FR-6、FR-6a；003 FR-2 共用）
@@ -41,9 +41,9 @@
 
 | `type` | 文案鍵 | 中文 | 英文 | 前綴（`aria-hidden`） |
 |---|---|---|---|---|
-| reading | `home.now.reading` | 在讀《{text}》 | Reading “{text}” | 📖 |
-| travel | `home.now.travel` | 最近去了{text} | Recently in {text} | ✈️ |
-| learning | `home.now.learning` | 在學 {text} | Learning {text} | 🌱 |
+| reading | `now.reading` | 讀《{text}》 | Reading “{text}” | 📖 |
+| travel | `now.travel` | 最近去了{text} | Recently in {text} | ✈️ |
+| learning | `now.learning` | 學 {text} | Learning {text} | 🌱 |
 
 ## Service（`data/services.yml`）
 
@@ -125,8 +125,8 @@
 |---|---|
 | `home.intro.resume`、`home.intro.contact` | 「經歷 →」「聯絡 →」 |
 | `home.avatarAlt` | 大頭照替代文字（帶入姓名） |
-| `home.now.reading`、`home.now.travel`、`home.now.learning` | 泡泡文案（見上） |
-| `home.now.label` | 泡泡的 `aria-label`（「最近在做的事」） |
+| `now.reading`、`now.travel`、`now.learning` | 泡泡文案（見上） |
+| `now.label` | 泡泡的 `aria-label`（「最近在做的事」） |
 | `home.posts.title`、`home.posts.all` | 「最新文章」「看全部文章 →」 |
 | `post.external` | 「外部」標示（004 共用） |
 | `home.services.title`、`home.services.contact` | 「提供的服務」「聊聊合作 →」 |

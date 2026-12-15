@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
 // 憲章 II：WCAG 2.1 AA，0 個 critical／serious 問題；深色與淺色都要測
-const PAGES = ["/", "/blog", "/blog/sample", "/en", "/not-exist"]
+const PAGES = ["/", "/about", "/en/about", "/blog", "/blog/sample", "/en", "/not-exist"]
 
 for (const theme of ["dark", "light"] as const) {
   for (const path of PAGES) {

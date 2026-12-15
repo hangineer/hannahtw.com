@@ -22,7 +22,7 @@
 
 ## 2. 導覽列
 
-- 連結依序為 about、blog、projects、resume（FR-2），中文路徑無前綴，英文加 `/en`。
+- 連結依序為 about、blog、projects、resume、travel（FR-2），中文路徑無前綴，英文加 `/en`。
 - 目前位置：`aria-current="page"` 或 `aria-current="true"`，兩者都帶 `data-active`（FR-4，規則見 data-model「導覽連結」）。
 - 語系切換：連到 `useSwitchLocalePath()` 產生的對應網址，保留目前頁面（007 FR-2）。
 - 主題切換：Reka UI `Toggle`，`aria-pressed` 反映是否為淺色，`aria-label` 隨狀態變化。

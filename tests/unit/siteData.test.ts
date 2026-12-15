@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   validateNow,
+  validateResume,
+  validateSkills,
+  validateTalks,
   validateServices,
   validateTags,
   validateTravel,
@@ -156,5 +159,155 @@ describe("validateTags（Tag）", () => {
       ])[0],
     ).toContain("[1].id：重複")
     expect(validateTags([{ id: "vue", name: { zh: "Vue" } }])[0]).toContain("[0].name")
+  })
+})
+
+// specs/003-about/data-model.md：Skill、Resume／WritingItem、Talk 的驗證規則
+const skill = (extra: Record<string, unknown> = {}) => ({
+  label: L("類別", "Category"),
+  items: ["Vue 3", L("型別設計", "Type design")],
+  ...extra,
+})
+
+describe("validateSkills（Skill）", () => {
+  it("3～6 筆合法資料通過", () => {
+    expect(validateSkills([skill(), skill(), skill()])).toEqual([])
+    expect(validateSkills(Array.from({ length: 6 }, () => skill()))).toEqual([])
+  })
+
+  it("少於 3 筆或多於 6 筆時失敗（003-AC8）", () => {
+    expect(validateSkills([skill(), skill()])).toEqual([
+      "data/skills.yml：必須有 3～6 筆（目前 2 筆）",
+    ])
+    expect(validateSkills(Array.from({ length: 7 }, () => skill()))[0]).toContain("目前 7 筆")
+  })
+
+  it("Skill.label 需要 zh 與 en，中文 ≤ 20 字、英文 ≤ 40 字元", () => {
+    const errors = validateSkills([
+      skill({ label: { zh: "類別" } }),
+      skill({ label: L("字".repeat(21), "a".repeat(41)) }),
+      skill(),
+    ])
+    expect(errors[0]).toContain("data/skills.yml [0].label")
+    expect(errors[1]).toContain("[1].label.zh")
+    expect(errors[2]).toContain("[1].label.en")
+  })
+
+  it("Skill.items 1～12 個，每個是字串或 { zh, en }，各 ≤ 30 字元", () => {
+    const errors = validateSkills([
+      skill({ items: [] }),
+      skill({ items: Array.from({ length: 13 }, (_, i) => `T${i}`) }),
+      skill({ items: ["a".repeat(31), L("字".repeat(31), "ok"), 3] }),
+    ])
+    expect(errors).toEqual([
+      "data/skills.yml [0].items：至少 1 個",
+      "data/skills.yml [1].items：最多 12 個（目前 13 個）",
+      "data/skills.yml [2].items[0]：最多 30 字元（目前 31）",
+      "data/skills.yml [2].items[1].zh：最多 30 字（目前 31）",
+      "data/skills.yml [2].items[2]：必須是文字或 zh／en",
+    ])
+  })
+})
+
+const writing = (extra: Record<string, unknown> = {}) => ({
+  year: 2025,
+  title: L("系列", "Series"),
+  url: "https://ithelp.ithome.com.tw/x",
+  ...extra,
+})
+
+describe("validateResume（Resume、WritingItem）", () => {
+  it("合法資料通過；沒有 writing 等於 0 筆；不認得的欄位不報錯（留給 006）", () => {
+    expect(validateResume({ years: 6, writing: [writing({ note: L("佳作", "Award") })] })).toEqual(
+      [],
+    )
+    expect(validateResume({ years: 0 })).toEqual([])
+    expect(validateResume({ years: 6, experience: [{ company: "x" }] })).toEqual([])
+  })
+
+  it("Resume.years 必須是非負整數", () => {
+    expect(validateResume({ years: -1 })).toEqual(["data/resume.yml years：必須是 0 以上的整數"])
+    expect(validateResume({})[0]).toContain("years")
+    expect(validateResume([])[0]).toBe("data/resume.yml：必須是物件")
+  })
+
+  it("Resume.writing 必須是清單", () => {
+    expect(validateResume({ years: 1, writing: "x" })).toEqual([
+      "data/resume.yml writing：必須是清單",
+    ])
+  })
+
+  it("WritingItem.year 是 2000～2100 的整數；WritingItem.url 必須 https://", () => {
+    const errors = validateResume({
+      years: 1,
+      writing: [writing({ year: 1999 }), writing({ year: 2025.5 }), writing({ url: "http://x" })],
+    })
+    expect(errors).toEqual([
+      "data/resume.yml writing[0].year：必須是 2000～2100 的整數",
+      "data/resume.yml writing[1].year：必須是 2000～2100 的整數",
+      "data/resume.yml writing[2].url：必須以 https:// 開頭",
+    ])
+  })
+
+  it("WritingItem.title 必填；WritingItem.note 選填，兩者中文 ≤ 40 字、英文 ≤ 100 字元", () => {
+    const errors = validateResume({
+      years: 1,
+      writing: [
+        writing({ title: undefined }),
+        writing({ title: L("字".repeat(41), "ok") }),
+        writing({ note: L("ok", "a".repeat(101)) }),
+      ],
+    })
+    expect(errors).toEqual([
+      "data/resume.yml writing[0].title：需要 zh 與 en",
+      "data/resume.yml writing[1].title.zh：最多 40 字（目前 41）",
+      "data/resume.yml writing[2].note.en：最多 100 字元（目前 101）",
+    ])
+  })
+})
+
+const talk = (extra: Record<string, unknown> = {}) => ({
+  date: "2026-06-29",
+  event: L("研討會", "Conference"),
+  title: L("題目", "Topic"),
+  ...extra,
+})
+
+describe("validateTalks（Talk）", () => {
+  it("合法資料與空清單都通過", () => {
+    expect(
+      validateTalks([talk({ links: [{ label: L("簡報", "Slides"), url: "https://x" }] })]),
+    ).toEqual([])
+    expect(validateTalks([])).toEqual([])
+    expect(validateTalks(null)).toEqual([])
+  })
+
+  it("Talk.date 必須是存在的 YYYY-MM-DD", () => {
+    expect(validateTalks([talk({ date: "2026-02-30" })])).toEqual([
+      "data/talks.yml [0].date：2026-02-30 不是有效日期",
+    ])
+    expect(validateTalks([talk({ date: "2026/06/29" })])[0]).toContain("[0].date")
+  })
+
+  it("Talk.event 中文 ≤ 40 字、Talk.title 中文 ≤ 60 字", () => {
+    const errors = validateTalks([
+      talk({ event: L("字".repeat(41), "ok"), title: L("字".repeat(61), "ok") }),
+    ])
+    expect(errors).toEqual([
+      "data/talks.yml [0].event.zh：最多 40 字（目前 41）",
+      "data/talks.yml [0].title.zh：最多 60 字（目前 61）",
+    ])
+  })
+
+  it("Talk.links 的 label 中文 ≤ 10 字，url 必須 https://", () => {
+    const errors = validateTalks([
+      talk({ links: [{ label: L("字".repeat(11), "ok"), url: "http://x" }] }),
+      talk({ links: "x" }),
+    ])
+    expect(errors).toEqual([
+      "data/talks.yml [0].links[0].label.zh：最多 10 字（目前 11）",
+      "data/talks.yml [0].links[0].url：必須以 https:// 開頭",
+      "data/talks.yml [1].links：必須是清單",
+    ])
   })
 })

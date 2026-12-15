@@ -22,7 +22,7 @@
 
 ### 導覽列
 - FR-1：左側為 Logo（文字「Hannah Wang」），連到首頁。
-- FR-2：主要連結依序為「關於我、文章、作品、經歷」；**不放「聯絡」**。
+- FR-2：主要連結依序為「關於我、文章、作品、經歷、旅行足跡」；**不放「聯絡」**。「旅行足跡」連到 `/travel`（見 010，2026-12-15 加入）。
 - FR-3：右側有語系切換（中／EN）與深淺色切換。
 - FR-4：目前所在區塊在導覽列上有視覺標示。位於該連結本身（例如 `/blog`、`/en/blog`）時加 `aria-current="page"`；位於其下的內頁（例如 `/blog/xxx`、`/blog/page/2`、`/projects/xxx`）時視覺標示相同，改加 `aria-current="true"`。首頁不標示任何連結。
 - FR-5：手機版（< 768 px）收合成選單按鈕，開啟後以 Reka UI Dialog 呈現；按 Esc 或點遮罩可關閉，焦點回到選單按鈕。
@@ -44,14 +44,14 @@
 - FR-14：不存在的網址回傳 404 狀態碼與自訂 404 頁，提供回首頁的連結。
 
 ## 驗收標準
-- **001-AC1**（導覽）Given 我在任一頁，When 看導覽列，Then 只出現「關於我、文章、作品、經歷」四個連結；Given 在 `/blog`，Then「文章」有 `aria-current="page"`；Given 在 `/blog/xxx`，Then「文章」有相同視覺標示與 `aria-current="true"`。
+- **001-AC1**（導覽）Given 我在任一頁，When 看導覽列，Then 只出現「關於我、文章、作品、經歷、旅行足跡」五個連結；Given 在 `/blog`，Then「文章」有 `aria-current="page"`；Given 在 `/blog/xxx`，Then「文章」有相同視覺標示與 `aria-current="true"`。
 - **001-AC2**（手機選單）Given 375 px 寬，When 點選單按鈕，Then 選單打開；When 按 Esc，Then 選單關閉且焦點回到選單按鈕。
 - **001-AC3** Given 任一頁，When 捲到頁尾，Then 看到聯絡區，包含 Email、LinkedIn、GitHub。
 - **001-AC4** Given 頁尾 Email 連結，Then `href` 為 `mailto:hanforwork896@gmail.com`。
 - **001-AC5** Given LinkedIn、GitHub 連結，Then 以新分頁開啟並有 `rel="noopener"`。
 - **001-AC6** Given 我切換到淺色，When 重新整理，Then 仍是淺色，且載入過程沒有先閃出深色。
 - **001-AC7** Given 一個不存在的網址，When 開啟，Then 回應 404 並顯示自訂 404 頁。
-- **001-AC8** Given `data/resume.yml` 最後一次 commit 在 2026-12-01、`content/zh/about.md` 在 2026-11-15，Then `/resume` 頁尾顯示 `2026/12/01`、`/about` 顯示 `2026/11/15`；404 頁頁尾沒有最後更新日期。
+- **001-AC8** Given `data/resume.yml` 最後一次 commit 在 2026-12-01、`content/zh/about.md` 在 2026-12-10，Then `/resume` 頁尾顯示 `2026/12/01`、`/about` 顯示 `2026/12/10`；404 頁頁尾沒有最後更新日期。（2026-12-15 變更：關於我也讀 `resume.yml` 的寫作資料，例子改成 about.md 較新，才看得出兩頁日期不同）
 
 ## 不在範圍
 - 聯絡頁、聯絡表單。

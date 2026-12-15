@@ -23,7 +23,8 @@ hannahtw.com/
 │  ├─ 006-resume/spec.md             經歷與 PDF 下載
 │  ├─ 007-i18n/spec.md               中英文
 │  ├─ 008-privacy-analytics/spec.md  隱私權聲明、Cookie 同意、PostHog
-│  └─ 009-life-map/spec.md           生活頁與世界足跡地圖（V1.1）
+│  ├─ 009-life-map/spec.md           生活頁與世界足跡互動地圖（V1.1）
+│  └─ 010-travel/spec.md             旅行足跡頁（MVP 靜態版）
 ├─ docs/prd.md                       產品目標、受眾、範圍、指標（為什麼做）
 ├─ docs/tech-spec.md                 技術實作規格（跑 plan 時的背景）
 └─ assets/css/tokens.css             設計 tokens
@@ -53,7 +54,7 @@ hannahtw.com/
 | `V2`   | 尚未建立（RSS、站內搜尋、Newsletter、自動 OG 圖片） | 依 V1.1 的使用情形決定                   |
 
 - 新功能要排進哪個版本，**先改 PRD 的範圍表**，再寫進 spec 的「版本」欄。
-- 不屬於目前版本的新想法一律先放 V2，等決定要做時再用 `/speckit-specify` 建立新的 spec（從 010 開始編號）。
+- 不屬於目前版本的新想法一律先放 V2，等決定要做時再用 `/speckit-specify` 建立新的 spec（從 011 開始編號）。
 - 版本有附加條件時寫在後面，例如 009 的 `**V1.1**（MVP 上線並穩定 2 週後才開始）`。
 
 ### 對應 PRD

@@ -69,7 +69,7 @@ description: "Task list for 002 首頁"
 - [X] T020 [P] 建立 `app/utils/travel.ts`：`countVisited(places: TravelPlace[]): number` 與 `export const TRAVEL_LINK = '/about#life'`（註解寫「V1.1 改成 /life」）（contracts §7），讓 T018 通過
 - [X] T021 [P] 建立 `app/composables/useNow.ts`、`app/composables/useServices.ts`、`app/composables/useTravel.ts`：讀 `#now`、`#services`、`#travel`，並提供依目前語系取 `Localized` 的 `pick()`，做法同 `app/composables/useProfile.ts`（contracts §7）
 - [X] T022 修改 `app/composables/useAnalytics.ts`：`track()` 先在瀏覽器端觸發 `window.dispatchEvent(new CustomEvent('hannahtw:track', { detail: { event, props } }))`，伺服器端（`import.meta.server`）不做事；其他行為不變（contracts §5、R9）
-- [X] T023 [P] 在 `locales/zh-TW.json`、`locales/en.json` 加入 data-model.md「介面文案」列出的所有 `home.*`、`post.external`、`common.newTab` 鍵；`home.now.*` 的文案照 data-model.md「泡泡文案」表；`home.travel.count` 用 vue-i18n 複數語法
+- [X] T023 [P] 在 `locales/zh-TW.json`、`locales/en.json` 加入 data-model.md「介面文案」列出的所有 `home.*`、`post.external`、`common.newTab` 鍵；`now.*` 的文案照 data-model.md「泡泡文案」表；`home.travel.count` 用 vue-i18n 複數語法
 
 ### 測試骨架
 
@@ -104,7 +104,7 @@ description: "Task list for 002 首頁"
 
 ### Implementation for User Story 1
 
-- [X] T037 [US1] 建立 `app/components/StatusBubble.vue`（R3、contracts §2）：props `items: NowItem[]`；0 筆不輸出；外層 `tabindex="0"`、`aria-label`＝`home.now.label`、`data-count`／`data-index`／`data-rotating`；內層 `<p aria-live="polite" aria-atomic="true">`，emoji 前綴 `aria-hidden`；文字用 `home.now.<type>` 帶入 `NowItem.text`（data-model.md）的目前語系值；`onMounted` 後筆數 ≥ 2 且非減少動態時每 4000 ms 換下一筆；`mouseenter`／`focusin` 清除計時器，`mouseleave`／`focusout` 重新開始；監聽 `matchMedia('(prefers-reduced-motion: reduce)')` 的 `change`；`onBeforeUnmount` 清除。樣式：`position: absolute` 固定左上、兩行 `line-clamp`、換字只用 `opacity` 過場（減少動態時無過場），只用 tokens
+- [X] T037 [US1] 建立 `app/components/StatusBubble.vue`（R3、contracts §2）：props `items: NowItem[]`；0 筆不輸出；外層 `tabindex="0"`、`aria-label`＝`now.label`、`data-count`／`data-index`／`data-rotating`；內層 `<p aria-live="polite" aria-atomic="true">`，emoji 前綴 `aria-hidden`；文字用 `now.<type>` 帶入 `NowItem.text`（data-model.md）的目前語系值；`onMounted` 後筆數 ≥ 2 且非減少動態時每 4000 ms 換下一筆；`mouseenter`／`focusin` 清除計時器，`mouseleave`／`focusout` 重新開始；監聽 `matchMedia('(prefers-reduced-motion: reduce)')` 的 `change`；`onBeforeUnmount` 清除。樣式：`position: absolute` 固定左上、兩行 `line-clamp`、換字只用 `opacity` 過場（減少動態時無過場），只用 tokens
 - [X] T038 [US1] 建立 `app/components/HomeIntro.vue`（R6、contracts §2）：props `items: NowItem[]`；`<section aria-labelledby="intro-title">`；`<picture>`（`<avatar>.avif`、`<avatar>.webp`）+ `<img width height fetchpriority="high" alt>`，`alt` 用 `home.avatarAlt` 帶入 `Profile.name`；外圈 `data-testid="avatar-ring"`，`conic-gradient` 從 `--color-accent` 到 `--color-warm`；放入 `StatusBubble`；`<h1 id="intro-title">` 為 `Profile.intro`、下方 `<p>` 為 `Profile.bio`（data-model.md）；「經歷 →」`NuxtLinkLocale to="/resume"`、「聯絡 →」`<a href="#contact">`；不放數字或推銷按鈕（FR-3）
 - [X] T039 [US1] 在 `assets/css/base.css` 加 `@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth } }`（R6）
 - [X] T040 [US1] 改寫 `app/pages/index.vue`：移除暫時內容；`definePageMeta({ contentSources: ['data/profile.yml', 'data/now.yml', 'data/services.yml', 'data/travel.yml', 'content/{locale}/blog/'] })`；用 `useNow()` + `pickNowItems` 取得泡泡資料並放入 `HomeIntro`

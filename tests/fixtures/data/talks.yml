@@ -1,0 +1,21 @@
+# E2E 專用（E2E_FIXTURES=1）：003-AC10
+# 舊的在前，畫面要排成 2026-06-29 → 2025-12-11；2026-06-29 那筆沒有連結
+- date: 2025-12-11
+  event:
+    zh: 測試讀書會
+    en: Test book club
+  title:
+    zh: 測試題目 A
+    en: Test topic A
+  links:
+    - label:
+        zh: 簡報
+        en: Slides
+      url: https://example.com/slides
+- date: 2026-06-29
+  event:
+    zh: 測試研討會
+    en: Test conference
+  title:
+    zh: 測試題目 B
+    en: Test topic B

@@ -43,12 +43,6 @@
       "contact": "Contact →"
     },
     "avatarAlt": "{name}",
-    "now": {
-      "label": "What I'm up to",
-      "reading": "Reading “{text}”",
-      "travel": "Recently in {text}",
-      "learning": "Learning {text}"
-    },
     "posts": {
       "title": "Latest posts",
       "all": "All posts →"
@@ -63,10 +57,41 @@
       "mapAlt": "World map highlighting the countries and regions I've visited"
     }
   },
+  "now": {
+    "label": "What I'm up to",
+    "reading": "Reading “{text}”",
+    "travel": "Recently in {text}",
+    "learning": "Learning {text}"
+  },
   "post": {
     "external": "External"
   },
   "common": {
     "newTab": "(opens in a new tab)"
+  },
+  "about": {
+    "intro": {
+      "email": "Email"
+    },
+    "now": {
+      "title": "What I'm up to"
+    },
+    "skills": {
+      "title": "Skills"
+    },
+    "projects": {
+      "title": "Featured projects",
+      "all": "All projects →"
+    },
+    "writing": {
+      "title": "Writing"
+    },
+    "talks": {
+      "title": "Talks & sharing"
+    },
+    "services": {
+      "title": "Things we can talk about",
+      "subtitle": "Feel free to write to me about any of these. Click a card to send me an email."
+    }
   }
 }

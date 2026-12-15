@@ -1,4 +1,4 @@
-// 建置時讀取並檢查 data/ 底下的近況、服務卡片、旅行足跡、標籤四個檔案。
+// 建置時讀取並檢查 data/ 底下的近況、服務卡片、旅行足跡、標籤、興趣卡片五個檔案。
 // 資料寫錯（例如少填英文、日期格式不對）就讓建置失敗，並指出是哪個檔案的第幾筆、哪個欄位，
 // 免得錯誤的內容被部署上線。檢查通過後，元件用 import now from "#now" 這種方式取得資料。
 // 跑 E2E 測試時（E2E_FIXTURES=1），近況改讀測試專用的 tests/fixtures/data/now.yml。
@@ -34,6 +34,18 @@ export type TravelLink = { label: Localized; url: string }
 export type TravelPlace = { code: string; cities: Localized[]; links?: TravelLink[] }
 
 export type Tag = { id: string; name: Localized }
+
+// specs/003-about/data-model.md：Skill、Resume／WritingItem、Talk
+export type Skill = { label: Localized; items: (string | Localized)[] }
+export type WritingItem = { year: number; title: Localized; url: string; note?: Localized }
+/** resume.yml 其他欄位由 006 定義；003 只用 years 與 writing */
+export type Resume = { years: number; writing?: WritingItem[] }
+export type Talk = {
+  date: string
+  event: Localized
+  title: Localized
+  links?: { label: Localized; url: string }[]
+}
 
 const NOW_TYPES: NowType[] = ["reading", "travel", "learning"]
 const SERVICE_COUNT = 6
@@ -177,6 +189,85 @@ export function validateTags(data: unknown): string[] {
   return errors
 }
 
+function checkHttps(errors: string[], at: string, url: unknown) {
+  if (typeof url !== "string" || !url.startsWith("https://"))
+    errors.push(`${at}：必須以 https:// 開頭`)
+}
+
+/** 檢查 data/skills.yml：3～6 項，每項是粗體類別 + 1～12 個技術名稱（003 FR-11） */
+export function validateSkills(data: unknown): string[] {
+  const file = "data/skills.yml"
+  const errors: string[] = []
+  const list = asList(file, data ?? [], errors)
+  if (!list) return errors
+  list.forEach((s, i) => {
+    const at = `${file} [${i}]`
+    checkLocalized(errors, `${at}.label`, s?.label, { zh: 20, en: 40 })
+    const items = s?.items
+    if (!Array.isArray(items) || items.length === 0) {
+      errors.push(`${at}.items：至少 1 個`)
+      return
+    }
+    if (items.length > 12) errors.push(`${at}.items：最多 12 個（目前 ${items.length} 個）`)
+    items.forEach((item: unknown, j: number) => {
+      // 中英相同時寫字串，不同時寫 { zh, en }；每個語系各 ≤ 30 字元
+      if (typeof item === "string") {
+        if (item === "") errors.push(`${at}.items[${j}]：不可空白`)
+        else if (len(item) > 30) errors.push(`${at}.items[${j}]：最多 30 字元（目前 ${len(item)}）`)
+      } else if (item && typeof item === "object") {
+        checkLocalized(errors, `${at}.items[${j}]`, item, { zh: 30, en: 30 })
+      } else errors.push(`${at}.items[${j}]：必須是文字或 zh／en`)
+    })
+  })
+  if (list.length < 3 || list.length > 6)
+    errors.push(`${file}：必須有 3～6 筆（目前 ${list.length} 筆）`)
+  return errors
+}
+
+/** 檢查 data/resume.yml 中 003 用到的 years 與 writing；其他欄位留給 006 檢查，這裡不報錯 */
+export function validateResume(data: unknown): string[] {
+  const file = "data/resume.yml"
+  const errors: string[] = []
+  if (!data || typeof data !== "object" || Array.isArray(data)) return [`${file}：必須是物件`]
+  const r = data as Obj
+  if (!Number.isInteger(r.years) || (r.years as number) < 0)
+    errors.push(`${file} years：必須是 0 以上的整數`)
+  if (r.writing === undefined) return errors
+  if (!Array.isArray(r.writing)) return [...errors, `${file} writing：必須是清單`]
+  ;(r.writing as Obj[]).forEach((w, i) => {
+    const at = `${file} writing[${i}]`
+    if (!Number.isInteger(w?.year) || (w.year as number) < 2000 || (w.year as number) > 2100)
+      errors.push(`${at}.year：必須是 2000～2100 的整數`)
+    checkLocalized(errors, `${at}.title`, w?.title, { zh: 40, en: 100 })
+    checkHttps(errors, `${at}.url`, w?.url)
+    if (w?.note !== undefined) checkLocalized(errors, `${at}.note`, w.note, { zh: 40, en: 100 })
+  })
+  return errors
+}
+
+/** 檢查 data/talks.yml：每筆有真實日期、活動、題目，連結選填（003 FR-13） */
+export function validateTalks(data: unknown): string[] {
+  const file = "data/talks.yml"
+  const errors: string[] = []
+  const list = asList(file, data ?? [], errors)
+  list?.forEach((t, i) => {
+    const at = `${file} [${i}]`
+    if (!isDate(t?.date)) errors.push(`${at}.date：${String(t?.date)} 不是有效日期`)
+    checkLocalized(errors, `${at}.event`, t?.event, { zh: 40, en: 100 })
+    checkLocalized(errors, `${at}.title`, t?.title, { zh: 60, en: 150 })
+    if (t?.links === undefined) return
+    if (!Array.isArray(t.links)) {
+      errors.push(`${at}.links：必須是清單`)
+      return
+    }
+    ;(t.links as Obj[]).forEach((l, j) => {
+      checkLocalized(errors, `${at}.links[${j}].label`, l?.label, { zh: 10, en: 24 })
+      checkHttps(errors, `${at}.links[${j}].url`, l?.url)
+    })
+  })
+  return errors
+}
+
 const SOURCES = [
   {
     alias: "now",
@@ -188,6 +279,27 @@ const SOURCES = [
   { alias: "services", file: "data/services.yml", validate: validateServices, type: "Service[]" },
   { alias: "travel", file: "data/travel.yml", validate: validateTravel, type: "TravelPlace[]" },
   { alias: "tags", file: "data/tags.yml", validate: validateTags, type: "Tag[]" },
+  {
+    alias: "skills",
+    file: "data/skills.yml",
+    fixture: "tests/fixtures/data/skills.yml",
+    validate: validateSkills,
+    type: "Skill[]",
+  },
+  {
+    alias: "resume",
+    file: "data/resume.yml",
+    fixture: "tests/fixtures/data/resume.yml",
+    validate: validateResume,
+    type: "Resume",
+  },
+  {
+    alias: "talks",
+    file: "data/talks.yml",
+    fixture: "tests/fixtures/data/talks.yml",
+    validate: validateTalks,
+    type: "Talk[]",
+  },
 ] as const
 
 export default defineNuxtModule({

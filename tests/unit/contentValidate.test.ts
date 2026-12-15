@@ -1,0 +1,213 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { stringify } from "yaml"
+import { validateContent } from "../../modules/content-validate"
+
+// specs/003-about/data-model.md：About、Project 的規則；research R5
+let root: string
+
+const write = (rel: string, text: string) => {
+  const path = join(root, rel)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, text)
+}
+const md = (front: Record<string, unknown>, body: string) =>
+  `---\n${stringify(front)}---\n\n${body}\n`
+
+const STORY = "第一段故事。\n\n第二段故事。"
+const about = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
+  title: lang === "zh" ? "關於我" : "About",
+  description: lang === "zh" ? "認識 Hannah" : "About Hannah",
+  headline: lang === "zh" ? "嗨，我是 Hannah" : "Hi, I'm Hannah",
+  ...extra,
+})
+const project = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
+  title: "作品",
+  summary: "一句說明",
+  cover: "/images/cover",
+  coverAlt: "封面",
+  category: ["work"],
+  tech: ["vue"],
+  period: lang === "zh" ? "2024-03 – 至今" : "2024-03 – present",
+  role: "前端",
+  featured: true,
+  order: 1,
+  links: [{ label: "GitHub", url: "https://github.com/x" }],
+  ...extra,
+})
+
+function writeValidSite() {
+  write("data/tags.yml", stringify([{ id: "vue", name: { zh: "Vue", en: "Vue" } }]))
+  write("public/images/cover.avif", "")
+  write("public/images/cover.webp", "")
+  write("content/zh/about.md", md(about("zh"), STORY))
+  write("content/en/about.md", md(about("en"), "One.\n\nTwo."))
+  write("content/zh/projects/demo.md", md(project("zh"), "內文"))
+  write("content/en/projects/demo.md", md(project("en"), "Body"))
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), "content-validate-"))
+  writeValidSite()
+})
+afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+const run = (fixtures = false) => validateContent(root, { fixtures })
+
+describe("validateContent：全部合法", () => {
+  it("沒有錯誤", () => {
+    expect(run()).toEqual([])
+  })
+
+  it("沒有 projects 資料夾時視為 0 個作品", () => {
+    rmSync(join(root, "content/zh/projects"), { recursive: true })
+    rmSync(join(root, "content/en/projects"), { recursive: true })
+    expect(run()).toEqual([])
+  })
+})
+
+describe("About（content/*/about.md）", () => {
+  it("檔案不存在", () => {
+    rmSync(join(root, "content/en/about.md"))
+    expect(run()).toEqual([expect.stringContaining("content/en/about.md")])
+  })
+
+  it("沒有 front matter", () => {
+    write("content/zh/about.md", STORY)
+    expect(run()[0]).toContain("content/zh/about.md")
+  })
+
+  it("About.title、About.description 必填", () => {
+    const { title: _t, ...rest } = about("zh")
+    write("content/zh/about.md", md({ ...rest, description: "" }, STORY))
+    const errors = run()
+    expect(errors.some((e) => e.includes("content/zh/about.md title"))).toBe(true)
+    expect(errors.some((e) => e.includes("content/zh/about.md description"))).toBe(true)
+  })
+
+  it("About.description 中文 ≤ 80 字、英文 ≤ 160 字元", () => {
+    write("content/zh/about.md", md(about("zh", { description: "字".repeat(81) }), STORY))
+    write("content/en/about.md", md(about("en", { description: "a".repeat(161) }), "One.\n\nTwo."))
+    const errors = run()
+    expect(errors).toHaveLength(2)
+    expect(errors[0]).toContain("content/zh/about.md description")
+    expect(errors[1]).toContain("content/en/about.md description")
+  })
+
+  it("About.headline 中文 ≤ 30 字、英文 ≤ 80 字元", () => {
+    write("content/zh/about.md", md(about("zh", { headline: "字".repeat(31) }), STORY))
+    write("content/en/about.md", md(about("en", { headline: "a".repeat(81) }), "One.\n\nTwo."))
+    const errors = run()
+    expect(errors).toHaveLength(2)
+    expect(errors.every((e) => e.includes("headline"))).toBe(true)
+  })
+
+  it("多出來的 workStyle（第一版的欄位）不報錯", () => {
+    const extra = { workStyle: [{ title: "T", body: "B" }] }
+    write("content/zh/about.md", md(about("zh", extra), STORY))
+    expect(run()).toEqual([])
+  })
+
+  it("內文要有 2–3 個段落（HTML 註解不算）", () => {
+    write("content/zh/about.md", md(about("zh"), "<!-- 註解 -->\n\n只有一段。"))
+    expect(run()).toEqual([expect.stringContaining("content/zh/about.md：內文要有 2–3 個段落")])
+    write("content/zh/about.md", md(about("zh"), "一。\n\n二。\n\n三。\n\n四。"))
+    expect(run()).toHaveLength(1)
+  })
+
+  it("內文不可以有標題", () => {
+    write("content/en/about.md", md(about("en"), "One.\n\n## Title\n\nTwo."))
+    expect(run()).toEqual([expect.stringContaining("content/en/about.md：內文不可以有標題")])
+  })
+})
+
+describe("Project（content/*/projects/*.md）", () => {
+  const writeProject = (extra: Record<string, unknown>, name = "demo.md") =>
+    write(`content/zh/projects/${name}`, md(project("zh", extra), "內文"))
+
+  it("檔名只能用英文小寫、數字與 -", () => {
+    write("content/zh/projects/My_Project.md", md(project("zh"), "內文"))
+    expect(run()).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
+  })
+
+  it("Project.title、Project.role、Project.coverAlt 必填", () => {
+    writeProject({ title: "", role: undefined, coverAlt: "" })
+    const errors = run()
+    for (const f of ["title", "role", "coverAlt"])
+      expect(errors.some((e) => e.includes(`demo.md ${f}`))).toBe(true)
+  })
+
+  it("Project.summary 中文 ≤ 40 字", () => {
+    writeProject({ summary: "字".repeat(41) })
+    expect(run()).toEqual([expect.stringContaining("demo.md summary")])
+  })
+
+  it("Project.cover 不含副檔名，兩種圖檔都要存在", () => {
+    writeProject({ cover: "/images/cover.webp" })
+    expect(run()).toEqual([expect.stringContaining("demo.md cover")])
+    writeProject({ cover: "/images/missing" })
+    const errors = run()
+    expect(errors.some((e) => e.includes("demo.md cover") && e.includes("missing.avif"))).toBe(true)
+  })
+
+  it("Project.category 只能是四個代號、至少一個、不可重複", () => {
+    writeProject({ category: ["blog"] })
+    expect(run()).toEqual([expect.stringContaining("demo.md category[0]")])
+    writeProject({ category: [] })
+    expect(run()).toEqual([expect.stringContaining("demo.md category")])
+    writeProject({ category: ["work", "work"] })
+    expect(run()).toEqual([expect.stringContaining("demo.md category")])
+  })
+
+  it("Project.tech 的 id 必須在 data/tags.yml", () => {
+    writeProject({ tech: ["vue", "vuejs"] })
+    const errors = run()
+    expect(errors).toHaveLength(1)
+    expect(errors[0]).toContain("content/zh/projects/demo.md tech[1]")
+    expect(errors[0]).toContain("vuejs")
+  })
+
+  it("Project.period 格式：中文用「至今」、英文用「present」", () => {
+    writeProject({ period: "2024/03 - 2025/01" })
+    expect(run()).toEqual([expect.stringContaining("demo.md period")])
+    writeProject({ period: "2024-03 – present" })
+    expect(run()).toEqual([expect.stringContaining("demo.md period")])
+    writeProject({ period: "2022-01 – 2023-06" })
+    expect(run()).toEqual([])
+  })
+
+  it("Project.featured 是布林值，可省略", () => {
+    writeProject({ featured: "yes" })
+    expect(run()).toEqual([expect.stringContaining("demo.md featured")])
+    writeProject({ featured: undefined })
+    expect(run()).toEqual([])
+  })
+
+  it("Project.order 是整數", () => {
+    writeProject({ order: 1.5 })
+    expect(run()).toEqual([expect.stringContaining("demo.md order")])
+  })
+
+  it("Project.links 至少一個，url 是 https://", () => {
+    writeProject({ links: [] })
+    expect(run()).toEqual([expect.stringContaining("demo.md links")])
+    writeProject({ links: [{ label: "x", url: "http://a.com" }] })
+    expect(run()).toEqual([expect.stringContaining("demo.md links[0].url")])
+  })
+
+  it("fixtures 模式讀 tests/fixtures/content 的作品", () => {
+    write("tests/fixtures/content/zh/projects/bad.md", md(project("zh", { order: "x" }), "內文"))
+    expect(run()).toEqual([])
+    expect(run(true)).toEqual([
+      expect.stringContaining("tests/fixtures/content/zh/projects/bad.md"),
+    ])
+  })
+})
+
+it("多個錯誤時全部列出", () => {
+  write("content/zh/about.md", md(about("zh", { headline: "" }), "一段。"))
+  write("content/zh/projects/demo.md", md(project("zh", { tech: ["x"], order: "1" }), "內文"))
+  expect(run().length).toBeGreaterThanOrEqual(4)
+})

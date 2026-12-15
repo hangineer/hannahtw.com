@@ -1,0 +1,21 @@
+# E2E 專用（E2E_FIXTURES=1）：003-AC8
+# 第 2 項有一個中英不同的 item，測試「、」與 ", " 的連接
+- label:
+    zh: 測試類別 A
+    en: Test category A
+  items: [Vue 3, Nuxt 4]
+- label:
+    zh: 測試類別 B
+    en: Test category B
+  items:
+    - TypeScript
+    - zh: 型別設計
+      en: Type design
+- label:
+    zh: 測試類別 C
+    en: Test category C
+  items: [Playwright]
+- label:
+    zh: 測試類別 D
+    en: Test category D
+  items: [Tailwind CSS, Vite]

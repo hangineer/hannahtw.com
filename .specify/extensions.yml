@@ -1,0 +1,24 @@
+# Spec Kit extension hooks：在 /speckit-* 指令前後自動執行的步驟。
+# optional: false = 一定會自動執行；true = 只在報告裡提示可以執行。
+# 不要加任何會 commit 的 hook（例如 speckit.git.commit）：commit 與 push 由 Hannah 自己處理。
+hooks:
+  before_plan:
+    - extension: core
+      command: speckit.clarify
+      description: 規劃前先找出 spec 裡模糊的地方並提問；沒有就略過
+      optional: false
+  after_plan:
+    - extension: core
+      command: speckit.checklist
+      description: 產生需求品質檢查清單；implement 會要求清單全部打勾才開始
+      optional: true
+  after_tasks:
+    - extension: core
+      command: speckit.analyze
+      description: 檢查 spec、plan、tasks 之間的矛盾與遺漏（只讀不改）
+      optional: false
+  after_implement:
+    - extension: core
+      command: speckit.converge
+      description: 比對程式和 spec，把還沒做到的項目補成新任務
+      optional: false

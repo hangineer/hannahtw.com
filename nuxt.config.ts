@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     "@nuxt/eslint",
     "./modules/profile-schema",
     "./modules/site-data",
+    "./modules/content-validate",
     "./modules/travel-map",
     "./modules/e2e-fixtures",
     "./modules/last-updated",

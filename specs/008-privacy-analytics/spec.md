@@ -42,7 +42,7 @@
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
 | `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（resume） |
-| `email_click` | 點擊頁尾或服務卡片的 Email 連結 | `source`（footer、service_card）、`topic`（卡片 `id`，中英文版相同） |
+| `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
 | `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
 
 - FR-11：首頁跳出率由 PostHog 網站分析計算，不另設事件。

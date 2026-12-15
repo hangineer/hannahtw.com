@@ -63,7 +63,7 @@
 
 | 項目 | 合約 |
 |---|---|
-| 國家數 | 「去過 N 個國家／地區」。V1.1 前是 `<p>` 純文字，不是連結；V1.1 後改成連到 `/life`（英文 `/en/life`）的連結，文字後加「→」 |
+| 國家數 | 「去過 N 個國家／地區 →」，連到 `/travel`（英文 `/en/travel`），見 010。（2026-12-15 變更：原本 V1.1 前是 `<p>` 純文字） |
 | 地圖 | 兩個 `<img loading="lazy" width height>`：`/images/travel-map-dark.svg`、`/images/travel-map-light.svg`，依 `<html data-theme>` 只顯示一張；兩張 `alt` 相同（`home.travel.mapAlt`），隱藏的那張以 `display: none` 排除於無障礙樹 |
 | 產生 | 建置時由 `modules/travel-map.ts` 依 `data/travel.yml` 與 tokens 產生；不可手動修改 |
 
@@ -72,8 +72,8 @@
 | 名稱 | 簽名 | 使用者 |
 |---|---|---|
 | `pickNowItems(items)` | `(items: NowItem[]) => NowItem[]`（0～3 筆，已排序） | 002、003 |
-| `countVisited(places)` | `(places: TravelPlace[]) => number` | 002、003、009 |
-| `TRAVEL_LINK` | 常數：`null`（V1.1 前不連出去）；V1.1 改成 `'/life'` | 002、003 |
+| `countVisited(places)` | `(places: TravelPlace[]) => number` | 002、009、010 |
+| `TRAVEL_LINK` | 常數：`'/travel'` | 002 |
 | `ServiceCard` | props：`service: Service`、`source: 'home' \| 'about'` | 002、003 |
 | `PostListItem` | props：`post: BlogPostSummary` | 002、003、004 |
 | `StatusBubble` | props：`items: NowItem[]`（已經過 `pickNowItems`） | 002 |

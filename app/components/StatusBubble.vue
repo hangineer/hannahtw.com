@@ -3,12 +3,11 @@
 // 每 4 秒換一筆；滑鼠移上去或用鍵盤 Tab 到泡泡時暫停，方便看完。
 // 系統設定「減少動態效果」或只有 1 筆時不輪播，停在第一筆。
 // data-* 屬性是給測試看目前狀態用的（第幾筆、有沒有在輪播）。
-import type { NowItem, NowType } from "../../modules/site-data"
+import type { NowItem } from "../../modules/site-data"
 
 const props = defineProps<{ items: NowItem[] }>()
 
 const INTERVAL = 4000
-const EMOJI: Record<NowType, string> = { reading: "📖", travel: "✈️", learning: "🌱" }
 
 const { t } = useI18n()
 const { pick } = useSiteLang()
@@ -68,7 +67,7 @@ onBeforeUnmount(() => {
     data-testid="status-bubble"
     role="group"
     tabindex="0"
-    :aria-label="t('home.now.label')"
+    :aria-label="t('now.label')"
     :data-count="items.length"
     :data-index="index"
     :data-hydrated="hydrated"
@@ -80,10 +79,10 @@ onBeforeUnmount(() => {
     @focusin="pause"
     @focusout="resume"
   >
-    <span aria-hidden="true" class="shrink-0">{{ EMOJI[current.type] }}</span>
+    <span aria-hidden="true" class="shrink-0">{{ NOW_EMOJI[current.type] }}</span>
     <p aria-live="polite" aria-atomic="true" class="min-w-0 truncate">
       <span :key="index" class="bubble-text">{{
-        t(`home.now.${current.type}`, { text: pick(current.text) })
+        t(`now.${current.type}`, { text: pick(current.text) })
       }}</span>
     </p>
   </div>

@@ -31,30 +31,33 @@ hannahtw/
 │  ├─ zh/ en/
 │  │  ├─ blog/                       技術文章
 │  │  ├─ projects/                   作品詳細頁
-│  │  ├─ about.md                    關於我的故事與工作方式
+│  │  ├─ about.md                    關於我的故事
 │  │  └─ privacy.md                  隱私權聲明
 ├─ data/
 │  ├─ profile.yml                    姓名、介紹、Email、社群連結
 │  ├─ now.yml                        最近在做的事
 │  ├─ services.yml                   服務卡片（首頁與關於我共用）
 │  ├─ tags.yml                       文章標籤與作品技術標籤清單（id 與中英文名稱）
-│  ├─ resume.yml                     經歷、年資、期望職位
-│  ├─ life.yml                       興趣卡片
+│  ├─ resume.yml                     經歷、年資、期望職位；writing（寫作，關於我與經歷頁共用）
+│  ├─ skills.yml                     關於我的技術專長（3～6 項）
+│  ├─ talks.yml                      關於我的演講與分享
 │  └─ travel.yml                     世界足跡地圖資料
 ├─ locales/                          zh-TW.json、en.json
 ├─ app/                              Nuxt 4 預設的程式碼目錄
 │  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、WorldMap、CookieConsent…
 │  ├─ composables/                   useMailto、useTheme、useAnalytics…
 │  ├─ layouts/                       共用外框
-│  ├─ pages/                         各頁路由
+│  ├─ pages/                         各頁路由（projects/index.vue、projects/[slug].vue…）
 │  └─ error.vue                      404 頁
 ├─ modules/                          本地 Nuxt 模組：last-updated（最後更新日期）、profile-schema、
 │                                    site-data（data/*.yml 驗證）、travel-map（建置時產生足跡縮圖）、
+│                                    content-validate（建置時檢查 about.md 與作品的 front matter）、
 │                                    e2e-fixtures（只在 E2E 建置加測試頁）
+├─ schemas/content.ts                Markdown front matter 的 zod schema（content.config.ts 與 content-validate 共用）
 ├─ assets/css/tokens.css             設計 tokens
 ├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
-├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now.yml 與文章）
+├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、文章與作品）
 ├─ tests/unit/                       Vitest
 └─ .github/workflows/                CI 設定
 ```
@@ -130,7 +133,7 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
 | `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（resume） |
-| `email_click` | 點擊頁尾或服務卡片的 Email 連結 | `source`（footer、service_card）、`topic`（卡片 `id`，中英文版相同） |
+| `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
 | `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
 | 首頁跳出率 | 不必自訂事件 | 由 PostHog 網站分析從自動收集的瀏覽資料計算 |
 

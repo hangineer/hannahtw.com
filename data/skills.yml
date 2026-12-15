@@ -1,0 +1,26 @@
+# 關於我的「技術專長」（specs/003-about/data-model.md「Skill」）
+# 3～6 項，依檔案順序顯示。items 中英相同時寫字串；不同時寫 { zh, en }
+# 待 Hannah 提供：以下為佔位內容
+- label:
+    zh: Vue / Nuxt
+    en: Vue / Nuxt
+  items: [Vue 3, Nuxt 4, Nuxt Content, VueUse]
+- label:
+    zh: TypeScript
+    en: TypeScript
+  items:
+    - zh: 型別設計
+      en: Type design
+    - Zod
+- label:
+    zh: 無障礙與效能
+    en: Accessibility & performance
+  items:
+    - WCAG 2.2
+    - Lighthouse
+    - zh: SEO 與預渲染
+      en: SEO & prerendering
+- label:
+    zh: 工程實務
+    en: Engineering practice
+  items: [Tailwind CSS, Playwright, Vitest, ESLint]

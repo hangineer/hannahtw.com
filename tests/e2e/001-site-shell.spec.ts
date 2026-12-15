@@ -88,7 +88,7 @@ test.describe("001 頁尾聯絡區", () => {
     await expect(page.locator("footer time")).toHaveAttribute("datetime", "2026-12-01")
 
     await page.goto("/about")
-    await expect(page.locator("footer time")).toHaveText(/2026\/11\/15/)
+    await expect(page.locator("footer time")).toHaveText(/2026\/12\/10/)
 
     await page.goto("/not-exist")
     await expect(page.locator("footer")).toBeVisible()

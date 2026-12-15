@@ -1,0 +1,25 @@
+# E2E 專用（E2E_FIXTURES=1）：003-AC9
+# writing 檔案順序故意是 2025、2026、2024，畫面要排成 2026 → 2025 → 2024；2024 那筆沒有 note
+years: 6
+writing:
+  - year: 2025
+    title:
+      zh: 測試系列 2025
+      en: Test series 2025
+    url: https://example.com/2025
+    note:
+      zh: 測試佳作
+      en: Test award
+  - year: 2026
+    title:
+      zh: 測試系列 2026
+      en: Test series 2026
+    url: https://example.com/2026
+    note:
+      zh: 測試完賽
+      en: Test completed
+  - year: 2024
+    title:
+      zh: 測試系列 2024
+      en: Test series 2024
+    url: https://example.com/2024

@@ -15,3 +15,27 @@ export function pickNowItems(items: readonly NowItem[]): NowItem[] {
   }
   return ORDER.flatMap((type) => latest.get(type) ?? [])
 }
+
+/** 每一類近況前面的 emoji（只是裝飾，畫面上加 aria-hidden） */
+export const NOW_EMOJI: Record<NowType, string> = { reading: "📖", travel: "✈️", learning: "🌱" }
+
+const EN_MONTH = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+})
+
+/**
+ * 關於我「最近在做的事」每一行後面的更新月份：中文「2026 年 12 月」、英文「Dec 2026」。
+ * 一律用 UTC 解讀日期：yml 裡的 2026-12-01 代表 UTC 午夜，用本地時區的話，
+ * 美洲的訪客會看到上個月。datetime 給 <time datetime> 用，格式是 2026-12。
+ */
+export function formatNowMonth(date: string | Date, locale: "zh-TW" | "en") {
+  const d = typeof date === "string" ? new Date(`${date.slice(0, 10)}T00:00:00Z`) : date
+  const year = d.getUTCFullYear()
+  const month = d.getUTCMonth() + 1
+  return {
+    text: locale === "en" ? EN_MONTH.format(d) : `${year} 年 ${month} 月`,
+    datetime: `${year}-${String(month).padStart(2, "0")}`,
+  }
+}

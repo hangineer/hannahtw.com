@@ -1,2 +1,24 @@
-# 暫時的佔位檔（001 T035），讓「最後更新日期」有來源可查；006 會依 data-model 改寫。
+# 經歷頁（006）的資料；目前只有 003 用到的 years 與 writing，其他欄位 006 再補。
+# 也是 001「最後更新日期」的來源之一。
 years: 0
+# 關於我與經歷頁共用的「寫作」（specs/003-about/data-model.md「Writing」），依年份新到舊顯示
+# 待 Hannah 提供：以下為佔位內容
+writing:
+  - year: 2026
+    title:
+      zh: 佔位系列文 2026
+      en: Placeholder series 2026
+    url: https://ithelp.ithome.com.tw/
+    note:
+      zh: 佔位說明
+      en: Placeholder note
+  - year: 2025
+    title:
+      zh: 佔位系列文 2025
+      en: Placeholder series 2025
+    url: https://ithelp.ithome.com.tw/
+  - year: 2024
+    title:
+      zh: 佔位系列文 2024
+      en: Placeholder series 2024
+    url: https://ithelp.ithome.com.tw/

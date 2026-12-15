@@ -6,6 +6,7 @@
         "http://localhost/",
         "http://localhost/en",
         "http://localhost/about",
+        "http://localhost/en/about",
         "http://localhost/blog",
         "http://localhost/blog/sample",
         "http://localhost/projects",
