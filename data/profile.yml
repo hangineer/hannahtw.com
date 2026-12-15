@@ -8,8 +8,13 @@ social:
     url: https://www.linkedin.com/in/harn-wang-9b40b0242
   - type: github
     url: https://github.com/hangineer
-# 002、003 使用；內容待補
+# 002、003 使用（specs/002-home/data-model.md「Profile」）
+# 待 Hannah 確認：intro、bio 為暫定文字
 intro:
-  zh: 嗨，我是 Hannah。
-  en: Hi, I'm Hannah.
-avatar: /images/avatar.webp
+  zh: 嗨，我是 Hannah，一位喜歡分享的前端工程師。
+  en: Hi, I'm Hannah, a frontend engineer who loves to share.
+bio:
+  zh: 從教育現場走到工程，也喜歡旅行和運動。
+  en: From the education field to engineering, I also enjoy traveling and sports.
+# 不含副檔名；public/images/avatar.avif、avatar.webp 目前是佔位圖，待 Hannah 提供正式照片
+avatar: /images/avatar

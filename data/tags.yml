@@ -1,0 +1,18 @@
+# 文章標籤與作品技術標籤（004 FR-14、005 FR-9）
+# front matter 的 tags 只能填這裡的 id
+- id: vue
+  name:
+    zh: Vue
+    en: Vue
+- id: nuxt
+  name:
+    zh: Nuxt
+    en: Nuxt
+- id: a11y
+  name:
+    zh: 無障礙
+    en: Accessibility
+- id: career
+  name:
+    zh: 職涯
+    en: Career

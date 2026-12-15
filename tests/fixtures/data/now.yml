@@ -1,0 +1,22 @@
+# E2E 專用（E2E_FIXTURES=1）：002-AC3、AC11
+# reading 兩筆：泡泡只能顯示較新的「測試新書」
+- type: reading
+  text:
+    zh: 測試舊書
+    en: Old Test Book
+  updatedAt: 2026-10-01
+- type: travel
+  text:
+    zh: 測試城市
+    en: Test City
+  updatedAt: 2026-11-01
+- type: reading
+  text:
+    zh: 測試新書
+    en: New Test Book
+  updatedAt: 2026-12-01
+- type: learning
+  text:
+    zh: 測試主題
+    en: Test Topic
+  updatedAt: 2026-09-01

@@ -36,5 +36,37 @@
     "descriptionEn": "The link may be broken, or the page may have been removed.",
     "home": "回首頁",
     "homeEn": "Back to home"
+  },
+  "home": {
+    "intro": {
+      "resume": "經歷 →",
+      "contact": "聯絡 →"
+    },
+    "avatarAlt": "{name}",
+    "now": {
+      "label": "最近在做的事",
+      "reading": "在讀《{text}》",
+      "travel": "最近去了{text}",
+      "learning": "在學 {text}"
+    },
+    "posts": {
+      "title": "最新文章",
+      "all": "看全部文章 →"
+    },
+    "services": {
+      "title": "提供的服務",
+      "contact": "聊聊合作 →"
+    },
+    "travel": {
+      "title": "旅行足跡",
+      "count": "去過 {n} 個國家／地區",
+      "mapAlt": "世界地圖，標示我去過的國家與地區"
+    }
+  },
+  "post": {
+    "external": "外部"
+  },
+  "common": {
+    "newTab": "（在新分頁開啟）"
   }
 }

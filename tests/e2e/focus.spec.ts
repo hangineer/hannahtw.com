@@ -9,7 +9,8 @@ for (const theme of ["dark", "light"] as const) {
     await page.goto("/")
 
     const visited: string[] = []
-    for (let i = 0; i < 20; i++) {
+    // 002 首頁加了泡泡、文章、服務卡片等可聚焦元素，走到頁尾需要比較多次 Tab
+    for (let i = 0; i < 60; i++) {
       await page.keyboard.press("Tab")
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null

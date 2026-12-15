@@ -28,6 +28,8 @@ jobs:
       - run: pnpm test:unit
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      # Lighthouse 需要用真正上線的版本，所以先用正式資料重新建置一次
+      - run: pnpm generate
       - run: pnpm lhci
 
   deploy:

@@ -19,6 +19,17 @@ describe("latestUpdate", () => {
     expect(isoDay(latestUpdate(["content/{locale}/about.md"], "en", map)!)).toBe("2026-11-20")
   })
 
+  it("來源以 / 結尾時，取該目錄底下所有檔案中最新的（002 首頁的 content/{locale}/blog/）", () => {
+    const blog = {
+      ...map,
+      "content/zh/blog/a.md": "2026-12-08T10:00:00+08:00",
+      "content/zh/blog/b.md": "2026-12-09T10:00:00+08:00",
+      "content/zh/blogger.md": "2026-12-31T10:00:00+08:00",
+    }
+    expect(isoDay(latestUpdate(["content/{locale}/blog/"], "zh", blog)!)).toBe("2026-12-09")
+    expect(latestUpdate(["content/{locale}/blog/"], "en", blog)).toBeNull()
+  })
+
   it("沒有來源或查不到時回傳 null", () => {
     expect(latestUpdate(undefined, "zh", map)).toBeNull()
     expect(latestUpdate([], "zh", map)).toBeNull()

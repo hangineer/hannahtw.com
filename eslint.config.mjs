@@ -14,4 +14,9 @@ export default withNuxt({
     ".specify/**",
     ".claude/**",
   ],
+}).override("nuxt/vue/rules", {
+  rules: {
+    // Prettier 會把 <img> 等 void 元素寫成 <img />，避免兩邊互相打架
+    "vue/html-self-closing": ["warn", { html: { void: "any" } }],
+  },
 })

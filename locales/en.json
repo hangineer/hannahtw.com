@@ -36,5 +36,37 @@
     "descriptionEn": "The link may be broken, or the page may have been removed.",
     "home": "回首頁",
     "homeEn": "Back to home"
+  },
+  "home": {
+    "intro": {
+      "resume": "Resume →",
+      "contact": "Contact →"
+    },
+    "avatarAlt": "{name}",
+    "now": {
+      "label": "What I'm up to",
+      "reading": "Reading “{text}”",
+      "travel": "Recently in {text}",
+      "learning": "Learning {text}"
+    },
+    "posts": {
+      "title": "Latest posts",
+      "all": "All posts →"
+    },
+    "services": {
+      "title": "What I offer",
+      "contact": "Let's work together →"
+    },
+    "travel": {
+      "title": "Travels",
+      "count": "Visited {n} country or region | Visited {n} countries and regions",
+      "mapAlt": "World map highlighting the countries and regions I've visited"
+    }
+  },
+  "post": {
+    "external": "External"
+  },
+  "common": {
+    "newTab": "(opens in a new tab)"
   }
 }

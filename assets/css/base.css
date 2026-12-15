@@ -18,3 +18,15 @@
 .skip-link:focus {
   top: 1rem;
 }
+
+/* 點「聯絡 →」「聊聊合作 →」時平滑捲動到頁尾；系統設定「減少動態效果」時直接跳過去 */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}

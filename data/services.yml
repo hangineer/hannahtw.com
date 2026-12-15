@@ -1,0 +1,59 @@
+# 服務卡片（specs/002-home/data-model.md「Service」），首頁與關於我共用
+# 必須剛好 6 筆，顯示順序 = 檔案順序；id 用在分析事件，不要改
+# action: mailto 的主旨用目前語系的 title
+
+- id: project-mentoring
+  title:
+    zh: 專題陪跑
+    en: Project Coach
+  description:
+    zh: 陪你把個人專題從規劃做到上線
+    en: I'll walk with you from planning your side project to shipping it.
+  icon: mentoring
+  action: mailto
+- id: career-consulting
+  title:
+    zh: 職涯諮詢
+    en: Career Consulting
+  description:
+    zh: 若有興趣可以填寫表單
+    en: Interested? Fill out the form to get started.
+  icon: career
+  action: url
+  url: https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform
+- id: speaking-hosting
+  title:
+    zh: 講者與主持
+    en: Speaking & Hosting
+  description:
+    zh: 技術分享、研討會議程主持，中英文皆可
+    en: Tech talks and conference hosting, in Mandarin or English.
+  icon: speaking
+  action: mailto
+- id: web-development
+  title:
+    zh: 網站接案
+    en: Web Development
+  description:
+    zh: 個人網站、活動網站與前端開發
+    en: Personal sites, event sites, and frontend development.
+  icon: web
+  action: mailto
+- id: study-group
+  title:
+    zh: 讀書會與共學
+    en: Study Groups
+  description:
+    zh: 技術書讀書會、共學社群
+    en: Tech book clubs and learning communities.
+  icon: study-group
+  action: mailto
+- id: collaboration
+  title:
+    zh: 各種有趣的合作
+    en: Fun Collaborations
+  description:
+    zh: 有想法就來聊聊
+    en: Got an idea? Let's talk.
+  icon: collab
+  action: mailto

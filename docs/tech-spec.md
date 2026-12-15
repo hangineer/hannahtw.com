@@ -48,10 +48,13 @@ hannahtw/
 │  ├─ layouts/                       共用外框
 │  ├─ pages/                         各頁路由
 │  └─ error.vue                      404 頁
-├─ modules/                          本地 Nuxt 模組（例如最後更新日期）
+├─ modules/                          本地 Nuxt 模組：last-updated（最後更新日期）、profile-schema、
+│                                    site-data（data/*.yml 驗證）、travel-map（建置時產生足跡縮圖）、
+│                                    e2e-fixtures（只在 E2E 建置加測試頁）
 ├─ assets/css/tokens.css             設計 tokens
-├─ public/                           圖片、中英 PDF 履歷
+├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
+├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now.yml 與文章）
 ├─ tests/unit/                       Vitest
 └─ .github/workflows/                CI 設定
 ```

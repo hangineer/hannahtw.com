@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      "LAST_UPDATED_FIXTURE=tests/fixtures/last-updated.json pnpm generate && pnpm preview:cf",
+      "E2E_FIXTURES=1 LAST_UPDATED_FIXTURE=tests/fixtures/last-updated.json pnpm generate && pnpm preview:cf",
     url: `http://localhost:${PORT}`,
     // 每次都重新建置，避免測到沒有套用測試日期的舊版本
     reuseExistingServer: false,

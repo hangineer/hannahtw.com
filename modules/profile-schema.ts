@@ -1,6 +1,7 @@
 // 建置時驗證 data/profile.yml，並以 #profile 提供給 app 使用。
 // 規則見 specs/001-site-shell/data-model.md「Profile」「SocialLink」。
-import { readFileSync } from "node:fs"
+// 首頁另外檢查：介紹文字的字數（手機第一個畫面要放得下）、大頭照的 .avif 和 .webp 兩個檔案都存在。
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
 import { parse } from "yaml"
@@ -13,6 +14,8 @@ export type Profile = {
   email: string
   social: SocialLink[]
   intro: Localized
+  bio: Localized
+  /** public/ 底下的路徑，不含副檔名；頁面輸出 .avif 與 .webp */
   avatar: string
 }
 
@@ -24,15 +27,38 @@ function isLocalized(v: unknown): v is Localized {
   return !!o && typeof o.zh === "string" && o.zh !== "" && typeof o.en === "string" && o.en !== ""
 }
 
-/** 回傳錯誤訊息清單；空陣列代表通過 */
-export function validateProfile(data: unknown): string[] {
+const len = (s: string) => [...s].length
+
+function checkLength(errors: string[], field: string, v: Localized, zh: number, en: number) {
+  if (len(v.zh) > zh) errors.push(`${field}.zh：最多 ${zh} 字（目前 ${len(v.zh)}）`)
+  if (len(v.en) > en) errors.push(`${field}.en：最多 ${en} 字元（目前 ${len(v.en)}）`)
+}
+
+/**
+ * 回傳錯誤訊息清單；空陣列代表通過。
+ * 有 publicDir 時另外檢查大頭照的 .avif、.webp 檔案存在。
+ */
+export function validateProfile(data: unknown, options: { publicDir?: string } = {}): string[] {
   const errors: string[] = []
   const p = (data ?? {}) as Partial<Profile>
 
   if (!isLocalized(p.name)) errors.push("name：需要 zh 與 en")
   if (typeof p.email !== "string" || !EMAIL.test(p.email)) errors.push("email：不是合法的 Email")
   if (!isLocalized(p.intro)) errors.push("intro：需要 zh 與 en")
-  if (typeof p.avatar !== "string" || p.avatar === "") errors.push("avatar：必填")
+  else checkLength(errors, "intro", p.intro, 30, 80)
+  if (!isLocalized(p.bio)) errors.push("bio：需要 zh 與 en")
+  else checkLength(errors, "bio", p.bio, 60, 200)
+
+  if (typeof p.avatar !== "string" || p.avatar === "") {
+    errors.push("avatar：必填")
+  } else if (/\.[a-z0-9]+$/i.test(p.avatar)) {
+    errors.push("avatar：不要寫副檔名（例如 /images/avatar）")
+  } else if (options.publicDir) {
+    for (const ext of ["avif", "webp"]) {
+      const rel = `${p.avatar.replace(/^\//, "")}.${ext}`
+      if (!existsSync(resolve(options.publicDir, rel))) errors.push(`avatar：找不到 public/${rel}`)
+    }
+  }
 
   if (!Array.isArray(p.social)) {
     errors.push("social：必須是清單")
@@ -56,7 +82,7 @@ export default defineNuxtModule({
   setup(_options, nuxt) {
     const file = resolve(nuxt.options.rootDir, "data/profile.yml")
     const data = parse(readFileSync(file, "utf8"))
-    const errors = validateProfile(data)
+    const errors = validateProfile(data, { publicDir: resolve(nuxt.options.rootDir, "public") })
     if (errors.length) {
       throw new Error(`data/profile.yml 格式錯誤：\n- ${errors.join("\n- ")}`)
     }

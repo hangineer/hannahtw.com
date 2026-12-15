@@ -4,15 +4,16 @@
 
 ## Profile（`data/profile.yml`）
 
-全站共用的個人資料。001 用到 `name`、`email`、`social`；`intro`、`avatar` 給 002、003 使用。
+全站共用的個人資料。001 用到 `name`、`email`、`social`；`intro`、`bio`、`avatar` 給 002、003 使用（規則以 `specs/002-home/data-model.md` 的 Profile 為準）。
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
 | `name` | `{ zh: string, en: string }` | ✔ | 導覽列 Logo 固定顯示「Hannah Wang」（FR-1），這個欄位給版權宣告、結構化資料用 |
 | `email` | string | ✔ | 必須是合法 Email；001-AC4 固定為 `hanforwork896@gmail.com` |
 | `social` | `SocialLink[]` | ✔ | 至少包含 `linkedin`、`github` 各一筆（FR-7） |
-| `intro` | `{ zh: string, en: string }` | ✔ | 一句介紹（002、003） |
-| `avatar` | string | ✔ | `public/` 底下的路徑（002、003） |
+| `intro` | `{ zh: string, en: string }` | ✔ | 一句介紹（002、003）；中文 ≤ 30 字、英文 ≤ 80 字元 |
+| `bio` | `{ zh: string, en: string }` | ✔ | 補充說明（002 新增）；中文 ≤ 60 字、英文 ≤ 200 字元 |
+| `avatar` | string | ✔ | `public/` 底下的路徑，**不含副檔名**（例如 `/images/avatar`）；`.avif`、`.webp` 都要存在（002 修改） |
 
 ### SocialLink
 

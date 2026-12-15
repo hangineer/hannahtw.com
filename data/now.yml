@@ -1,0 +1,18 @@
+# 最近在做的事（specs/002-home/data-model.md「NowItem」）
+# type：reading、travel、learning；每類只顯示 updatedAt 最新的一筆
+# text 只寫內容本身（書名、地點、主題），前綴由 locales 加上
+- type: reading
+  text:
+    zh: 原子習慣
+    en: Atomic Habits
+  updatedAt: 2026-12-01
+- type: travel
+  text:
+    zh: 清邁
+    en: Chiang Mai
+  updatedAt: 2026-11-26
+- type: learning
+  text:
+    zh: Kubernetes
+    en: Kubernetes
+  updatedAt: 2026-12-10

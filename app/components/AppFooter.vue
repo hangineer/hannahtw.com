@@ -44,7 +44,7 @@ const social = computed(() => profile.social)
       <NuxtLinkLocale to="/privacy" class="text-text-muted">{{
         t("footer.privacy")
       }}</NuxtLinkLocale>
-      <button type="button" class="cursor-pointer text-text-muted underline" @click="reopen()">
+      <button type="button" class="text-text-muted underline" @click="reopen()">
         {{ t("footer.cookieSettings") }}
       </button>
       <i18n-t v-if="label && datetime" keypath="footer.lastUpdated" tag="span" scope="global">

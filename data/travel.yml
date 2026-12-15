@@ -1,0 +1,53 @@
+# 旅行足跡（specs/002-home/data-model.md「TravelPlace」、009 FR-1）
+# code：ISO 3166-1 alpha-2 大寫；TW 是家，不計入「去過 N 個國家／地區」
+# 新增旅行只要在這裡加一筆，首頁地圖與數字會在建置時更新
+- code: TW
+  cities:
+    - zh: 台北
+      en: Taipei
+- code: JP
+  cities:
+    - zh: 東京
+      en: Tokyo
+    - zh: 大阪
+      en: Osaka
+    - zh: 札幌
+      en: Sapporo
+    - zh: 福岡
+      en: Fukuoka
+- code: TH
+  cities:
+    - zh: 曼谷
+      en: Bangkok
+    - zh: 普吉島
+      en: Phuket
+    - zh: 清邁
+      en: Chiang Mai
+- code: VN
+  cities:
+    - zh: 峴港
+      en: Da
+- code: HK
+  cities:
+    - zh: 香港
+      en: Hong Kong
+- code: MK
+  cities:
+    - zh: 澳門
+      en: Macau
+- code: US
+  cities:
+    - zh: 洛杉磯
+      en: Los Angeles
+    - zh: 舊金山
+      en: San Francisco
+    - zh: 拉斯維加斯
+      en: Las Vegas
+- code: CN
+  cities:
+    - zh: 廣州
+      en: Guangzhou
+- code: SG
+  cities:
+    - zh: 新加坡
+      en: Singapore
