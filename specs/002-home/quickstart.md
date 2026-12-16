@@ -49,7 +49,7 @@ pnpm generate && pnpm lhci   # 正式資料；/ 與 /en 四項 ≥ 95、JS ≤ 1
 預期：
 - `002-AC1` 到 `002-AC13` 全部通過，測試名稱以驗收編號開頭；001 的測試仍全部通過。
 - axe 掃描首頁（深淺色各一次）0 個嚴重或重大問題。
-- Lighthouse：`/`、`/en` 效能、無障礙、最佳做法、SEO ≥ 95，`resource-summary:script:size` ≤ 153,600（research R8）。
+- Lighthouse：`/`、`/en` 效能、無障礙、最佳做法、SEO ≥ 95，`resource-summary:script:size` ≤ 153,600（research R7）。
 
 ## 4. 手動檢查（`pnpm preview:cf`，開 http://localhost:8787）
 
@@ -64,7 +64,6 @@ pnpm generate && pnpm lhci   # 正式資料；/ 與 /en 四項 ≥ 95、JS ≤ 1
 | 職涯諮詢 | 點卡片 | 新分頁開 Google 表單 |
 | 排版 | 寬度 375／800／1280 | 服務卡片 1／2／3 欄 |
 | 深淺色 | 切換主題 | 地圖換成對應配色的那張；漸層框、卡片文字對比正常 |
-| 旅行國家數 | 看「去過 N 個國家／地區」 | 是純文字、不能點；N 等於 `travel.yml` 中台灣以外的國家數 |
 | 內容更新（002-AC5） | 改 `data/now.yml` 一筆 `text`，重新 `pnpm generate` | 泡泡顯示新文字，沒有改任何元件 |
 
 ## 5. 分析事件

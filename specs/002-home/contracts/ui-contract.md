@@ -11,7 +11,6 @@
 | 1 | `<section aria-labelledby="intro-title">`：大頭照、泡泡、`<h1 id="intro-title">`、補充說明、兩個連結 | 永遠輸出 |
 | 2 | `<section aria-labelledby="posts-title">`：`<h2 id="posts-title">`、「看全部文章 →」、文章清單 | 目前語系有文章時才輸出 |
 | 3 | `<section aria-labelledby="services-title">`：`<h2>`、「聊聊合作 →」、6 張卡片 | 永遠輸出 |
-| 4 | `<section aria-labelledby="travel-title">`：`<h2>`、「去過 N 個國家／地區」、地圖縮圖 | N ≥ 1 時才輸出 |
 
 整頁只有一個 `<h1>`；區塊標題都是 `<h2>`，卡片／文章標題是 `<h3>`。
 
@@ -59,27 +58,18 @@
 | 點 mailto 服務卡片 | `email_click` | `{ source: 'service_card', topic: <id> }`（中英文相同） |
 | 點職涯諮詢 | `career_form_click` | `{ source: 'home' }`（003 為 `about`） |
 
-## 6. 旅行足跡預覽
-
-| 項目 | 合約 |
-|---|---|
-| 國家數 | 「去過 N 個國家／地區 →」，連到 `/travel`（英文 `/en/travel`），見 010。（2026-12-15 變更：原本 V1.1 前是 `<p>` 純文字） |
-| 地圖 | 兩個 `<img loading="lazy" width height>`：`/images/travel-map-dark.svg`、`/images/travel-map-light.svg`，依 `<html data-theme>` 只顯示一張；兩張 `alt` 相同（`home.travel.mapAlt`），隱藏的那張以 `display: none` 排除於無障礙樹 |
-| 產生 | 建置時由 `modules/travel-map.ts` 依 `data/travel.yml` 與 tokens 產生；不可手動修改 |
-
-## 7. 供其他功能使用的函式與元件
+## 6. 供其他功能使用的函式與元件
 
 | 名稱 | 簽名 | 使用者 |
 |---|---|---|
 | `pickNowItems(items)` | `(items: NowItem[]) => NowItem[]`（0～3 筆，已排序） | 002、003 |
-| `countVisited(places)` | `(places: TravelPlace[]) => number` | 002、009、010 |
-| `TRAVEL_LINK` | 常數：`'/travel'` | 002 |
+| `countVisited(places)` | `(places: TravelPlace[]) => number` | 009 |
 | `ServiceCard` | props：`service: Service`、`source: 'home' \| 'about'` | 002、003 |
 | `PostListItem` | props：`post: BlogPostSummary` | 002、003、004 |
 | `StatusBubble` | props：`items: NowItem[]`（已經過 `pickNowItems`） | 002 |
-| `useNow()`、`useServices()`、`useTravel()` | 讀 `#now`、`#services`、`#travel`，並提供目前語系的 `pick()`（同 001 的 `useProfile`） | 002、003、009 |
+| `useNow()`、`useServices()`、`useTravel()` | 讀 `#now`、`#services`、`#travel`，並提供目前語系的 `pick()`（同 001 的 `useProfile`）；`useTravel` 只有 009 使用 | 002、003、009 |
 
-## 8. 測試專用頁面（只在 `E2E_FIXTURES=1` 的建置）
+## 7. 測試專用頁面（只在 `E2E_FIXTURES=1` 的建置）
 
 | 路徑 | 內容 |
 |---|---|

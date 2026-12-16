@@ -3,13 +3,13 @@ import { expect, test } from "@playwright/test"
 // specs/001-site-shell/spec.md 驗收標準；測試名稱以驗收編號開頭（憲章 V）
 
 test.describe("001 導覽列", () => {
-  test("001-AC1 導覽列只有四個連結，並標示目前位置", async ({ page }, testInfo) => {
+  test("001-AC1 導覽列有五個連結，並標示目前位置", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name === "mobile", "桌機版導覽列；手機版見 001-AC2")
 
     await page.goto("/blog")
     const nav = page.getByRole("navigation", { name: "主要導覽" })
     const links = nav.getByRole("link")
-    await expect(links).toHaveText(["關於我", "文章", "作品", "經歷"])
+    await expect(links).toHaveText(["關於我", "文章", "作品", "經歷", "旅行足跡"])
 
     const blog = nav.getByRole("link", { name: "文章" })
     await expect(blog).toHaveAttribute("aria-current", "page")
@@ -35,6 +35,7 @@ test.describe("001 導覽列", () => {
     const dialog = page.getByRole("dialog")
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole("link", { name: "經歷" })).toBeVisible()
+    await expect(dialog.getByRole("link", { name: "旅行足跡" })).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
     await expect(button).toBeFocused()

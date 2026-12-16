@@ -12,7 +12,8 @@
     "resume": "經歷",
     "menu": "開啟選單",
     "close": "關閉選單",
-    "language": "{current}，切換語系"
+    "language": "{current}，切換語系",
+    "travel": "旅行足跡"
   },
   "theme": {
     "toLight": "切換到淺色",
@@ -50,11 +51,6 @@
     "services": {
       "title": "提供的服務",
       "contact": "聊聊合作 →"
-    },
-    "travel": {
-      "title": "旅行足跡",
-      "count": "去過 {n} 個國家／地區",
-      "mapAlt": "世界地圖，標示我去過的國家與地區"
     }
   },
   "now": {
@@ -93,5 +89,24 @@
       "title": "可以找我聊的事",
       "subtitle": "以下都歡迎寫信聊聊，點卡片就能直接寄信給我。"
     }
+  },
+  "travel": {
+    "title": "旅行足跡",
+    "description": "Hannah 去過的國家與城市。",
+    "stats": "去過 {countries}、{cities}",
+    "listTitle": "國家與城市",
+    "home": "家",
+    "empty": "還沒有旅行紀錄",
+    "continent": {
+      "asia": "亞洲",
+      "europe": "歐洲",
+      "north-america": "北美洲",
+      "south-america": "南美洲",
+      "oceania": "大洋洲",
+      "africa": "非洲"
+    },
+    "countries": "{n} 個國家／地區",
+    "cities": "{n} 座城市",
+    "mapAlt": "世界地圖，標示我去過的國家與地區"
   }
 }

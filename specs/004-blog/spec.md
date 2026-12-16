@@ -54,4 +54,4 @@
 - **004-AC9** Given 一篇文章的 `tags` 有不在 `data/tags.yml` 的 `vuejs`，Then 建置失敗，錯誤訊息包含該文章路徑與 `vuejs`。
 
 ## 不在範圍
-- 留言（導向 GitHub Discussions 或社群平台）、RSS 與站內搜尋（V2）。
+- 留言（導向 GitHub Discussions 或社群平台）、RSS 與站內搜尋（V1）。

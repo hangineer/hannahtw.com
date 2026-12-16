@@ -31,6 +31,14 @@ jobs:
       # Lighthouse 需要用真正上線的版本，所以先用正式資料重新建置一次
       - run: pnpm generate
       - run: pnpm lhci
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
 
   deploy:
     needs: test

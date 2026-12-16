@@ -12,7 +12,8 @@
     "resume": "Resume",
     "menu": "Open menu",
     "close": "Close menu",
-    "language": "{current}, change language"
+    "language": "{current}, change language",
+    "travel": "Travel"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -50,11 +51,6 @@
     "services": {
       "title": "What I offer",
       "contact": "Let's work together →"
-    },
-    "travel": {
-      "title": "Travels",
-      "count": "Visited {n} country or region | Visited {n} countries and regions",
-      "mapAlt": "World map highlighting the countries and regions I've visited"
     }
   },
   "now": {
@@ -93,5 +89,24 @@
       "title": "Things we can talk about",
       "subtitle": "Feel free to write to me about any of these. Click a card to send me an email."
     }
+  },
+  "travel": {
+    "title": "Travel",
+    "description": "Countries and cities Hannah has visited.",
+    "stats": "Visited {countries} and {cities}",
+    "listTitle": "Countries and cities",
+    "home": "Home",
+    "empty": "No trips yet",
+    "continent": {
+      "asia": "Asia",
+      "europe": "Europe",
+      "north-america": "North America",
+      "south-america": "South America",
+      "oceania": "Oceania",
+      "africa": "Africa"
+    },
+    "countries": "{n} countries/regions | {n} country/region | {n} countries/regions",
+    "cities": "{n} cities | {n} city | {n} cities",
+    "mapAlt": "World map highlighting the countries and regions I've visited"
   }
 }

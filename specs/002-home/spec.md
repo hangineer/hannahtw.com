@@ -25,8 +25,7 @@
 2. 自我介紹
 3. 最新文章
 4. 提供的服務
-5. 旅行足跡預覽
-6. 頁尾（見 001）
+5. 頁尾（見 001）
 
 ## 功能需求
 
@@ -63,10 +62,6 @@
 - FR-13：點擊卡片時送出 `email_click` 事件（`source: "service_card"`, `topic: 卡片 id`，例如 `project-mentoring`，中英文版相同）；職涯諮詢送出 `career_form_click`。
 - FR-14：卡片資料放在 `data/services.yml`，首頁與關於我頁共用。每張卡片有固定的 `id`；名稱與說明分 `zh`／`en`，依目前語系顯示，mailto 主旨也用目前語系的名稱（例如英文版為英文名稱）。
 
-### 旅行足跡預覽
-- FR-15：世界地圖縮圖（靜態 SVG 或圖片），標題列右側「去過 N 個國家／地區」；N 由 `data/travel.yml` 計算，規則同 009 FR-1（台灣不計入）。N = 0（`travel.yml` 沒有台灣以外的地點）時，整個區塊（含標題與國家數）不輸出。
-- FR-16：「去過 N 個國家／地區 →」連到旅行足跡頁 `/travel`（見 010），文字後面加「→」。（2026-12-15 變更：原本 V1.1 前是純文字，旅行足跡改成 MVP 的獨立頁後改成連結）
-
 ## 驗收標準
 - **002-AC1** Given 375 × 667 px 的手機視窗，When 開啟首頁，Then 大頭照、自我介紹與「經歷」「聯絡」連結都在第一個畫面內，不用捲動。
 - **002-AC2** When 點「經歷」，Then 導向 `/resume`；When 點「聯絡」，Then 捲動到頁尾聯絡區。
@@ -84,6 +79,7 @@
 
 ## 不在範圍
 - 精選作品區塊（放在關於我頁與作品集）。
+- 旅行足跡（獨立頁 `/travel`，見 009）。
 - 數字亮點、證照徽章牆。
 
 
@@ -93,5 +89,4 @@
 - `data/profile.yml`：姓名、一句介紹（zh／en）、大頭照
 - `data/now.yml`：最近在做的事（`type`: reading／travel／learning、`text`（zh／en）、`updatedAt`）
 - `data/services.yml`：服務卡片（`id`、`title`（zh／en）、`description`（zh／en）、`icon`、`action`: mailto｜url、`url`）
-- `data/travel.yml`：旅行足跡
 - `content/*/blog/`：文章

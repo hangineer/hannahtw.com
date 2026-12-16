@@ -10,7 +10,9 @@
         "http://localhost/blog",
         "http://localhost/blog/sample",
         "http://localhost/projects",
-        "http://localhost/resume"
+        "http://localhost/resume",
+        "http://localhost/travel",
+        "http://localhost/en/travel"
       ],
       "numberOfRuns": 1,
       "settings": {

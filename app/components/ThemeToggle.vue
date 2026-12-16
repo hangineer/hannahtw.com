@@ -14,7 +14,6 @@ const isLight = computed({
     :aria-label="isLight ? t('theme.toDark') : t('theme.toLight')"
     class="rounded p-2 text-text-secondary hover:text-text"
   >
-    <!-- 深色時顯示太陽（切到淺色），淺色時顯示月亮（切到深色） -->
     <svg
       v-if="!isLight"
       width="20"

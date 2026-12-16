@@ -1,13 +1,14 @@
 // 建置時讀取並檢查 data/ 底下的近況、服務卡片、旅行足跡、標籤、興趣卡片五個檔案。
 // 資料寫錯（例如少填英文、日期格式不對）就讓建置失敗，並指出是哪個檔案的第幾筆、哪個欄位，
 // 免得錯誤的內容被部署上線。檢查通過後，元件用 import now from "#now" 這種方式取得資料。
-// 跑 E2E 測試時（E2E_FIXTURES=1），近況改讀測試專用的 tests/fixtures/data/now.yml。
+// 跑 E2E 測試時（E2E_FIXTURES=1），有 fixture 的來源改讀 tests/fixtures/data/ 底下的測試資料。
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
 import countries from "i18n-iso-countries"
 import { parse } from "yaml"
 import type { Localized } from "./profile-schema"
+import { CONTINENT } from "./travel-geo"
 
 export type NowType = "reading" | "travel" | "learning"
 export type NowItem = { type: NowType; text: Localized; updatedAt: string }
@@ -143,7 +144,7 @@ export function validateServices(data: unknown): string[] {
   return errors
 }
 
-/** 檢查 data/travel.yml：國家代碼要是真的（例如 JP、HK），每個國家至少一個城市 */
+/** 檢查 data/travel.yml：國家代碼要是真的（例如 JP、HK）且在洲別對照表裡，每個國家至少一個城市 */
 export function validateTravel(data: unknown): string[] {
   const file = "data/travel.yml"
   const errors: string[] = []
@@ -155,6 +156,9 @@ export function validateTravel(data: unknown): string[] {
     if (typeof code !== "string" || !/^[A-Z]{2}$/.test(code) || !countries.isValid(code))
       errors.push(`${at}.code：不是 ISO 3166-1 alpha-2 大寫代碼（${String(code)}）`)
     else if (seen.has(code)) errors.push(`${at}.code：重複（${code}）`)
+    // 009 FR-3a：旅行足跡頁依洲分組
+    else if (!CONTINENT[code])
+      errors.push(`${at}.code：${code} 不在洲別對照表，請在 modules/travel-geo.ts 補上`)
     seen.add(code)
 
     if (!Array.isArray(p?.cities) || p.cities.length === 0)
@@ -277,7 +281,13 @@ const SOURCES = [
     type: "NowItem[]",
   },
   { alias: "services", file: "data/services.yml", validate: validateServices, type: "Service[]" },
-  { alias: "travel", file: "data/travel.yml", validate: validateTravel, type: "TravelPlace[]" },
+  {
+    alias: "travel",
+    file: "data/travel.yml",
+    fixture: "tests/fixtures/data/travel.yml",
+    validate: validateTravel,
+    type: "TravelPlace[]",
+  },
   { alias: "tags", file: "data/tags.yml", validate: validateTags, type: "Tag[]" },
   {
     alias: "skills",

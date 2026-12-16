@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { readTokenColors, renderTravelMap } from "../../modules/travel-map"
 
-// 首頁地圖縮圖：顏色對不對、小地方有沒有畫成圓點、檔案夠不夠小
+// 旅行足跡地圖：顏色對不對、小地方有沒有畫成圓點、檔案夠不夠小
 const colors = { visited: "#111111", home: "#222222", unvisited: "#333333", stroke: "#444444" }
 const city = [{ zh: "城", en: "City" }]
 const places = ["TW", "JP", "HK", "MO"].map((code) => ({ code, cities: city }))

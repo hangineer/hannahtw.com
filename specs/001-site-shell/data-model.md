@@ -43,7 +43,7 @@
 | `blog` | `/blog` | `nav.blog` |
 | `projects` | `/projects` | `nav.projects` |
 | `resume` | `/resume` | `nav.resume` |
-| `travel` | `/travel` | `nav.travel` |（2026-12-15 加入，見 010）
+| `travel` | `/travel` | `nav.travel` |
 
 **狀態**（R4）：對每個連結算出 `'page' | 'section' | null`：
 - `page`：目前路徑（去掉 `/en`）等於連結路徑 → `aria-current="page"`

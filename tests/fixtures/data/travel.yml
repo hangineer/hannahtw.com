@@ -1,0 +1,29 @@
+# E2E 測試用的旅行足跡（specs/009-travel/research.md R8）
+# 009-AC2：去過 3 個國家／地區、7 座城市；009-AC4：日本有連結、香港沒有
+- code: TW
+  cities:
+    - zh: 台北
+      en: Taipei
+    - zh: 台中
+      en: Taichung
+    - zh: 高雄
+      en: Kaohsiung
+- code: JP
+  cities:
+    - zh: 東京
+      en: Tokyo
+    - zh: 大阪
+      en: Osaka
+  links:
+    - label:
+        zh: IG 貼文
+        en: Instagram post
+      url: https://www.instagram.com/p/example/
+- code: HK
+  cities:
+    - zh: 香港
+      en: Hong Kong
+- code: MO
+  cities:
+    - zh: 澳門
+      en: Macau

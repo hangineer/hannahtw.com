@@ -28,8 +28,6 @@
 | `description` | string | ✔ | meta description。中文 ≤ 80 字、英文 ≤ 160 字元 |
 | `headline` | string | ✔ | 頭部 H1 下方的一句話身分（FR-1），例如「前端工程師，從教育現場走到工程端」。中文 ≤ 30 字、英文 ≤ 80 字元 |
 
-**2026-12-15 刪除**：`workStyle`（FR-5 已刪除）。檔案裡還有這個欄位時不報錯，但不會顯示；佔位內容會一併拿掉。
-
 ### 內文
 
 - 第一人稱故事（FR-1），**2–3 個段落**。
@@ -72,7 +70,7 @@
 | 1～3 | 全部顯示 |
 | ≥ 4 | 只顯示排序後的前 3 個（003-AC5） |
 
-## Skill（`data/skills.yml`，第二版新增）
+## Skill（`data/skills.yml`）
 
 檔案內容是 `Skill[]`，**3～6 筆**，顯示順序就是檔案順序（FR-11、003-AC8）。
 
@@ -83,7 +81,7 @@
 
 顯示時 `items` 以「、」（英文 `, `）連接。
 
-## Writing（`data/resume.yml` 的 `writing`，第二版新增，與 006 共用）
+## Writing（`data/resume.yml` 的 `writing`，與 006 共用）
 
 `resume.yml` 的頂層欄位由 006 定義；003 只驗證下列兩個，**其他欄位不報錯**，留給 006 擴充。
 
@@ -103,7 +101,7 @@
 
 **排序（`sortWriting`）**：`year` 由新到舊；同一年維持檔案順序。0 筆時區塊不輸出（003-AC9）。
 
-## Talk（`data/talks.yml`，第二版新增）
+## Talk（`data/talks.yml`）
 
 檔案內容是 `Talk[]`，可以是空陣列。
 
@@ -118,15 +116,11 @@
 
 **日期顯示**：用 001 的 `formatLastUpdated`（中文 `2026/06/29`、英文 `Jun 29, 2026`）；`<time datetime>` 直接用原本的 `YYYY-MM-DD` 字串。`formatLastUpdated` 以台北時區格式化，`YYYY-MM-DD` 會被當成 UTC 午夜（台北早上 8 點），所以顯示的日期不會偏移。
 
-## LifeItem（2026-12-15 刪除）
-
-工作之外區塊已刪除，`data/life.yml` 與驗證一併移除（research R15）。
-
 ## 沿用 002 的資料
 
 | 資料 | 003 怎麼用 |
 |---|---|
-| Profile | H1 用 `name`；照片用 `avatar`；頭部連結用 `social`（`github`、`linkedin`）與 `email`（research R11） |
+| Profile | H1 用 `name`；照片用 `avatar`；頭部連結用 `social`（`github`、`linkedin`）與 `email`（research R2） |
 | NowItem | 用 `pickNowItems` 挑選（FR-2）；每行加上 `formatNowMonth(updatedAt, locale)` |
 | Service | 6 張卡片，和首頁相同（FR-9） |
 | Blog | 用 `useLatestPosts()` 取最新 3 篇（FR-3），規則同 002 FR-9 |
@@ -154,5 +148,3 @@
 | `about.writing.title` | 「寫作」／「Writing」 |
 | `about.talks.title` | 「演講與分享」／「Talks & sharing」 |
 | `about.services.title`、`about.services.subtitle` | 「可以找我聊的事」與 FR-8 的副標 |
-
-**刪除**：`about.workStyle.title`、`about.life.title`。

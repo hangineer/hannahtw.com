@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
 import { parse } from "yaml"
-import type { NowItem, TravelPlace } from "../../modules/site-data"
+import type { NowItem } from "../../modules/site-data"
 import { pickNowItems } from "../../app/utils/now"
-import { countVisited } from "../../app/utils/travel"
 import { collectTrack, fixturePosts, gotoHydrated, nowText } from "./helpers"
 
 // specs/002-home/spec.md 驗收標準；測試名稱以驗收編號開頭（憲章 V）
@@ -282,52 +281,16 @@ test.describe("002 提供的服務", () => {
   })
 })
 
-// ── US4 旅行足跡預覽 ──
-test.describe("002 旅行足跡預覽", () => {
-  const places = parse(readFileSync("data/travel.yml", "utf8")) as TravelPlace[]
-  const n = countVisited(places)
-
-  test("002-FR15 顯示去過的國家數（V1.1 前不是連結），地圖隨主題切換", async ({ page }) => {
-    test.skip(n === 0, "data/travel.yml 沒有台灣以外的地點時區塊不輸出")
-
-    await page.goto("/")
-    const section = page.getByRole("region", { name: "旅行足跡" })
-    // FR-16：V1.1 前是純文字，不連出去，也沒有「→」
-    await expect(section.getByTestId("travel-count")).toHaveText(`去過 ${n} 個國家／地區`)
-    await expect(section.getByRole("link")).toHaveCount(0)
-
-    const dark = section.locator('img[src="/images/travel-map-dark.svg"]')
-    const light = section.locator('img[src="/images/travel-map-light.svg"]')
-    for (const img of [dark, light]) {
-      await expect(img).toHaveAttribute("loading", "lazy")
-      await expect(img).toHaveAttribute("alt", "世界地圖，標示我去過的國家與地區")
-    }
-    await dark.scrollIntoViewIfNeeded()
-    await expect(dark).toBeVisible()
-    await expect(light).toBeHidden()
-    // 延遲載入：捲到畫面內後才下載，確認檔案真的存在
-    await expect
-      .poll(() => dark.evaluate((el: HTMLImageElement) => el.naturalWidth))
-      .toBeGreaterThan(0)
-
-    await page.evaluate(() => localStorage.setItem("hannahtw:theme", "light"))
-    await page.reload()
-    await expect(section.locator('img[src="/images/travel-map-light.svg"]')).toBeVisible()
-    await expect(section.locator('img[src="/images/travel-map-dark.svg"]')).toBeHidden()
-
-    await page.goto("/en")
-    const en = page.getByRole("region", { name: "Travels" })
-    await expect(en.getByTestId("travel-count")).toHaveText(/^Visited \d+ countr/)
-    await expect(en.getByRole("link")).toHaveCount(0)
-  })
-})
-
 // ── 頁面結構 ──
-test("002 頁面結構：單一 h1，區塊依序為自我介紹、最新文章、服務、旅行", async ({ page }) => {
+test("002 頁面結構：單一 h1，區塊依序為自我介紹、最新文章、服務；沒有旅行足跡", async ({
+  page,
+}) => {
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1)
   const order = await page
     .locator("main section[aria-labelledby]")
     .evaluateAll((els) => els.map((el) => el.getAttribute("aria-labelledby")))
-  expect(order).toEqual(["intro-title", "posts-title", "services-title", "travel-title"])
+  expect(order).toEqual(["intro-title", "posts-title", "services-title"])
+  // 旅行足跡只在 /travel，首頁沒有地圖
+  await expect(page.locator('img[src^="/images/travel-map"]')).toHaveCount(0)
 })

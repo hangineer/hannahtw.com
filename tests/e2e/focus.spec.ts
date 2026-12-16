@@ -30,12 +30,12 @@ for (const theme of ["dark", "light"] as const) {
       expect.soft(info.outlineWidth, `${info.label} 的 outline-width`).toBeGreaterThan(0)
     }
 
-    // 依序經過：跳到主要內容、Logo、四個導覽連結、語系切換、主題切換，最後到頁尾
+    // 依序經過：跳到主要內容、Logo、五個導覽連結（001 FR-2）、語系切換、主題切換，最後到頁尾
     expect(visited[0]).toBe("跳到主要內容")
     expect(visited[1]).toBe("Hannah Wang")
-    expect(visited.slice(2, 6)).toEqual(["關於我", "文章", "作品", "經歷"])
-    expect(visited[6]).toBe("中，切換語系")
-    expect(visited[7]).toMatch(/切換到(淺|深)色/)
+    expect(visited.slice(2, 7)).toEqual(["關於我", "文章", "作品", "經歷", "旅行足跡"])
+    expect(visited[7]).toBe("中，切換語系")
+    expect(visited[8]).toMatch(/切換到(淺|深)色/)
     expect(visited).toContain("hanforwork896@gmail.com")
   })
 }

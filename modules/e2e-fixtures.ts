@@ -1,6 +1,6 @@
 // 有些驗收情境需要「0 篇文章」「近況只有 1 筆、0 筆」「0 個精選作品」等資料，
 // 但同一次建置只能有一份資料（其他測試需要 3 篇以上的文章、3 筆近況、4 個精選作品），
-// 所以另外做幾個測試頁 /__e2e/home/…、/__e2e/about/…，用同樣的元件搭配不同資料來測。
+// 所以另外做幾個測試頁 /__e2e/home/…、/__e2e/about/…、/__e2e/travel/…，用同樣的元件搭配不同資料來測。
 // 另外加一個小 plugin，在 Vue 接手頁面後標記 <html data-hydrated="true">，讓測試知道何時可以點擊。
 // 只有跑 E2E 測試時（E2E_FIXTURES=1）才會加入；正式網站不會有這些頁面和 plugin。
 import { resolve } from "node:path"
@@ -16,9 +16,14 @@ export const E2E_VARIANTS = {
     "writing-empty",
     "talks-empty",
   ],
+  travel: ["empty", "multi"],
 } as const
 
-const PAGES = { home: "app/e2e/HomeVariant.vue", about: "app/e2e/AboutVariant.vue" }
+const PAGES = {
+  home: "app/e2e/HomeVariant.vue",
+  about: "app/e2e/AboutVariant.vue",
+  travel: "app/e2e/TravelVariant.vue",
+}
 
 export default defineNuxtModule({
   meta: { name: "e2e-fixtures" },

@@ -1,0 +1,14 @@
+# E2E 測試頁 /__e2e/travel/multi 用（specs/009-travel/contracts/ui-contract.md §7）
+# 亞洲 3、北美 1、歐洲 1 → 洲的順序：亞洲、歐洲、北美洲（009-AC3）
+- code: TW
+  cities: [{ zh: 台北, en: Taipei }]
+- code: US
+  cities: [{ zh: 紐約, en: New York }]
+- code: JP
+  cities: [{ zh: 東京, en: Tokyo }]
+- code: FR
+  cities: [{ zh: 巴黎, en: Paris }]
+- code: TH
+  cities: [{ zh: 曼谷, en: Bangkok }]
+- code: VN
+  cities: [{ zh: 峴港, en: Da Nang }]

@@ -6,7 +6,6 @@ definePageMeta({
     "data/profile.yml",
     "data/now.yml",
     "data/services.yml",
-    "data/travel.yml",
     "content/{locale}/blog/",
   ],
 })
@@ -22,6 +21,5 @@ const { posts } = await useLatestPosts()
     <HomeIntro :items="nowItems" />
     <LatestPosts :posts="posts" />
     <ServicesSection source="home" />
-    <TravelPreview />
   </div>
 </template>

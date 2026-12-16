@@ -1,6 +1,6 @@
 # 003 關於我：UI Contract
 
-`/about` 與 `/en/about` 輸出的 HTML 結構、元件介面與共用函式。E2E 測試與 005、006 依這份文件。**第二版（2026-12-15）**：刪除工作方式、工作之外；頭部改版；新增技術專長、寫作、演講與分享。
+`/about` 與 `/en/about` 輸出的 HTML 結構、元件介面與共用函式。E2E 測試與 005、006 依這份文件。
 
 ## 1. 頁面結構
 
@@ -20,7 +20,7 @@
 - 頁面 head：
   - `<title>`：`關於我 · Hannah Wang`。用 `useHead({ title: about.title })`，「· Hannah Wang」由 layout 的 titleTemplate 加上。
   - `description`：about.md 的 `description`。
-  - `contentSources`：見 research R10。
+  - `contentSources`：見 research R9。
 - 版面：單欄，最大寬度和首頁相同（`max-w-5xl`）。
 
 ## 2. 頭部與故事（AboutIntro）

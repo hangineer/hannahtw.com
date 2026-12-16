@@ -1,6 +1,5 @@
-# 旅行足跡（specs/002-home/data-model.md「TravelPlace」、009 FR-1）
+# 旅行足跡（specs/009-travel/spec.md FR-1；欄位見 specs/002-home/data-model.md「TravelPlace」）
 # code：ISO 3166-1 alpha-2 大寫；TW 是家，不計入「去過 N 個國家／地區」
-# 新增旅行只要在這裡加一筆，首頁地圖與數字會在建置時更新
 - code: TW
   cities:
     - zh: 台北
@@ -26,12 +25,12 @@
 - code: VN
   cities:
     - zh: 峴港
-      en: Da
+      en: Da Nang
 - code: HK
   cities:
     - zh: 香港
       en: Hong Kong
-- code: MK
+- code: MO
   cities:
     - zh: 澳門
       en: Macau

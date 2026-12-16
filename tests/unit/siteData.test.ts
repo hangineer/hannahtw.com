@@ -112,6 +112,17 @@ describe("validateServices（Service）", () => {
 describe("validateTravel（TravelPlace）", () => {
   const tw = { code: "TW", cities: [L("台北", "Taipei")] }
 
+  // specs/009-travel/spec.md FR-3a；data-model.md TravelPlace.code
+  it("009-AC8 合法 ISO 代碼但不在洲別對照表時報錯，指出位置與要補的檔案", () => {
+    const [err] = validateTravel([tw, { ...tw, code: "AQ" }])
+    expect(err).toContain("data/travel.yml [1].code：AQ 不在洲別對照表")
+    expect(err).toContain("modules/travel-geo.ts")
+  })
+
+  it("009-AC8 空陣列不報錯", () => {
+    expect(validateTravel([])).toEqual([])
+  })
+
   it("合法資料通過", () => {
     expect(
       validateTravel([
