@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ogImageUrl } from "../utils/blog"
 // contracts §1、§1a；research R6a：lang、hreflang、canonical 由 layout 統一輸出
 const { t } = useI18n()
 const head = useLocaleHead()
@@ -10,8 +11,13 @@ useHead(() => ({
   link: [...(head.value.link || [])],
   meta: [...(head.value.meta || [])],
 }))
-// 各頁可用 useSeoMeta({ description }) 覆寫；沒設定時用全站預設（Lighthouse SEO）
-useSeoMeta({ description: () => t("site.description") })
+// 各頁可用 useSeoMeta({ description, ogImage }) 覆寫；沒設定時用全站預設（Lighthouse SEO；004 FR-9）
+const site = useSiteConfig()
+useSeoMeta({
+  description: () => t("site.description"),
+  ogImage: ogImageUrl(site.url),
+  twitterCard: "summary_large_image",
+})
 </script>
 
 <template>

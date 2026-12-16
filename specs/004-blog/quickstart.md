@@ -42,7 +42,7 @@ E2E_FIXTURES=1 pnpm generate
 | `.output/public/blog/page/2/index.html` | 存在（004-AC1） |
 | `.output/public/blog/page/1/` | 不存在 |
 | 外部文章、草稿的 `blog/<slug>/` | 不存在（004-AC4、AC5） |
-| `.output/public/sitemap.xml` | 有站內文章；沒有外部文章、草稿、`/__e2e/` |
+| `.output/public/sitemap_index.xml`、`.output/public/__sitemap__/*.xml` | 索引列出兩個語系檔；語系檔有站內文章，沒有外部文章、草稿、`/__e2e/` |
 | 文章頁 HTML | 有 `og:image`（PNG 檔存在）、`application/ld+json` 的 `BlogPosting` |
 | 建置時間 | 記錄加入 OG 圖前後的 `pnpm generate` 時間（research R7） |
 

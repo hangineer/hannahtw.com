@@ -15,7 +15,7 @@ test.describe("001 導覽列", () => {
     await expect(blog).toHaveAttribute("aria-current", "page")
     await expect(blog).toHaveAttribute("data-active", "")
 
-    await page.goto("/blog/sample")
+    await page.goto("/blog/post-d")
     const blogInner = page
       .getByRole("navigation", { name: "主要導覽" })
       .getByRole("link", { name: "文章" })
@@ -53,7 +53,7 @@ test.describe("001 導覽列", () => {
 })
 
 test.describe("001 頁尾聯絡區", () => {
-  for (const path of ["/", "/blog/sample", "/en/resume"]) {
+  for (const path of ["/", "/blog/post-d", "/en/resume"]) {
     test(`001-AC3 頁尾有聯絡區，包含 Email、LinkedIn、GitHub（${path}）`, async ({ page }) => {
       await page.goto(path)
       const contact = page.locator("#contact")

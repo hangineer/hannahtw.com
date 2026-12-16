@@ -127,6 +127,19 @@ describe("Project（content/*/projects/*.md）", () => {
   const writeProject = (extra: Record<string, unknown>, name = "demo.md") =>
     write(`content/zh/projects/${name}`, md(project("zh", extra), "內文"))
 
+  it("cover 必須是 / 開頭的 png、jpg，且檔案存在於 public/", () => {
+    write("public/images/blog/ok.png", "")
+    write("content/zh/blog/hello.md", post("cover: /images/blog/ok.png\n"))
+    expect(run()).toEqual([])
+    write("content/zh/blog/hello.md", post("cover: /images/blog/missing.jpg\n"))
+    write("content/en/blog/hello.md", post("cover: images/x.webp\n", "Body"))
+    const errors = run()
+    expect(errors).toContainEqual(
+      expect.stringMatching(/content\/zh\/blog\/hello\.md cover：找不到 public\/images\/blog\/missing\.jpg/),
+    )
+    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md cover：/))
+  })
+
   it("檔名只能用英文小寫、數字與 -", () => {
     write("content/zh/projects/My_Project.md", md(project("zh"), "內文"))
     expect(run()).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
@@ -210,4 +223,95 @@ it("多個錯誤時全部列出", () => {
   write("content/zh/about.md", md(about("zh", { headline: "" }), "一段。"))
   write("content/zh/projects/demo.md", md(project("zh", { tech: ["x"], order: "1" }), "內文"))
   expect(run().length).toBeGreaterThanOrEqual(4)
+})
+
+// specs/004-blog/data-model.md「BlogPost」；research R9
+const post = (extra = "", body = "內文") =>
+  `---\ntitle: 文章\ndescription: 摘要\ndate: 2026-12-01\ntags: [vue]\n${extra}---\n\n${body}\n`
+
+describe("BlogPost（content/*/blog/*.md）", () => {
+  beforeEach(() => {
+    write("content/zh/blog/hello.md", post())
+    write("content/en/blog/hello.md", post("", "Body"))
+  })
+
+  it("全部合法時沒有錯誤；外部文章的內文可以空白", () => {
+    write("content/zh/blog/ext.md", post("external: https://ithelp.ithome.com.tw/articles/1\n", ""))
+    expect(run()).toEqual([])
+  })
+
+  it("004-AC9 tags 有不在 data/tags.yml 的 id 時，指出檔案與標籤", () => {
+    write("content/zh/blog/hello.md", post().replace("tags: [vue]", "tags: [vue, vuejs]"))
+    expect(run()).toEqual([
+      expect.stringMatching(/content\/zh\/blog\/hello\.md tags\[1\]：vuejs 不在 data\/tags\.yml/),
+    ])
+  })
+
+  it("title、description 必填", () => {
+    write("content/zh/blog/hello.md", post().replace("title: 文章\n", ""))
+    write("content/en/blog/hello.md", post("", "Body").replace("description: 摘要\n", "description: '  '\n"))
+    const errors = run()
+    expect(errors).toContainEqual(expect.stringMatching(/content\/zh\/blog\/hello\.md title：/))
+    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md description：/))
+  })
+
+  it("date 必須是日期", () => {
+    write("content/zh/blog/hello.md", post().replace("date: 2026-12-01", "date: 下週"))
+    expect(run()).toEqual([expect.stringMatching(/content\/zh\/blog\/hello\.md date：/)])
+  })
+
+  it("draft 必須是布林", () => {
+    write("content/zh/blog/hello.md", post("draft: maybe\n"))
+    expect(run()).toEqual([expect.stringMatching(/content\/zh\/blog\/hello\.md draft：/)])
+  })
+
+  it("external 必須以 https:// 開頭", () => {
+    write("content/zh/blog/hello.md", post("external: http://example.com\n"))
+    expect(run()).toEqual([
+      expect.stringMatching(/content\/zh\/blog\/hello\.md external：必須以 https:\/\/ 開頭/),
+    ])
+  })
+
+  it("cover 必須是 / 開頭的 png、jpg，且檔案存在於 public/", () => {
+    write("public/images/blog/ok.png", "")
+    write("content/zh/blog/hello.md", post("cover: /images/blog/ok.png\n"))
+    expect(run()).toEqual([])
+    write("content/zh/blog/hello.md", post("cover: /images/blog/missing.jpg\n"))
+    write("content/en/blog/hello.md", post("cover: images/x.webp\n", "Body"))
+    const errors = run()
+    expect(errors).toContainEqual(
+      expect.stringMatching(/content\/zh\/blog\/hello\.md cover：找不到 public\/images\/blog\/missing\.jpg/),
+    )
+    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md cover：/))
+  })
+
+  it("檔名只能用英文小寫、數字與 -", () => {
+    write("content/zh/blog/My Post.md", post())
+    expect(run()).toEqual([expect.stringMatching(/content\/zh\/blog\/My Post\.md：檔名/)])
+  })
+
+  it("站內文章的內文不可以有 H1，也不可以空白", () => {
+    write("content/zh/blog/hello.md", post("", "# 標題\n\n內文"))
+    write("content/en/blog/hello.md", post("", ""))
+    const errors = run()
+    expect(errors).toContainEqual(expect.stringMatching(/content\/zh\/blog\/hello\.md：.*H1/))
+    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md：.*空白/))
+  })
+
+  it("程式碼區塊裡的 # 不算 H1", () => {
+    write("content/zh/blog/hello.md", post("", "內文\n\n```bash\n# 註解\n```"))
+    expect(run()).toEqual([])
+  })
+
+  it("同時有多個錯誤時全部列出", () => {
+    write("content/zh/blog/hello.md", post("external: http://x.com\n").replace("tags: [vue]", "tags: [abc]"))
+    expect(run()).toHaveLength(2)
+  })
+
+  it("fixtures: true 時檢查 tests/fixtures/content/ 的文章", () => {
+    write("tests/fixtures/content/zh/blog/bad.md", post().replace("tags: [vue]", "tags: [nope]"))
+    expect(run(true)).toEqual([
+      expect.stringContaining("tests/fixtures/content/zh/blog/bad.md tags[0]：nope"),
+    ])
+  })
 })

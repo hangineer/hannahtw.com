@@ -28,6 +28,7 @@
     "@nuxt/content": "^3.17.0",
     "@nuxt/fonts": "^1.2.2",
     "@nuxtjs/i18n": "^10.8.0",
+    "@nuxtjs/sitemap": "^9.4.0",
     "@tailwindcss/vite": "^4.3.5",
     "nuxt": "^4.7.1",
     "reka-ui": "^2.12.0",

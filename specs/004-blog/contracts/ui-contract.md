@@ -9,7 +9,7 @@
 | `/blog`、`/en/blog` | 第 1 頁；`?tag=<id>` 時顯示篩選結果 | — |
 | `/blog/page/<n>`、`/en/blog/page/<n>` | 第 n 頁（n ≥ 2） | n = 1、非整數、超過總頁數：404 |
 | `/blog/<slug>`、`/en/blog/<slug>` | 站內文章 | 找不到、外部文章、正式建置的草稿：404 |
-| `/sitemap.xml` | 全站 sitemap；不含外部文章、草稿、`/__e2e/**` | — |
+| `/sitemap_index.xml` | sitemap 索引，列出 `/__sitemap__/zh-TW.xml`、`/__sitemap__/en.xml`（`/sitemap.xml` 內容相同）；不含外部文章、草稿、`/__e2e/**` | — |
 
 ## 2. 列表頁（`/blog`、`/blog/page/<n>`）
 

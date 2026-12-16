@@ -93,5 +93,6 @@
 | `blog.copied` | 已複製連結 | Link copied |
 | `blog.copyCode` | 複製 | Copy |
 | `blog.codeCopied` | 已複製 | Copied |
+| `blog.author` | 作者 | Author |
 
 `post.external`（外部）、`common.newTab` 沿用 002。

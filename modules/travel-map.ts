@@ -15,6 +15,7 @@ import type { Feature, FeatureCollection, Geometry } from "geojson"
 import type { GeometryCollection, Topology } from "topojson-specification"
 import { parse } from "yaml"
 import type { TravelPlace } from "./site-data"
+import { readTokenHexes } from "../shared/tokens"
 
 export type MapColors = { visited: string; home: string; unvisited: string; stroke: string }
 
@@ -116,23 +117,7 @@ const KEYS: Record<keyof MapColors, string> = {
 
 /** 從 tokens.css 讀出深色（@theme）與淺色（[data-theme="light"]）的地圖顏色 */
 export function readTokenColors(css: string): { dark: MapColors; light: MapColors } {
-  const block = (selector: string) => {
-    const start = css.indexOf(selector)
-    if (start < 0) throw new Error(`tokens.css 找不到 ${selector}`)
-    return css.slice(start, css.indexOf("}", start))
-  }
-  const read = (text: string, where: string) =>
-    Object.fromEntries(
-      Object.entries(KEYS).map(([k, v]) => {
-        const m = new RegExp(`${v}:\\s*(#[0-9a-fA-F]{6})`).exec(text)
-        if (!m) throw new Error(`tokens.css 的 ${where} 缺少 ${v}`)
-        return [k, m[1]!.toLowerCase()]
-      }),
-    ) as MapColors
-  return {
-    dark: read(block("@theme {"), "@theme"),
-    light: read(block('[data-theme="light"] {'), "淺色"),
-  }
+  return { dark: readTokenHexes(css, "dark", KEYS), light: readTokenHexes(css, "light", KEYS) }
 }
 
 export default defineNuxtModule({

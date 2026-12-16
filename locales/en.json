@@ -108,5 +108,27 @@
     "countries": "{n} countries/regions | {n} country/region | {n} countries/regions",
     "cities": "{n} cities | {n} city | {n} cities",
     "mapAlt": "World map highlighting the countries and regions I've visited"
+  },
+  "blog": {
+    "title": "Posts",
+    "listTitle": "Post list",
+    "tagsLabel": "Tags",
+    "allTags": "All",
+    "noMatch": "No matching posts",
+    "empty": "No posts yet",
+    "pagination": "Pagination",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}",
+    "readingTime": "{n} min read",
+    "toc": "On this page",
+    "related": "Related posts",
+    "author": "Author",
+    "draft": "Draft",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "copyCode": "Copy",
+    "codeCopied": "Copied"
   }
 }

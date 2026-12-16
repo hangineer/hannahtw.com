@@ -4,28 +4,28 @@
 // 跑 E2E 測試時（E2E_FIXTURES=1），文章和作品改讀 tests/fixtures/content/ 的測試資料；關於我一律讀正式內容。
 import { resolve } from "node:path"
 import { defineCollection, defineContentConfig } from "@nuxt/content"
+import { defineSitemapSchema } from "@nuxtjs/sitemap/content"
 import { z } from "zod"
-import { aboutSchema, projectSchema, type Lang } from "./schemas/content"
+import { aboutSchema, blogSchema, projectSchema, type Lang } from "./schemas/content"
 
 const fixtures = process.env.E2E_FIXTURES === "1"
 const fixtureCwd = fixtures ? { cwd: resolve("tests/fixtures/content") } : {}
-
-// 每篇文章 front matter 的欄位（004 會擴充，並加入 content-validate 的檢查）
-const blogSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  // 寫成 2026-12-15；YAML 會把它讀成日期
-  date: z.date(),
-  tags: z.array(z.string()),
-  draft: z.boolean().default(false),
-  external: z.string().url().optional(),
-})
 
 const blog = (lang: Lang) =>
   defineCollection({
     type: "page",
     source: { include: `${lang}/blog/*.md`, prefix: "/blog", ...fixtureCwd },
-    schema: blogSchema,
+    // 欄位見 specs/004-blog/data-model.md「BlogPost」
+    schema: blogSchema(lang).extend({
+      // 建置時由 nuxt.config.ts 的 content:file:afterParse 計算（research R4）
+      readingTime: z.number().optional(),
+      // 外部文章與草稿不進 sitemap（004-AC4、AC5）。傳入自己的 zod：sitemap 套件預設用 zod 4
+      sitemap: defineSitemapSchema({
+        z,
+        name: `blog_${lang}`,
+        filter: (entry) => !entry.draft && !entry.external,
+      }),
+    }),
   })
 
 // 關於我：每個語系只有一個檔案（content/zh/about.md），查詢時直接取第一筆

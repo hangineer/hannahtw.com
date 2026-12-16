@@ -90,7 +90,7 @@ app/
 │   ├── AuthorCard.vue              # 新：作者卡
 │   ├── ShareMenu.vue               # 新：分享（Reka UI DropdownMenu）
 │   ├── content/ProsePre.vue        # 新：程式碼區塊 + 複製按鈕
-│   └── OgImage/Default.vue         # 新：OG 圖共用版型
+│   └── OgImage/Default.takumi.vue  # 新：OG 圖共用版型
 ├── composables/useBlogIndex.ts     # 新：目前語系全部文章摘要
 └── utils/blog.ts                   # 新：readingMinutes、paginate、filterByTag、pickRelated、shareLinks
 modules/content-validate.ts         # 改：加 checkBlog

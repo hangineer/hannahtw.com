@@ -74,14 +74,17 @@
 
 - **title、description**：文章頁 `useSeoMeta({ title, description, ogType: "article" })`；canonical 與 hreflang 由 001 的 layout 輸出。
 - **OG 圖**：安裝 `nuxt-og-image`（憲章技術基準已列）。
-  - 依 tech-spec 第 9 節做共用版型 `app/components/OgImage/Default.vue`（Satori），文章頁 `defineOgImageComponent("Default", { title, description, type })`。
+  - 依 tech-spec 第 9 節做共用版型 `app/components/OgImage/Default.takumi.vue`，文章頁 `defineOgImage("Default", { title, description, type }, { width: 1200, height: 630 })`。
+    - 實作時確認：nuxt-og-image 7 的版型檔名必須帶渲染器後綴（`.takumi.vue`／`.satori.vue`），`defineOgImageComponent` 已改名為 `defineOgImage`。選用官方建議的 Takumi（需安裝 `@takumi-rs/core`）。
+    - 顏色：渲染器不讀 CSS 變數，`nuxt.config.ts` 建置時用 `shared/tokens.ts` 的 `readTokenHexes` 從 tokens.css 讀出色碼放進 `appConfig.og`，版型不寫色碼（旅遊地圖也改用同一個函式）。
   - `ogImage.zeroRuntime: true`：建置時產生 PNG，部署後沒有 `/_og` 伺服器端程式（官方文件：只在建置時變動的圖片建議用這個模式；我們是純靜態網站，本來就沒有伺服器）。
-  - 中文字型：Satori 只讀 woff／ttf／otf，且字型要在 `@nuxt/fonts` 設 `global: true` 才拿得到；`ogImage.fontSubsets` 加入繁體中文子集。只用標題字重（700），並在實作時記錄建置時間（tech-spec 第 9 節的待確認事項）。
+  - 中文字型：渲染器只讀 woff／ttf／otf，且字型要在 `@nuxt/fonts` 設 `global: true` 才拿得到；`ogImage.fontSubsets` 加入繁體中文子集。只用標題字重（700），並在實作時記錄建置時間（tech-spec 第 9 節的待確認事項）。
 - **結構化資料**：用 `useHead` 輸出一段 `application/ld+json`：`BlogPosting`，含 `headline`、`description`、`datePublished`、`inLanguage`、`url`（canonical）、`image`（OG 圖網址）、`author`（`Person`，姓名取自 `#profile`、`url` 為關於我）。不另裝 nuxt-schema-org。
 - **sitemap**：安裝 `@nuxtjs/sitemap`，放在 `@nuxt/content` 之前（官方要求）。
   - 文章 collection 的 schema 加 `sitemap: defineSitemapSchema({ name: "blog_zh", filter: (e) => !e.draft && !e.external })`（英文同理）。外部文章與草稿不進 sitemap（004-AC4、AC5）。
   - `sitemap.exclude: ["/__e2e/**"]`，測試頁不進 sitemap。
-  - 輸出單一 `/sitemap.xml`，中英文網址互相標 `hreflang`。i18n 開啟時模組預設可能拆成多份 sitemap，實作時確認設定，並寫進 quickstart。
+  - 實作結果：i18n 開啟時模組依語系拆檔，輸出 `/sitemap_index.xml`（`/sitemap.xml` 也是同一份索引），底下是 `/__sitemap__/zh-TW.xml` 與 `/__sitemap__/en.xml`，中英文網址互相標 `hreflang`。E2E 從索引讀出各語系檔再檢查網址。
+- **建置時間（T034，2026-12-16 實測）**：測試資料 12 篇文章、產生 13 張 OG 圖，`E2E_FIXTURES=1 pnpm generate` 約 8 秒；正式內容（尚無文章）開或關 OG 圖都約 7 秒。每張圖不到 0.1 秒，文章數到數百篇前不需要處理。
 - **理由**：sitemap 只在 004 的 spec 出現，由這個功能加入；外部文章和草稿的排除規則寫在 collection 定義旁邊，比在設定檔列網址好維護。
 - **考慮過**：自己寫 sitemap 產生程式：要處理 i18n 的 hreflang，套件已處理。
 
@@ -129,7 +132,7 @@
   - 002、003 的最新文章測試是從測試資料動態計算預期結果（`fixturePosts`），新增文章不用改測試；實作時跑一次確認。
   - 004-AC9（建置失敗）用 Vitest 測 `validateContent`，加 quickstart 手動改壞資料驗證（同 003、009）。
   - 004-AC1 的「獨立 HTML 檔」：E2E 檢查 `.output/public/blog/page/2/index.html` 存在，並用不執行 JS 的請求確認內容是第 11、12 篇。
-  - 004-AC4、AC5 的 sitemap：E2E 讀 `/sitemap.xml`，確認沒有外部文章與草稿的網址。
+  - 004-AC4、AC5 的 sitemap：E2E 讀 `/sitemap_index.xml` 列出的各語系 sitemap，確認沒有外部文章與草稿的網址。
 - **考慮過**：用 `/__e2e/blog/*` 測試頁：分頁需要真的靜態路由，測試頁做不到。
 
 ## R13. 效能與 Lighthouse

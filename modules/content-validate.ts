@@ -1,15 +1,15 @@
-// 建置一開始檢查 Markdown 內容（關於我、作品）的格式，寫錯就讓建置失敗。
+// 建置一開始檢查 Markdown 內容（關於我、作品、文章）的格式，寫錯就讓建置失敗。
 // 為什麼要自己檢查：Nuxt Content 遇到 front matter 格式錯誤時，只會印一行警告、略過那個檔案，
 // 建置照樣成功，結果是網站上的內容默默少了一塊（2026-12-15 實測，見 specs/003-about/research.md R5）。
 // 錯誤訊息會列出所有問題，每一筆都有檔案路徑和欄位，例如：
 //   content/zh/projects/demo.md tech[1]：vuejs 不在 data/tags.yml
-// 跑 E2E 測試時（E2E_FIXTURES=1），作品改讀 tests/fixtures/content/ 的測試資料。
+// 跑 E2E 測試時（E2E_FIXTURES=1），作品與文章改讀 tests/fixtures/content/ 的測試資料。
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { defineNuxtModule } from "@nuxt/kit"
 import { parse } from "yaml"
 import type { ZodIssue, ZodTypeAny } from "zod"
-import { aboutSchema, projectSchema, type Lang } from "../schemas/content"
+import { aboutSchema, blogSchema, projectSchema, type Lang } from "../schemas/content"
 
 const LANGS: Lang[] = ["zh", "en"]
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*\.md$/
@@ -100,17 +100,64 @@ function checkProjects(
   }
 }
 
-/** 檢查關於我與作品的內容，回傳錯誤清單（空的代表全部合法） */
+/** 列出資料夾裡的 .md 檔（依檔名排序）；資料夾不存在時是空陣列 */
+const markdownFiles = (root: string, dir: string) =>
+  existsSync(join(root, dir))
+    ? readdirSync(join(root, dir))
+        .filter((n) => n.endsWith(".md"))
+        .sort()
+    : []
+
+/** 文章（specs/004-blog/data-model.md「BlogPost」、research R9） */
+function checkBlog(root: string, base: string, lang: Lang, tagIds: Set<string>, errors: string[]) {
+  const dir = `${base}/${lang}/blog`
+  for (const name of markdownFiles(root, dir)) {
+    const file = `${dir}/${name}`
+    if (!SLUG.test(name)) errors.push(`${file}：檔名只能用英文小寫、數字與 -`)
+    const md = readMarkdown(root, file, errors)
+    if (!md) continue
+
+    // yaml 套件把 2026-12-15 讀成文字，Nuxt Content 讀成日期；這裡先轉成日期再檢查
+    const raw = { ...md.data }
+    if (typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) {
+      const d = new Date(`${raw.date}T00:00:00Z`)
+      if (!Number.isNaN(d.getTime())) raw.date = d
+    }
+    const data = check(blogSchema(lang), file, raw, errors) ?? raw
+    const tags = data.tags
+    if (Array.isArray(tags))
+      tags.forEach((id, i) => {
+        if (typeof id === "string" && id && !tagIds.has(id))
+          errors.push(`${file} tags[${i}]：${id} 不在 data/tags.yml`)
+      })
+
+    if (typeof data.cover === "string" && /^\/[^\s]+\.(png|jpe?g)$/.test(data.cover)) {
+      if (!existsSync(join(root, "public", data.cover)))
+        errors.push(`${file} cover：找不到 public${data.cover}`)
+    }
+
+    // 外部文章沒有站內頁，內文不使用
+    if (data.external) continue
+    const body = md.body
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
+    if (!body.trim()) errors.push(`${file}：站內文章的內文不可以空白`)
+    else if (/^#\s/m.test(body)) errors.push(`${file}：內文不可以有 H1（H1 是文章標題，內文從 ## 開始）`)
+  }
+}
+
+/** 檢查關於我、作品與文章的內容，回傳錯誤清單（空的代表全部合法） */
 export function validateContent(root: string, { fixtures }: { fixtures: boolean }): string[] {
   const errors: string[] = []
   const tags = parse(readFileSync(join(root, "data/tags.yml"), "utf8")) ?? []
   const tagIds = new Set<string>(
     (Array.isArray(tags) ? tags : []).map((t: { id?: unknown }) => String(t?.id)),
   )
-  const projectsBase = fixtures ? "tests/fixtures/content" : "content"
+  const base = fixtures ? "tests/fixtures/content" : "content"
   for (const lang of LANGS) {
     checkAbout(root, lang, errors)
-    checkProjects(root, projectsBase, lang, tagIds, errors)
+    checkProjects(root, base, lang, tagIds, errors)
+    checkBlog(root, base, lang, tagIds, errors)
   }
   return errors
 }

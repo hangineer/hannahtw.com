@@ -78,3 +78,26 @@ export const projectSchema = (lang: Lang) =>
 
 export type About = z.infer<ReturnType<typeof aboutSchema>>
 export type Project = z.infer<ReturnType<typeof projectSchema>>
+
+/** 文章（specs/004-blog/data-model.md「BlogPost」）；中英文規則相同，保留 lang 參數與其他 schema 一致 */
+export const blogSchema = (_lang: Lang) =>
+  z.object({
+    title: text(),
+    description: text(),
+    // 寫成 2026-12-15；YAML 會把它讀成日期
+    date: z.date({ required_error: "必填", invalid_type_error: "格式是 YYYY-MM-DD" }),
+    tags: z.array(text(), { required_error: "必填", invalid_type_error: "必須是陣列" }),
+    draft: z.boolean({ invalid_type_error: "必須是 true 或 false" }).default(false),
+    external: z
+      .string({ invalid_type_error: "必須是文字" })
+      .url("必須是網址")
+      .startsWith("https://", "必須以 https:// 開頭")
+      .optional(),
+    // 分享圖（004 FR-9）：public/ 裡的 png 或 jpg，例如 /images/blog/hello.png；沒填就用 /og-default.png
+    cover: z
+      .string({ invalid_type_error: "必須是文字" })
+      .regex(/^\/[^\s]+\.(png|jpe?g)$/, "必須是 / 開頭的 .png 或 .jpg 路徑")
+      .optional(),
+  })
+
+export type BlogPost = z.infer<ReturnType<typeof blogSchema>>

@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite"
+import { BLOG_FILTER_SCRIPT, readingMinutes } from "./app/utils/blog"
 import { THEME_INLINE_SCRIPT } from "./app/utils/theme"
 
 // 設計依據：specs/001-site-shell/plan.md、research.md
@@ -9,6 +10,7 @@ export default defineNuxtConfig({
     "@nuxtjs/i18n",
     "reka-ui/nuxt",
     "@nuxt/fonts",
+    "@nuxtjs/sitemap",
     "@nuxt/content",
     "@nuxt/eslint",
     "./modules/profile-schema",
@@ -25,7 +27,11 @@ export default defineNuxtConfig({
   app: {
     head: {
       title: "Hannah Wang",
-      script: [{ innerHTML: THEME_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" }],
+      script: [
+        { innerHTML: THEME_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" },
+        // 004 research R3：篩選連結先隱藏列表，避免閃出未篩選的文章
+        { innerHTML: BLOG_FILTER_SCRIPT, tagPosition: "head" },
+      ],
     },
   },
 
@@ -39,17 +45,35 @@ export default defineNuxtConfig({
   // Node 24 內建 node:sqlite，不必編譯 better-sqlite3
   content: {
     experimental: { sqliteConnector: "native" },
+    build: {
+      markdown: {
+        // 004 FR-6：目錄含 H2、H3（預設只到 H2）
+        toc: { depth: 3, searchDepth: 3 },
+        // 004 FR-7、research R5：深色是預設，淺色在 base.css 依 data-theme 切換
+        highlight: {
+          theme: { default: "github-dark-default", light: "github-light-default" },
+          langs: ["ts", "js", "vue", "html", "css", "json", "bash", "yaml", "md"],
+        },
+      },
+    },
   },
+
+  hooks: {
+    // 004 FR-5、research R4：閱讀時間在建置時算好，存成 readingTime 欄位
+    "content:file:afterParse"({ file, content, collection }) {
+      const m = /^blog_(zh|en)$/.exec(collection.name)
+      if (!m || typeof file.body !== "string") return
+      content.readingTime = readingMinutes(file.body, m[1] as "zh" | "en")
+    },
+  },
+
+  // 004 research R7：sitemap、OG 圖的完整網址需要網站網址
+  site: { url: "https://hannahtw.com", name: "Hannah Wang" },
+  sitemap: { exclude: ["/__e2e/**"], zeroRuntime: true },
+  // 建置時產生 OG 圖，部署後沒有伺服器端程式
 
   typescript: {
     strict: true,
-  },
-
-  // T020：暫時頁面的動態路由（004 起由文章內容產生）
-  nitro: {
-    prerender: {
-      routes: ["/blog/sample", "/en/blog/sample"],
-    },
   },
 
   // R7：把 error.vue 預先渲染成 404.html（預設只是空殼）
