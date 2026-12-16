@@ -10,7 +10,7 @@
 
 - 001、002、003 已完成（PostListItem、`#tags`、`#profile`、content-validate、E2E fixtures）。
 - Node 24、pnpm 12。
-- 新套件：`nuxt-og-image`、`@nuxtjs/sitemap`（research R7）。
+- 新套件：`@nuxtjs/sitemap`（research R7）。分享圖是靜態檔 `public/og-default.png`。
 - **內容**：正式資料目前沒有文章，`/blog` 會顯示「還沒有文章」。這是預期行為（FR-1）。自動測試用 `tests/fixtures/content/` 的測試文章。
 
 ```bash
@@ -44,7 +44,7 @@ E2E_FIXTURES=1 pnpm generate
 | 外部文章、草稿的 `blog/<slug>/` | 不存在（004-AC4、AC5） |
 | `.output/public/sitemap_index.xml`、`.output/public/__sitemap__/*.xml` | 索引列出兩個語系檔；語系檔有站內文章，沒有外部文章、草稿、`/__e2e/` |
 | 文章頁 HTML | 有 `og:image`（PNG 檔存在）、`application/ld+json` 的 `BlogPosting` |
-| 建置時間 | 記錄加入 OG 圖前後的 `pnpm generate` 時間（research R7） |
+| 分享圖 | 文章頁的 `og:image` 是 cover 或 `/og-default.png`，檔案存在 |
 
 ## 3. 自動測試
 
@@ -76,7 +76,7 @@ pnpm lhci        # /blog、/blog/page/2、/en/blog、一篇文章頁：四項 �
 | 程式碼顏色 | 深淺兩色看程式碼區塊 | 顏色隨主題切換，文字清楚 |
 | 鍵盤 | Tab 走過標籤列、列表、分頁、分享選單、目錄、複製按鈕 | 每個都有可見焦點；分享選單可用方向鍵與 Esc |
 | 截圖 | 375、768、1280，深淺兩色 | 桌機目錄在側欄，手機收合在文章開頭 |
-| OG 圖 | 打開建置出的 PNG | 中文標題正確顯示，沒有豆腐字 |
+| 分享圖 | 用 LinkedIn Post Inspector 或 X 預覽貼文章網址 | 顯示 cover 或預設圖 |
 
 ## 檢查紀錄
 

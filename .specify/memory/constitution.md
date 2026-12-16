@@ -3,7 +3,7 @@
 > 這份文件是所有 spec、plan、tasks 與實作都必須遵守的原則。
 > AI 代理或人類開發者在任何階段發現衝突時，以本文件為準；要改原則，先改這份文件並寫下原因。
 
-版本：3.1.0 · 制定日期：2026-12-10 · 擁有者：Hannah
+版本：3.1.1 · 制定日期：2026-12-10 · 擁有者：Hannah
 
 ---
 
@@ -72,7 +72,7 @@
 | 元件基礎 | Reka UI（`reka-ui/nuxt`） |
 | 多語系 | @nuxtjs/i18n（zh-TW 預設、`/en` 前綴） |
 | 分析 | PostHog（同意後用 Cookie） |
-| OG 圖 | nuxt-og-image |
+| OG 圖 | MVP：靜態圖（內容的 cover 或全站預設圖 `public/og-default.png`）；V1 自動產生時用 nuxt-og-image |
 | 地圖 | d3-geo + world-atlas TopoJSON |
 | 測試 | Playwright（E2E）+ Vitest（單元） |
 | 部署 | Cloudflare Workers 靜態資源 + hannahtw.com |
@@ -98,3 +98,4 @@
 - 3.0.0（2026-12-11）：V 的品質關卡從「PR 失敗即阻擋合併」改為「push 到 main 時失敗即不部署」。原因：一人開發，直接 push 到 main，不走 PR；用部署前的測試關卡防止壞掉的版本上線。main 另以 GitHub ruleset 禁止刪除與 force push。
 - 3.0.1（2026-12-16）：VIII 的「新想法先放 V2」改成 V1。原因：原本的 V1.1（生活頁）已刪除，版本改為 MVP → V1，與 docs/prd.md 的範圍表一致。
 - 3.1.0（2026-12-16）：IV 新增語法高亮顏色的例外。原因：004 FR-7 需要語法高亮，Shiki 主題的顏色寫在產生的 HTML；改成自訂 tokens 要多十幾個 token 並同步 Figma Variables。
+- 3.1.1（2026-12-16）：技術基準的 OG 圖改為 MVP 用靜態圖、V1 才用 nuxt-og-image。原因：nuxt-og-image 產生中文圖需要把 Noto Sans TC 設成全站字型，會讓每頁多 300 多條 @font-face 並改變網站中文字型；docs/prd.md 本來就把「自動產生 OG 圖片」放在 V1。

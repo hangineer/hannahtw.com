@@ -73,18 +73,16 @@
 ## R7. SEO：title、OG 圖、結構化資料、sitemap（FR-9、FR-10、004-AC4、AC5）
 
 - **title、description**：文章頁 `useSeoMeta({ title, description, ogType: "article" })`；canonical 與 hreflang 由 001 的 layout 輸出。
-- **OG 圖**：安裝 `nuxt-og-image`（憲章技術基準已列）。
-  - 依 tech-spec 第 9 節做共用版型 `app/components/OgImage/Default.takumi.vue`，文章頁 `defineOgImage("Default", { title, description, type }, { width: 1200, height: 630 })`。
-    - 實作時確認：nuxt-og-image 7 的版型檔名必須帶渲染器後綴（`.takumi.vue`／`.satori.vue`），`defineOgImageComponent` 已改名為 `defineOgImage`。選用官方建議的 Takumi（需安裝 `@takumi-rs/core`）。
-    - 顏色：渲染器不讀 CSS 變數，`nuxt.config.ts` 建置時用 `shared/tokens.ts` 的 `readTokenHexes` 從 tokens.css 讀出色碼放進 `appConfig.og`，版型不寫色碼（旅遊地圖也改用同一個函式）。
-  - `ogImage.zeroRuntime: true`：建置時產生 PNG，部署後沒有 `/_og` 伺服器端程式（官方文件：只在建置時變動的圖片建議用這個模式；我們是純靜態網站，本來就沒有伺服器）。
-  - 中文字型：渲染器只讀 woff／ttf／otf，且字型要在 `@nuxt/fonts` 設 `global: true` 才拿得到；`ogImage.fontSubsets` 加入繁體中文子集。只用標題字重（700），並在實作時記錄建置時間（tech-spec 第 9 節的待確認事項）。
-- **結構化資料**：用 `useHead` 輸出一段 `application/ld+json`：`BlogPosting`，含 `headline`、`description`、`datePublished`、`inLanguage`、`url`（canonical）、`image`（OG 圖網址）、`author`（`Person`，姓名取自 `#profile`、`url` 為關於我）。不另裝 nuxt-schema-org。
+- **分享圖（實作後修訂，憲章 3.1.1）**：不在建置時產生圖片，參考 Medium 的做法。
+  - front matter 有選填的 `cover`（`public/` 裡的 png／jpg）時用它；沒有時用全站預設圖 `/og-default.png`。`ogImageUrl(siteUrl, cover?)` 產生完整網址，layout 輸出預設值與 `twitter:card=summary_large_image`，文章頁覆寫。
+  - 原本的做法是 nuxt-og-image 7（Takumi）建置時產生 PNG，實作後放棄：產生中文圖要把 Noto Sans TC 設成 `global: true`，每頁 HTML 多 324 條 @font-face，網站中文字型也會從系統字型改成 Noto Sans TC 並多下載字型檔。docs/prd.md 本來就把「自動產生 OG 圖片」放在 V1。
+  - `shared/tokens.ts` 的 `readTokenHexes`（從 tokens.css 讀色碼）保留，旅遊地圖在用。
+- **結構化資料**：用 `useHead` 輸出一段 `application/ld+json`：`BlogPosting`，含 `headline`、`description`、`datePublished`、`inLanguage`、`url`（canonical）、`image`（分享圖網址，同 `og:image`）、`author`（`Person`，姓名取自 `#profile`、`url` 為關於我）。不另裝 nuxt-schema-org。
 - **sitemap**：安裝 `@nuxtjs/sitemap`，放在 `@nuxt/content` 之前（官方要求）。
   - 文章 collection 的 schema 加 `sitemap: defineSitemapSchema({ name: "blog_zh", filter: (e) => !e.draft && !e.external })`（英文同理）。外部文章與草稿不進 sitemap（004-AC4、AC5）。
   - `sitemap.exclude: ["/__e2e/**"]`，測試頁不進 sitemap。
   - 實作結果：i18n 開啟時模組依語系拆檔，輸出 `/sitemap_index.xml`（`/sitemap.xml` 也是同一份索引），底下是 `/__sitemap__/zh-TW.xml` 與 `/__sitemap__/en.xml`，中英文網址互相標 `hreflang`。E2E 從索引讀出各語系檔再檢查網址。
-- **建置時間（T034，2026-12-16 實測）**：測試資料 12 篇文章、產生 13 張 OG 圖，`E2E_FIXTURES=1 pnpm generate` 約 8 秒；正式內容（尚無文章）開或關 OG 圖都約 7 秒。每張圖不到 0.1 秒，文章數到數百篇前不需要處理。
+- **建置時間（T034，2026-12-16 實測，nuxt-og-image 時期）**：測試資料產生 13 張圖約 8 秒、正式內容約 7 秒。改用靜態圖後不再產生圖片。
 - **理由**：sitemap 只在 004 的 spec 出現，由這個功能加入；外部文章和草稿的排除規則寫在 collection 定義旁邊，比在設定檔列網址好維護。
 - **考慮過**：自己寫 sitemap 產生程式：要處理 i18n 的 hreflang，套件已處理。
 
@@ -140,4 +138,4 @@
 - **列表頁**：要 hydrate（標籤篩選），但只有標籤列、列表、分頁幾個小元件；payload 只有摘要。
 - **文章頁**：內文 `hydrate-never`，分享選單延遲 hydration，複製按鈕只是一段事件監聽；OG 圖、JSON-LD 不增加 JS。
 - **LHCI**：網址清單把 `/blog/sample` 換成測試資料的一篇站內文章，並加入 `/blog/page/2`、`/en/blog`。JS 上限 153,600 bytes 照舊。實作時記錄實測數字（同 003 R1）。
-- **字型**：Noto Sans TC 設 `global: true` 是為了 OG 圖；確認網頁的字型載入方式沒有因此改變（不能多下載整套中文字型）。若會影響網頁，改成只給 nuxt-og-image 的本地字型檔。
+- **字型**：實測 `global: true` 會讓每頁多 324 條 @font-face 並改變網站中文字型，所以不用 nuxt-og-image（R7）。網站字型設定維持 003 的樣子。

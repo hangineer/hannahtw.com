@@ -85,7 +85,7 @@ hannahtw/
 | 部署 | Cloudflare Workers 靜態資源 + hannahtw.com | Cloudflare 建議新的靜態網站用 Workers；靜態資源請求免費 |
 | 起始範本 | 從零建置 | 展現架構與元件設計能力 |
 | 元件基礎 | Reka UI（headless） | 無障礙行為現成，樣式完全照自己的設計系統 |
-| OG 分享圖 | nuxt-og-image | 用 Vue 元件做共用版型，建置時預先產生 |
+| OG 分享圖 | 靜態圖片 | MVP：內容的 cover 或全站預設圖 `public/og-default.png`；V1 自動產生時再評估 nuxt-og-image |
 | 測試 | Playwright（E2E）+ Vitest（單元） | E2E 對應 spec 驗收標準；Vitest 是 Nuxt 生態系常用的單元測試工具 |
 
 ## 5. 設計 tokens
@@ -152,11 +152,12 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 
 ## 9. OG 分享圖
 
-用 nuxt-og-image 做一個共用版型元件 `OgImage/Default.vue`，各頁只傳入標題與描述，建置時預先產生 PNG。
+MVP 參考 Medium 的做法，不在建置時產生圖片（憲章 3.1.1）：
 
-- 版型：深海藍底、左上頁面類型（水藍）、中央大標題、左下姓名與 hannahtw.com、右下暖橘色小圖示
-- 尺寸 1200×630；中英文各產生一組
-- 中文字型檔很大，要只載入標題字重，並先確認建置時間
+- 全站預設圖 `public/og-default.png`（1200×630）：深海藍底、左上 hannahtw.com（水藍）、中央姓名、左下身分、右下暖橘色小圓點。目前是暫用圖，之後由 Hannah 替換
+- 文章：front matter 有 `cover`（png／jpg）時用它（004 FR-9）；作品：有 `<cover>.jpg` 時用它（005 FR-10）；其餘頁面用預設圖
+- 設定集中在 `app/utils/blog.ts` 的 `ogImageUrl()`；layout 輸出預設的 `og:image` 與 `twitter:card=summary_large_image`，各頁可覆寫
+- V1 自動產生分享圖時再評估 nuxt-og-image：它產生中文圖需要把 Noto Sans TC 設為全站字型（`global: true`），會改變網站字型與載入量，要改用只給它讀的本地字型檔
 
 ## 10. 測試
 

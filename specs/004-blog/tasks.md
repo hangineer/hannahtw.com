@@ -35,7 +35,7 @@ description: "Task list for 004 技術文章"
 
 **Purpose**: 安裝新套件、調整 Nuxt Content 設定。每一項做完，001～003、009 的測試都要繼續通過。
 
-- [X] T001 安裝 `nuxt-og-image`、`@nuxtjs/sitemap`（`pnpm add`），在 `nuxt.config.ts` 的 `modules` 註冊：`@nuxtjs/sitemap` 放在 `@nuxt/content` 之前（R7）。加 `site: { url: "https://hannahtw.com", name: "Hannah Wang" }`、`ogImage: { zeroRuntime: true }`、`sitemap: { exclude: ["/__e2e/**"] }`。確認 `pnpm generate` 成功
+- [X] T001 安裝 `@nuxtjs/sitemap`（原本也裝 `nuxt-og-image`，實作後移除，見 R7）（`pnpm add`），在 `nuxt.config.ts` 的 `modules` 註冊：`@nuxtjs/sitemap` 放在 `@nuxt/content` 之前（R7）。加 `site: { url: "https://hannahtw.com", name: "Hannah Wang" }`、`ogImage: { zeroRuntime: true }`、`sitemap: { exclude: ["/__e2e/**"] }`。確認 `pnpm generate` 成功
 - [X] T002 在 `nuxt.config.ts` 的 `content.build.markdown` 設定 `toc: { depth: 3, searchDepth: 3 }` 與 `highlight`（`theme: { default: "github-dark-default", light: "github-light-default" }`，`langs` 限 `ts`、`js`、`vue`、`html`、`css`、`json`、`bash`、`yaml`、`md`）（R5）
 - [X] T003 移除 `nuxt.config.ts` 的 `nitro.prerender.routes`（`/blog/sample`、`/en/blog/sample`）（R1）
 
@@ -97,10 +97,10 @@ description: "Task list for 004 技術文章"
 
 ### Implementation for User Story 1
 
-- [X] T015 [P] [US1] 新增 `app/components/BlogTagBar.vue`：`<nav aria-label>`，「全部」+ `#tags` 全部標籤（data-model.md `Tag.id`、`Tag.name`），連到 `/blog?tag=<id>`（`NuxtLinkLocale`），目前標籤加 `aria-current="true"`（contracts §2）
-- [X] T016 [P] [US1] 新增 `app/components/BlogPagination.vue`：props `page`、`totalPages`；只有 1 頁時不輸出；`rel="prev"`／`rel="next"`；第 2 頁的上一頁連 `/blog`；「第 n 頁，共 m 頁」（contracts §2）
+- [X] T015 [P] [US1] 標籤列（實作後併進 `app/components/BlogIndex.vue`）：`<nav aria-label>`，「全部」+ `#tags` 全部標籤（data-model.md `Tag.id`、`Tag.name`），連到 `/blog?tag=<id>`（`NuxtLinkLocale`），目前標籤加 `aria-current="true"`（contracts §2）
+- [X] T016 [P] [US1] 分頁（實作後併進 `app/components/BlogIndex.vue`）：props `page`、`totalPages`；只有 1 頁時不輸出；`rel="prev"`／`rel="next"`；第 2 頁的上一頁連 `/blog`；「第 n 頁，共 m 頁」（contracts §2）
 - [X] T017 [US1] 改寫 `app/pages/blog/index.vue`：H1「文章」、BlogTagBar、sr-only H2 + `PostListItem`（`description`）列表、BlogPagination。沒有 `tag` 時顯示 `paginate(posts, 1)`；有 `tag` 時顯示 `filterByTag` 全部結果、不顯示分頁；0 篇時 `post-empty`（篩選：「沒有符合的文章」；沒有任何文章：「還沒有文章」）（FR-1～FR-3、R3、R11）
-- [X] T018 [US1] 新增 `app/pages/blog/page/[page].vue`：共用 T017 的版面（抽成 `app/components/BlogList.vue` 或 layout 片段）；`page` 不是 ≥ 2 的整數或超過 `totalPages` 時 `throw createError({ statusCode: 404 })`；`useHead` title 同列表頁（R1、contracts §1）
+- [X] T018 [US1] 新增 `app/pages/blog/page/[page].vue`：共用 T017 的版面（抽成 `app/components/BlogIndex.vue`）；`page` 不是 ≥ 2 的整數或超過 `totalPages` 時 `throw createError({ statusCode: 404 })`；`useHead` title 同列表頁（R1、contracts §1）
 - [X] T019 [US1] 防閃動（R3）：在 `nuxt.config.ts` 的 `app.head.script` 加一段同步 script，`location.search` 有 `tag` 參數且路徑是 `/blog` 或 `/en/blog` 時在 `<html>` 加 `data-blog-filter`；`assets/css/base.css` 加 `html[data-blog-filter] [data-testid=post-list], html[data-blog-filter] [data-testid=pagination] { visibility: hidden }`；列表頁在 `onMounted` 篩選完成後移除屬性。手動驗證見 quickstart §4
 - [X] T020 [US1] 跑 `tests/e2e/004-blog.spec.ts` 的 US1 測試與 `001-site-shell.spec.ts`，全部通過
 
@@ -128,8 +128,8 @@ description: "Task list for 004 技術文章"
 ### Implementation for User Story 2
 
 - [X] T022 [P] [US2] 新增 `app/components/content/ProsePre.vue`：輸出 Shiki 的 `<pre>` 與 `<button type="button" data-copy-code>`「複製」（`blog.copyCode`），樣式只用 tokens（R5、contracts §4）；`assets/css/base.css` 加 `[data-theme="light"]` 時套用 Shiki 淺色變數的規則
-- [X] T023 [P] [US2] 新增 `app/components/PostToc.vue`：props `links`（`body.toc.links`）、`variant: "sidebar" | "details"`；`sidebar` 是 `<aside aria-label="目錄">`、`details` 是預設收合的 `<details>`；H3 縮排；沒有項目時不輸出（contracts §4）
-- [X] T024 [P] [US2] 新增 `app/components/AuthorCard.vue`：`#profile` 的大頭照（`loading="lazy"`、`alt` 為姓名）、姓名、一句介紹，連到 `/about`（R8）
+- [X] T023 [P] [US2] 目錄（實作後直接寫在 `app/pages/blog/[slug].vue`）：`sidebar` 是 `<aside aria-label="目錄">`、`details` 是預設收合的 `<details>`；H3 縮排；沒有項目時不輸出（contracts §4）
+- [X] T024 [P] [US2] 作者卡（實作後直接寫在 `app/pages/blog/[slug].vue`）：`#profile` 的大頭照（`loading="lazy"`、`alt` 為姓名）、姓名、一句介紹，連到 `/about`（R8）
 - [X] T025 [P] [US2] 新增 `app/components/ShareMenu.vue`：props `url`、`title`；Reka UI `DropdownMenu`；項目「複製連結」、LinkedIn、X（`shareLinks`）；複製成功時 `role="status"` 顯示「已複製連結」約 2 秒；`navigator.share` 且 `(pointer: coarse)` 時直接呼叫系統分享面板、取消不報錯（R6、contracts §5）
 - [X] T026 [US2] 改寫 `app/pages/blog/[slug].vue`：
   - 用 `queryCollection` 取這篇；找不到、有 `external`、或非 dev 的草稿時 404（R1）
@@ -167,10 +167,10 @@ description: "Task list for 004 技術文章"
 ### Implementation for User Story 3
 
 - [X] T030 [US3] 在 `modules/content-validate.ts` 加 `checkBlog(root, base, lang, tagIds, errors)`（R9）：用 `blogSchema(lang)` 檢查 data-model.md 的 `BlogPost.title`、`BlogPost.description`、`BlogPost.date`、`BlogPost.tags`（每個 id 在 tags.yml，訊息 `tags[i]：<id> 不在 data/tags.yml`）、`BlogPost.draft`、`BlogPost.external`；檔名與內文規則（data-model.md「BlogPost」）；E2E 建置讀 `tests/fixtures/content/`。讓 T028 通過
-- [X] T031 [P] [US3] 新增 `app/components/OgImage/Default.takumi.vue`（tech-spec 第 9 節版型：深海藍底、左上頁面類型、中央標題、左下姓名與 hannahtw.com，1200×630；顏色在建置時從 `assets/css/tokens.css` 讀取：把 `modules/travel-map.ts` 的 `readTokenColors` 做法抽成共用函式，以 props 或設定傳給版型，元件裡不寫任何色碼）。`nuxt.config.ts` 的 `fonts.families` 中 Noto Sans TC 加 `global: true`、`ogImage.fontSubsets` 加繁體中文子集（R7）。確認網頁的字型請求沒有變多（R13）
-- [X] T032 [US3] 在 `app/pages/blog/[slug].vue` 加 `useSeoMeta({ title, description, ogType: "article" })`、`defineOgImage("Default", { title, description, type })`（nuxt-og-image 7 的新名稱，R7）、`useHead` 的 `application/ld+json`（`BlogPosting`，contracts §6）；列表頁 `useHead` title「文章」
+- [X] T031 [P] [US3] 分享圖改為靜態圖（R7、憲章 3.1.1）：新增暫用的 `public/og-default.png`（1200×630，tokens 顏色）；`app/utils/blog.ts` 加 `DEFAULT_OG_IMAGE`、`ogImageUrl`；`blogSchema` 加選填 `cover`（data-model.md `BlogPost.cover`），content-validate 檢查檔案存在；layout 輸出預設 `og:image` 與 `twitter:card`。原本的 nuxt-og-image 版型已移除
+- [X] T032 [US3] 在 `app/pages/blog/[slug].vue` 加 `useSeoMeta({ title, description, ogType: "article", ogImage: ogImageUrl(site.url, cover) })`、`useHead` 的 `application/ld+json`（`BlogPosting`，`image` 同 `og:image`，contracts §6）；列表頁 `useHead` title「文章」
 - [X] T033 [US3] 確認 `pnpm dev` 時草稿出現在 `/blog` 並有「草稿」、文章頁可開；`E2E_FIXTURES=1 pnpm generate` 後沒有草稿（FR-12、quickstart §4）
-- [ ] T034 [US3] 跑 `pnpm test:unit` 與 `tests/e2e/004-blog.spec.ts` 的 US3 測試，全部通過；記錄加入 OG 圖前後的 `pnpm generate` 時間到 `specs/004-blog/research.md` R7
+- [ ] T034 [US3] 跑 `pnpm test:unit` 與 `tests/e2e/004-blog.spec.ts` 的 US3 測試，全部通過；（建置時間已記在 research R7）
 
 **Checkpoint**：004-AC4、AC5、AC9、FR-9、FR-10 通過
 
@@ -181,7 +181,7 @@ description: "Task list for 004 技術文章"
 - [ ] T035 [P] 在 `tests/e2e/a11y.spec.ts` 的頁面清單加 `/blog/page/2`、`/blog?tag=vue`、`/en/blog`、`/en/blog/post-a`，深淺兩色 axe 0 個嚴重或重大問題（含程式碼區塊對比，R5）
 - [ ] T036 跑 `pnpm lhci`：`/blog`、`/blog/page/2`、`/en/blog`、`/blog/post-d` 四項 ≥ 95、JS ≤ 153,600 bytes；實測數字記到 `specs/004-blog/research.md` R13
 - [ ] T037 依 quickstart §1 逐項改壞資料，確認建置失敗且訊息正確，測完還原；依 §2 檢查建置輸出
-- [ ] T038 依 quickstart §4 手動檢查：直接開篩選連結不閃動、手機系統分享面板、程式碼深淺色、鍵盤 Tab 順序與分享選單的方向鍵／Esc、375／768／1280 深淺兩色截圖、OG 圖中文顯示；結果記在 `specs/004-blog/quickstart.md`「檢查紀錄」
+- [ ] T038 依 quickstart §4 手動檢查：直接開篩選連結不閃動、手機系統分享面板、程式碼深淺色、鍵盤 Tab 順序與分享選單的方向鍵／Esc、375／768／1280 深淺兩色截圖、分享圖預覽；結果記在 `specs/004-blog/quickstart.md`「檢查紀錄」
 - [ ] T039 [P] 更新 `docs/tech-spec.md`：第 2 節目錄樹（`app/pages/blog/`、`OgImage/`、`useBlogIndex`、`utils/blog.ts`）、第 4 節技術選型加 `@nuxtjs/sitemap`
 - [ ] T040 跑完整 `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e`，001、002、003、009 與 004 全部通過
 

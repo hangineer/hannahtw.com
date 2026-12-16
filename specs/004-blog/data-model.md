@@ -12,6 +12,7 @@
 | `tags` | string[] | ✔ | 每個都是 `data/tags.yml` 的 `id`；可以是空陣列 |
 | `draft` | boolean | | 預設 `false` |
 | `external` | string | | 外部文章原文網址，必須以 `https://` 開頭 |
+| `cover` | string | | 分享圖：`/` 開頭的 `.png`／`.jpg` 路徑，檔案必須在 `public/`（FR-9）；沒填時用 `/og-default.png` |
 | `readingTime` | number | 自動 | 建置時由 `content:file:afterParse` 計算（R4），不寫在 front matter |
 | `sitemap` | object | 自動 | `@nuxtjs/sitemap` 的欄位，過濾外部文章與草稿（R7） |
 

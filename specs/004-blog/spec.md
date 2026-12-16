@@ -42,12 +42,12 @@ A: 只有 `pnpm dev` 顯示並標示「草稿」；`pnpm generate`（含 E2E 與
 - FR-6：桌機版側欄目錄（H2、H3），點擊跳到對應標題；手機版目錄收合在文章開頭。
 - FR-7：程式碼區塊有語法高亮與複製按鈕。
 - FR-8：文末作者卡（大頭照、一句介紹、連到 `/about`）與 3 篇相關文章。相關文章從同語系的其他已發布文章（含外部文章，不含這篇本身）中挑選：依和這篇的共同標籤數由多到少排列，相同時依發布日期新到舊；共同標籤的文章不足 3 篇時，用其餘文章中最新的補滿；其他文章不足 3 篇時有幾篇顯示幾篇，0 篇時不顯示這個區塊。
-- FR-9：每篇有自己的 title、description 與 OG 圖（nuxt-og-image 共用版型）。
+- FR-9：每篇有自己的 title、description 與分享圖（OG 圖，1200×630）：front matter 有選填的 `cover`（`public/` 裡的 png／jpg）時用它，沒有時用全站預設圖 `/og-default.png`（參考 Medium 的做法；自動產生分享圖放 V1，見 docs/prd.md）。
 - FR-10：輸出 Article 結構化資料。
 - FR-13：文章標題區有「分享」按鈕（Reka UI DropdownMenu），選單有「複製連結」「LinkedIn」「X」三項，分享的網址是文章的 canonical 網址。複製成功時顯示「已複製連結」提示；LinkedIn、X 在新分頁開啟各自的分享頁。在支援系統分享面板（Web Share API）的手機上，點「分享」直接開啟系統分享面板，不顯示選單。
 
 ### 內容格式
-- FR-11：文章放在 `content/zh/blog/*.md` 與 `content/en/blog/*.md`，front matter 至少包含：`title`、`description`、`date`、`tags`、`draft`、`external`（選填，外部文章網址）。
+- FR-11：文章放在 `content/zh/blog/*.md` 與 `content/en/blog/*.md`，front matter 至少包含：`title`、`description`、`date`、`tags`、`draft`、`external`（選填，外部文章網址）、`cover`（選填，分享圖，見 FR-9）。
 - FR-12：`draft: true` 的文章只在本機開發（`pnpm dev`）的 `/blog` 列表與文章頁出現，標題旁標示「草稿」；`pnpm generate` 的輸出（含 E2E 測試建置與正式部署）一律不包含草稿：不產生文章頁、不出現在列表、標籤篩選、相關文章、首頁與關於我的最新文章、sitemap。
 - FR-14：標籤清單放在 `data/tags.yml`，每個標籤有固定的英文小寫 `id`（例如 `vue`）與 `name: { zh, en }`；中英文版共用同一份清單；作品集的技術標籤 `tech` 也用這份清單（見 005 FR-9）。文章 front matter 的 `tags` 只能填 `id`，填了清單外的 `id` 時建置失敗並指出是哪篇文章。
 

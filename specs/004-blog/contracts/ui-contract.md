@@ -102,7 +102,7 @@
 |---|---|
 | title | 列表：「文章 · Hannah Wang」；文章：「<文章標題> · Hannah Wang」 |
 | description | 文章的 `description` |
-| OG | `og:type=article`；`og:image` 是 nuxt-og-image 建置時產生的 1200×630 PNG（共用版型 `OgImage/Default`） |
+| OG | `og:type=article`；`og:image` 是 `cover` 的完整網址，沒有 cover 時是 `https://hannahtw.com/og-default.png`；`twitter:card=summary_large_image`（全站預設，layout 輸出） |
 | JSON-LD | `<script type="application/ld+json">`：`BlogPosting`，含 `headline`、`description`、`datePublished`、`inLanguage`、`url`、`image`、`author`（`Person`）（FR-10） |
 
 ## 7. 共用函式與元件（給其他功能使用）
@@ -112,7 +112,7 @@
 | `useBlogIndex()` | 目前語系全部已發布文章摘要（`pnpm dev` 含草稿），新到舊 | 004；005 之後可用 |
 | `PostListItem` | §3 | 002、003、004 |
 | `paginate`、`filterByTag`、`pickRelated`、`readingMinutes`、`shareLinks` | data-model「純函式」 | 004 |
-| `OgImage/Default` | props：`title`、`description`、`type` | 004；之後的頁面共用 |
+| `ogImageUrl(siteUrl, cover?)`、`DEFAULT_OG_IMAGE` | `app/utils/blog.ts`；分享圖完整網址 | layout、004；005 之後共用 |
 
 ## 8. 測試資料約定（`E2E_FIXTURES=1`）
 
