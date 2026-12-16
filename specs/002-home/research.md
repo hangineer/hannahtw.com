@@ -5,7 +5,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 ## R1. `data/*.yml` 的讀取與驗證
 
 - **決定**：新增本地模組 `modules/site-data.ts`，做法與 001 的 `modules/profile-schema.ts` 相同：建置時讀 `data/now.yml`、`data/services.yml`、`data/travel.yml`、`data/tags.yml`，驗證格式，不符合就建置失敗並指出檔案與欄位；通過後以虛擬模組 `#now`、`#services`、`#travel`、`#tags` 提供給 app。驗證規則見 [data-model.md](data-model.md)。
-- **E2E 資料覆寫**：環境變數 `E2E_FIXTURES=1` 時，`now.yml` 改讀 `tests/fixtures/data/now.yml`（見 R9）。其他資料檔用正式資料，因為 002-AC6～AC8、AC13 驗的就是正式的卡片內容與網址。
+- **E2E 資料覆寫**：環境變數 `E2E_FIXTURES=1` 時，`now.yml` 改讀 `tests/fixtures/data/now.yml`（見 R8）。其他資料檔用正式資料，因為 002-AC6～AC8、AC13 驗的就是正式的卡片內容與網址。
 - **理由**：資料量小，建置時打包最簡單；和 001 的 Profile 一致，錯誤訊息也在同一個地方。003 的「最近在做的事」與服務卡片直接共用。
 - **考慮過**：Nuxt Content 的 data collection（`type: 'data'`）：可以用 schema 驗證，但每次讀取都經過 `queryCollection`，資料量這麼小不值得；而且建置時錯誤訊息不容易指出是哪一筆。
 
@@ -18,7 +18,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **理由**：中英文分兩個 collection 是 Nuxt Content 3 官方建議的多語系做法，查詢時只需要依語系換名稱；`.select()` 只取列表需要的欄位，`_payload.json` 比較小。SSG 時首頁的 `useAsyncData` 結果在建置時寫進 payload，瀏覽器不需要下載 SQLite WASM 查詢。
 - **考慮過**：一個 `blog` collection 加 `locale` 欄位：要從路徑推語系，每次查詢多一個條件，沒有好處。等 004 再定義 collection：首頁就沒有資料可以測 002-AC9、AC10。
 - **實測（2026-12-15，T049）**：US1＋US2 完成後 `/` JS 為 135,479 bytes（US1 前 126,328），在預算內，不需要改用 server-only 元件。`date` 用 `z.date()`（front matter 的 YAML 日期會解析成 Date），存成 ISO 字串。
-- **原本待實作時確認**：`/` 的 JS 預算（R8）。如果 `queryCollection` 的 client 端程式碼讓首頁超標，改成 `server-only` 元件或在建置時產生 `#latest-posts` 虛擬模組。
+- **原本待實作時確認**：`/` 的 JS 預算（R7）。如果 `queryCollection` 的 client 端程式碼讓首頁超標，改成 `server-only` 元件或在建置時產生 `#latest-posts` 虛擬模組。
 
 ## R3. 狀態泡泡（FR-4～8、002-AC3、AC4、AC11、AC12）
 
@@ -48,23 +48,20 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **理由**：卡片只有一個動作，整張做成連結點擊範圍最大，螢幕閱讀器也只會讀到一個連結。圖示用 SVG sprite 不佔 JS 預算，也不用引入圖示套件。
 - **考慮過**：`<button>` 加 `window.location = mailto`：失去連結語意，也無法右鍵複製。圖示套件（例如 `@nuxt/icon`）：6 個圖示不值得。
 
-## R5. 旅行足跡預覽（FR-15、16）
+## R5. 旅行地圖（建置時產生；顯示在 009 旅行足跡頁）
 
 - **決定**：
-  - **N**：純函式 `countVisited(travel)`（`app/utils/travel.ts`）：不重複的 `code` 數量，排除 `TW`。009 FR-1 與 003 FR-7 共用。
-  - **代碼驗證**：建置時用 `i18n-iso-countries` 7.14 的 `isValid()` 檢查每個 `code` 是不是 ISO 3166-1 alpha-2，不是就建置失敗（009 FR-1 的規則，002 先做）。只在建置時使用，不進瀏覽器。
-  - **縮圖**：建置時產生靜態 SVG，瀏覽器端零 JS。
-    - 本地模組 `modules/travel-map.ts` 用 `d3-geo` 3.1（`geoEqualEarth`）、`topojson-client` 3.1、`world-atlas` 2.0（`countries-110m.json`）畫出世界地圖；去過的國家、台灣、沒去過的國家分別上色，新加坡、香港、澳門等在 110m 圖上太小或沒有的地區以圓點標示（009 FR-4）。
+  - **N**：純函式 `countVisited(travel)`（`app/utils/travel.ts`）：不重複的 `code` 數量，排除 `TW`（009 FR-1）。
+  - **代碼驗證**：建置時用 `i18n-iso-countries` 7.14 的 `isValid()` 檢查每個 `code` 是不是 ISO 3166-1 alpha-2，不是就建置失敗。只在建置時使用，不進瀏覽器。
+  - **地圖**：建置時產生靜態 SVG，瀏覽器端零 JS。
+    - 本地模組 `modules/travel-map.ts` 用 `d3-geo` 3.1（`geoEqualEarth`）、`topojson-client` 3.1、`world-atlas` 2.0（`countries-110m.json`）畫出世界地圖；去過的國家、台灣、沒去過的國家分別上色，新加坡、香港、澳門等在 110m 圖上太小或沒有的地區以圓點標示（009 FR-2）。
     - 顏色從 `assets/css/tokens.css` 讀 `--color-map-visited`、`--color-map-home`、`--color-map-unvisited`、`--color-map-stroke`，深色、淺色各產生一份：`travel-map-dark.svg`、`travel-map-light.svg`（不寫死色碼，憲章 IV）。
-    - 頁面放兩個 `<img loading="lazy" width height>`，以 `[data-theme]` 切換 `display: none`；隱藏的那張不會下載。`alt` 為「世界地圖，標示去過的國家／地區」（文案在 locales）。
+    - 頁面放兩個 `<img width height>`，以 `[data-theme]` 切換 `display: none`；隱藏的那張不會下載。
     - 座標四捨五入到小數點後一位、輸出寬度約 640 px，單檔目標 ≤ 40 KB（gzip 後約 15 KB）。
-  - **連結**：V1.1 前不連出去，「去過 N 個國家／地區」是純文字；V1.1 改成連到 `/life`。連結目標寫在 `app/utils/travel.ts` 的常數 `TRAVEL_LINK`（目前是 `null`），009 上線時只改一行。
-  - **2026-12-15 變更**：原本 V1.1 前連到 `/about#life`。但關於我頁的「工作之外」也是同樣的旅行預覽（003 FR-7），點過去看到的東西幾乎一樣，還得要求 003 多一個 `id="life"` 錨點；首頁導覽列本來就有「關於我」。Hannah 決定改成和 003 一樣，V1.1 前不連出去。
-  - **N = 0**：`travel.yml` 沒有台灣以外的地點時，整個區塊不輸出（和最新文章 0 篇的規則一致；2026-12-15 Hannah 確認，已補進 spec FR-15）。
-- **理由**：spec 允許靜態 SVG 或圖片；建置時產生代表新增旅行只改 `travel.yml`（009 FR-8、憲章 VI），首頁也不必載入 d3（憲章 III 規定 d3-geo 只在需要時動態載入）。`<img>` 不會把路徑字串打包進 JS。
+- **理由**：建置時產生代表新增旅行只改 `travel.yml`（009 FR-6、憲章 VI），瀏覽器也不必載入 d3。`<img>` 不會把路徑字串打包進 JS。
 - **考慮過**：
   - 手繪或匯出一張固定圖片：每次去新國家都要重畫，違反憲章 VI。
-  - 行內 SVG：可以直接用 CSS 變數上色，但路徑資料會進 HTML 與 Vue 的 render 函式（JS 預算已經很緊，見 R8）。
+  - 行內 SVG：可以直接用 CSS 變數上色，但路徑資料會進 HTML 與 Vue 的 render 函式（JS 預算已經很緊，見 R7）。
   - CSS `mask-image` 分層上色：可以用 tokens 變數，但三層遮罩比較難懂，也比較難測。
 
 ## R6. 自我介紹區（FR-1～3、002-AC1、AC2）
@@ -79,11 +76,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **理由**：002-AC1 的高度是硬限制，要先算好再寫樣式；文字長度靠資料驗證保證。
 - **考慮過**：`@nuxt/image`：不在憲章技術基準，一張大頭照手動準備兩種格式就好。
 
-## R7. 結尾邀請（已移除）
-
-- **2026-12-15，Hannah 決定移除**：首頁結尾的一句邀請 + Email 和頁尾聯絡區的文字、連結完全相同，捲到底會連續看到兩次。spec 已刪除 FR-17 與頁面結構的「結尾邀請」，003 的 FR-11 也一併刪除；tech-spec 第 7 節的 `email_click.source` 不再有 `home_closing`。
-
-## R8. 首頁 JS 預算（憲章 III：≤ 150 KB gzip）
+## R7. 首頁 JS 預算（憲章 III：≤ 150 KB gzip）
 
 - **現況**：001 結束時首頁 JS 已經用掉 150,417 / 153,600 bytes（約 98%，見 001 research R11）。002 至少會加上首頁 page chunk、`StatusBubble`、`queryCollection` 的 client 端程式碼。
 - **實測（2026-12-15）**：
@@ -95,12 +88,12 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **決定**：002 的第一個實作任務是先騰出空間，再做首頁內容：
   1. `MobileMenu`、`LocaleSwitcher` 改成 `Lazy` 元件，加 `hydrate-on-interaction`（Nuxt 4 的延遲 hydration），Reka UI 的 Dialog、DropdownMenu 與 floating-ui 移出入口 chunk。
   2. 確認 vue-i18n 只打包 runtime（翻譯已預先編譯）。
-  3. 服務卡片、最新文章、旅行預覽都只有連結與點擊事件，不需要額外的 client 元件；`StatusBubble` 是首頁唯一有狀態的元件。
+  3. 服務卡片、最新文章都只有連結與點擊事件，不需要額外的 client 元件；`StatusBubble` 是首頁唯一有狀態的元件。
   4. 每做完一個區塊跑一次 `pnpm lhci`，看 `resource-summary:script:size`。
 - **理由**：不先處理，加上任何首頁內容都會讓 Lighthouse CI 失敗，部署會被擋下。
 - **備案**：如果 1～2 做完仍然超標，`LocaleSwitcher` 改成兩個普通連結（不用 DropdownMenu），這需要改 001 spec 與 tech-spec 第 6 節。
 
-## R9. 測試策略（憲章 V）
+## R8. 測試策略（憲章 V）
 
 - **決定**：
   - **Vitest**：`pickNowItems`（同類多筆、日期相同、缺類別、0 筆）、`countVisited`（台灣不計、重複代碼、HK／MO 各算一個）、`site-data` 驗證函式（每條規則一個案例）、服務卡片 href 產生（中英文主旨編碼）。
@@ -114,13 +107,13 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **理由**：驗收標準本身就是在描述不同的資料情境；只靠正式資料無法每條都測到。共用元件 + 測試專用頁面，只需要一次建置。
 - **考慮過**：每個情境各建置一次：每次約數分鐘，CI 時間倍增。只用 Vitest 測邊界情況：不符合憲章 V「每條驗收標準都有 Playwright 測試」。
 
-## R10. 新增的套件
+## R9. 新增的套件
 
 | 套件 | 版本 | 類型 | 用途 |
 |---|---|---|---|
-| `d3-geo` | 3.1.2 | devDependency | 建置時產生地圖縮圖（R5） |
+| `d3-geo` | 3.1.2 | devDependency | 建置時產生地圖（R5） |
 | `topojson-client` | 3.1.0 | devDependency | 同上 |
-| `world-atlas` | 2.0.2 | devDependency | 同上（009 會改成 dependency，在瀏覽器動態載入） |
+| `world-atlas` | 2.0.2 | devDependency | 同上（只在建置時使用） |
 | `i18n-iso-countries` | 7.14.0 | devDependency | 建置時驗證代碼、alpha-2 轉 world-atlas 的數字代碼（R5） |
 | `topojson-simplify` | 3.0.3 | devDependency | 實作時新增：簡化 110m 圖形，縮圖從 78 KB 降到約 18 KB（R5 的 ≤ 40 KB 目標） |
 | `zod` | 3.25.76 | dependency | 實作時新增：`content.config.ts` 的 collection schema（與 @nuxt/content 3.17 使用的版本相同） |

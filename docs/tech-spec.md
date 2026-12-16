@@ -41,23 +41,24 @@ hannahtw/
 │  ├─ resume.yml                     經歷、年資、期望職位；writing（寫作，關於我與經歷頁共用）
 │  ├─ skills.yml                     關於我的技術專長（3～6 項）
 │  ├─ talks.yml                      關於我的演講與分享
-│  └─ travel.yml                     世界足跡地圖資料
+│  └─ travel.yml                     旅行足跡（代碼、城市、連結；/travel 使用）
 ├─ locales/                          zh-TW.json、en.json
 ├─ app/                              Nuxt 4 預設的程式碼目錄
-│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、WorldMap、CookieConsent…
+│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、TravelFootprint、CookieConsent…
 │  ├─ composables/                   useMailto、useTheme、useAnalytics…
 │  ├─ layouts/                       共用外框
-│  ├─ pages/                         各頁路由（projects/index.vue、projects/[slug].vue…）
+│  ├─ pages/                         各頁路由（projects/index.vue、projects/[slug].vue、travel.vue…）
 │  └─ error.vue                      404 頁
 ├─ modules/                          本地 Nuxt 模組：last-updated（最後更新日期）、profile-schema、
-│                                    site-data（data/*.yml 驗證）、travel-map（建置時產生足跡縮圖）、
+│                                    site-data（data/*.yml 驗證）、travel-map（建置時產生足跡地圖）、
+│                                    travel-geo（建置時產生國名與洲別 #travel-geo）、
 │                                    content-validate（建置時檢查 about.md 與作品的 front matter）、
 │                                    e2e-fixtures（只在 E2E 建置加測試頁）
 ├─ schemas/content.ts                Markdown front matter 的 zod schema（content.config.ts 與 content-validate 共用）
 ├─ assets/css/tokens.css             設計 tokens
 ├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
-├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、文章與作品）
+├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、travel、文章與作品）
 ├─ tests/unit/                       Vitest
 └─ .github/workflows/                CI 設定
 ```
@@ -69,7 +70,7 @@ hannahtw/
 | 更新內容 | 改 Markdown 或 YAML → push 到 main → CI 檢查 → 全部通過才自動部署 |
 | 訪客瀏覽 | CDN 回傳靜態頁面 → 瀏覽器載入字型與分析腳本 |
 | 聯絡 | 點 Email 連結 → 開啟訪客自己的郵件程式（mailto，主旨依卡片帶入） |
-| 足跡地圖 | 捲動到地圖時才載入 d3-geo 與 world-atlas，讀取建置時打包的 travel.yml |
+| 足跡地圖 | 建置時用 d3-geo 依 travel.yml 畫好深淺兩張 SVG，國名與洲別也在建置時算好；瀏覽器只載入圖片，地圖沒有互動 |
 
 ## 4. 技術選型
 
@@ -80,7 +81,7 @@ hannahtw/
 | 樣式 | Tailwind CSS | 與工作技術棧一致，方便做深淺色主題 |
 | 多語系 | @nuxtjs/i18n | 路由前綴與 hreflang 自動處理 |
 | 分析 | PostHog（同意後才用 Cookie） | 內建跳出率等網站分析，也能追蹤自訂事件；同意 Cookie 後可記錄地理位置 |
-| 地圖 | d3-geo + world-atlas TopoJSON | 輕量 SVG，可自訂配色與互動 |
+| 地圖 | d3-geo + world-atlas TopoJSON | 建置時產生輕量 SVG，可自訂配色 |
 | 部署 | Cloudflare Workers 靜態資源 + hannahtw.com | Cloudflare 建議新的靜態網站用 Workers；靜態資源請求免費 |
 | 起始範本 | 從零建置 | 展現架構與元件設計能力 |
 | 元件基礎 | Reka UI（headless） | 無障礙行為現成，樣式完全照自己的設計系統 |
@@ -113,7 +114,6 @@ Figma 檔案「hannahtw.com 個人網站」中的 Variables 與 Text Styles 和 
 | 語系切換 | DropdownMenu | 導覽列 |
 | 深淺色切換 | Toggle | 導覽列 |
 | 作品分類篩選 | ToggleGroup | 作品集列表 |
-| 國家資訊浮動視窗 | Popover（點擊）、Tooltip（滑過） | 世界足跡地圖 |
 | 文章分享 | DropdownMenu | 文章頁 |
 
 按鈕、卡片、標籤、狀態泡泡、Cookie 同意橫幅沒有複雜的互動行為，直接自己寫。

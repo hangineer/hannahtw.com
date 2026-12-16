@@ -1,6 +1,6 @@
-// 建置時依 data/travel.yml 畫出首頁的世界地圖縮圖，存成兩張 SVG 圖片：
+// 建置時依 data/travel.yml 畫出旅行足跡頁 /travel 的世界地圖，存成兩張 SVG 圖片：
 // /images/travel-map-dark.svg（深色主題）、/images/travel-map-light.svg（淺色主題）。
-// - 在建置時畫好，訪客的瀏覽器就不用下載畫地圖的 d3 套件，首頁比較快。
+// - 在建置時畫好，訪客的瀏覽器就不用下載畫地圖的 d3 套件，頁面比較快。
 // - 顏色從 assets/css/tokens.css 讀，改配色只要改 tokens，地圖會跟著變。
 // - 新加坡、香港、澳門這類太小的地方，在世界地圖上看不到，改畫成一個圓點。
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -22,7 +22,7 @@ const HOME = "TW"
 const WIDTH = 640
 /** 面積小於這個值的地方改畫圓點（單位是球面度，新加坡約 0.0000018） */
 const SMALL_AREA = 0.00002
-const DOT_RADIUS = 2.5
+const DOT_RADIUS = 1.6
 
 const require = createRequire(import.meta.url)
 
@@ -94,7 +94,7 @@ export function renderTravelMap(places: readonly TravelPlace[], colors: MapColor
     const xy = projection(geoCentroid(f))
     if (!xy) continue
     dots.push(
-      `<circle data-code="${p.code}" cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${DOT_RADIUS}" fill="${fillFor(p.code)}" stroke="${colors.stroke}" stroke-width="0.75"/>`,
+      `<circle data-code="${p.code}" cx="${xy[0].toFixed(1)}" cy="${xy[1].toFixed(1)}" r="${DOT_RADIUS}" fill="${fillFor(p.code)}"/>`,
     )
   }
 
@@ -141,8 +141,12 @@ export default defineNuxtModule({
     const root = nuxt.options.rootDir
     // 不能放在 .nuxt：Nuxt 建置開始時會清空那個資料夾，圖片會不見
     const outDir = resolve(root, "node_modules/.cache/hannahtw/travel-map")
-    const places = (parse(readFileSync(resolve(root, "data/travel.yml"), "utf8")) ??
-      []) as TravelPlace[]
+    // 跑 E2E 測試時讀測試資料，地圖才會和頁面上的清單、數字一致
+    const travelFile = resolve(
+      root,
+      process.env.E2E_FIXTURES === "1" ? "tests/fixtures/data/travel.yml" : "data/travel.yml",
+    )
+    const places = (parse(readFileSync(travelFile, "utf8")) ?? []) as TravelPlace[]
     const colors = readTokenColors(readFileSync(resolve(root, "assets/css/tokens.css"), "utf8"))
 
     mkdirSync(outDir, { recursive: true })
@@ -164,7 +168,7 @@ export default defineNuxtModule({
         "declare module '#travel-map' {\n  const map: { width: number; height: number; dark: string; light: string }\n  export default map\n}\n",
     })
     nuxt.options.watch.push(
-      resolve(root, "data/travel.yml"),
+      travelFile,
       resolve(root, "assets/css/tokens.css"),
     )
 

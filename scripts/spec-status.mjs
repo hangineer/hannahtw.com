@@ -3,7 +3,7 @@
 //   1. 有 tasks.md      → 實作中 n/m，或全部打勾時「完成」
 //   2. 有 plan.md       → 已規劃，待拆任務
 //   3. spec 有未決事項  → 待釐清（「## 待決事項」裡的 - [ ]，或 [NEEDS CLARIFICATION]）
-//   4. 版本還沒輪到     → 排在 V1.1（等 MVP 完成）
+//   4. 版本還沒輪到     → 排在 V1（等 MVP 完成）
 //   5. 其他             → 可以開始
 // 用法：pnpm spec:status
 import { readdirSync, readFileSync, existsSync } from "node:fs"
@@ -11,7 +11,7 @@ import { join } from "node:path"
 
 const specsDir = new URL("../specs/", import.meta.url).pathname
 // 版本先後順序，與 docs/prd.md「4. 範圍」一致
-const VERSION_ORDER = ["MVP", "V1.1", "V2"]
+const VERSION_ORDER = ["MVP", "V1"]
 
 const read = (file) => (existsSync(file) ? readFileSync(file, "utf8") : "")
 

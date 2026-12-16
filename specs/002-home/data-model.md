@@ -73,19 +73,17 @@
 
 ## TravelPlace（`data/travel.yml`）
 
-檔案內容是 `TravelPlace[]`。002 只用到 `code`；`cities`、`links` 的完整規則屬於 009，這裡先驗證型別。
+檔案內容是 `TravelPlace[]`。由 009 旅行足跡頁使用，洲別檢查見 `specs/009-travel/data-model.md`。
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
 | `code` | string | ✔ | ISO 3166-1 alpha-2 大寫（`i18n-iso-countries` 的 `isValid`），不可重複；`TW` 代表家 |
 | `cities` | `Localized[]` | ✔ | 至少一個（009 計算城市數 M） |
-| `links` | `{ label: Localized, url: string }[]` | | 選填；`url` 為 `https://`（009 FR-5） |
+| `links` | `{ label: Localized, url: string }[]` | | 選填；`url` 為 `https://`（009 FR-4） |
 
-### 計算（`countVisited`，FR-15；003 FR-7、009 FR-1 共用）
+### 計算（`countVisited`；009 FR-1）
 
 - N = 不重複的 `code` 數量，**排除 `TW`**；`HK`、`MO` 各算一個。
-- N = 0 時首頁不輸出旅行足跡區塊（research R5）。
-- 文案 `home.travel.count`：「去過 {n} 個國家／地區」／「Visited {n} countries and regions」（英文 N = 1 時用單數，vue-i18n 複數形式）。不含「→」；V1.1 變成連結時由元件加上。
 
 ## Tag（`data/tags.yml`）
 
@@ -131,4 +129,3 @@
 | `post.external` | 「外部」標示（004 共用） |
 | `home.services.title`、`home.services.contact` | 「提供的服務」「聊聊合作 →」 |
 | `common.newTab` | 「（在新分頁開啟）」螢幕閱讀器文字 |
-| `home.travel.title`、`home.travel.count`、`home.travel.mapAlt` | 旅行足跡標題、國家數文字、地圖替代文字 |

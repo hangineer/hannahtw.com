@@ -11,33 +11,33 @@ description: "Task list for 002 首頁"
 
 **Tests**: 需要。憲章 V 規定每條驗收標準都要有同名的 Playwright 測試，SDD-README 規定先寫測試再寫程式。測試任務放在各故事的實作任務之前，先確認會失敗。
 
-**Organization**: 依使用者故事分組。spec 有 3 個故事，加上「目標」裡的「知道 Hannah 是誰」。第一個畫面是自我介紹（002-AC1），所以把它排成 MVP；旅行足跡預覽沒有對應的故事，另立 US4。
+**Organization**: 依使用者故事分組。spec 有 3 個故事，加上「目標」裡的「知道 Hannah 是誰」。第一個畫面是自我介紹（002-AC1），所以把它排成 MVP；旅行地圖模組沒有對應的故事，另立 US4。
 
 | 標籤 | 內容 | 對應 |
 |---|---|---|
 | US1 | 自我介紹與狀態泡泡：知道 Hannah 是誰、最近在做什麼 | 目標 + 故事 2；FR-1～8；002-AC1～AC5、AC11、AC12 |
 | US2 | 最新文章 | 故事 1；FR-9；002-AC9、AC10 |
 | US3 | 提供的服務：寫信給 Hannah | 故事 3；FR-10～14；002-AC6～AC8、AC13 |
-| US4 | 旅行足跡預覽 | FR-15、FR-16（spec 沒有 AC，仍寫 E2E） |
+| US4 | 旅行地圖模組（地圖顯示在 009 旅行足跡頁） | research R5 |
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: 可平行（不同檔案、不依賴未完成的任務）
 - **[Story]**: 所屬故事（US1～US4）
 - 路徑依 plan.md「Source Code」：程式碼在 `app/`，本地模組在 `modules/`，資料在 `data/`、`content/`、`locales/`，測試在 `tests/`
-- 設計依據的編號：R1～R10 = research.md；§1～§8 = contracts/ui-contract.md
+- 設計依據的編號：R1～R9 = research.md；§1～§7 = contracts/ui-contract.md
 
 ---
 
 ## Phase 1: Setup（依賴與 JS 預算）
 
-**Purpose**: 安裝建置時專用的套件，並先騰出首頁 JS 預算（R8、R10）。**R8 沒做完，後面加任何首頁內容都會讓 Lighthouse CI 失敗。**
+**Purpose**: 安裝建置時專用的套件，並先騰出首頁 JS 預算（R7、R9）。**R7 沒做完，後面加任何首頁內容都會讓 Lighthouse CI 失敗。**
 
 - [X] T001 在 `package.json` 的 devDependencies 加入 `d3-geo@^3.1.2`、`topojson-client@^3.1.0`、`world-atlas@^2.0.2`、`i18n-iso-countries@^7.14.0`，以及 `@types/d3-geo`、`@types/topojson-client`，執行 `pnpm install` 更新 `pnpm-lock.yaml`（R10）
-- [X] T002 先記錄基準：`pnpm generate && pnpm lhci`，把 `/` 的 `resource-summary:script:size` 寫在 `specs/002-home/research.md` R8 的「現況」下方
+- [X] T002 先記錄基準：`pnpm generate && pnpm lhci`，把 `/` 的 `resource-summary:script:size` 寫在 `specs/002-home/research.md` R7 的「現況」下方
 - [X] T003 把 `app/components/AppHeader.vue` 裡的 `MobileMenu`、`LocaleSwitcher` 改成 `<LazyMobileMenu hydrate-on-interaction>`、`<LazyLocaleSwitcher hydrate-on-interaction>`，讓 Reka UI 的 Dialog、DropdownMenu 與 floating-ui 移出入口 chunk（R8 第 1 點）；001 的 E2E（`tests/e2e/001-site-shell.spec.ts` 的 001-AC2、`tests/e2e/focus.spec.ts`）要仍然通過
-- [X] T004 確認 vue-i18n 只打包 runtime：檢查 `.output/public/_nuxt/` 的入口 chunk 沒有 message compiler；若有，在 `nuxt.config.ts` 的 `i18n` 調整成只用預先編譯的訊息（R8 第 2 點）
-- [X] T005 重跑 `pnpm generate && pnpm lhci`，把 T003、T004 後 `/` 的 JS 大小寫進 research R8；若仍 ≥ 145,000 bytes（剩不到 5%），停下來回報，改走 R8 的備案（需要先改 001 spec）
+- [X] T004 確認 vue-i18n 只打包 runtime：檢查 `.output/public/_nuxt/` 的入口 chunk 沒有 message compiler；若有，在 `nuxt.config.ts` 的 `i18n` 調整成只用預先編譯的訊息（R7 第 2 點）
+- [X] T005 重跑 `pnpm generate && pnpm lhci`，把 T003、T004 後 `/` 的 JS 大小寫進 research R7；若仍 ≥ 145,000 bytes（剩不到 5%），停下來回報，改走 R7 的備案（需要先改 001 spec）
 
 **Checkpoint**: 001 的測試全部通過，首頁 JS 明顯低於 153,600 bytes
 
@@ -64,10 +64,10 @@ description: "Task list for 002 首頁"
 ### 共用函式
 
 - [X] T017 [P] 撰寫 `tests/unit/now.test.ts`：`pickNowItems` 的案例依 data-model.md「選取規則」：同類多筆取 `NowItem.updatedAt` 最新、同日期取檔案中較前者、排序 reading → travel → learning、缺類別跳過、0 筆回傳空陣列
-- [X] T018 [P] 撰寫 `tests/unit/travel.test.ts`：`countVisited` 的案例依 data-model.md「計算」：排除 `TW`、`HK` 與 `MO` 各算一個、只有 `TW` 時為 0；另斷言 `TRAVEL_LINK === '/about#life'`
-- [X] T019 [P] 建立 `app/utils/now.ts`：`pickNowItems(items: NowItem[]): NowItem[]`（contracts §7），讓 T017 通過
-- [X] T020 [P] 建立 `app/utils/travel.ts`：`countVisited(places: TravelPlace[]): number` 與 `export const TRAVEL_LINK = '/about#life'`（註解寫「V1.1 改成 /life」）（contracts §7），讓 T018 通過
-- [X] T021 [P] 建立 `app/composables/useNow.ts`、`app/composables/useServices.ts`、`app/composables/useTravel.ts`：讀 `#now`、`#services`、`#travel`，並提供依目前語系取 `Localized` 的 `pick()`，做法同 `app/composables/useProfile.ts`（contracts §7）
+- [X] T018 [P] 撰寫 `tests/unit/travel.test.ts`：`countVisited` 的案例依 data-model.md「計算」：排除 `TW`、`HK` 與 `MO` 各算一個、只有 `TW` 時為 0
+- [X] T019 [P] 建立 `app/utils/now.ts`：`pickNowItems(items: NowItem[]): NowItem[]`（contracts §6），讓 T017 通過
+- [X] T020 [P] 建立 `app/utils/travel.ts`：`countVisited(places: TravelPlace[]): number`（contracts §6），讓 T018 通過
+- [X] T021 [P] 建立 `app/composables/useNow.ts`、`app/composables/useServices.ts`、`app/composables/useTravel.ts`：讀 `#now`、`#services`、`#travel`，並提供依目前語系取 `Localized` 的 `pick()`，做法同 `app/composables/useProfile.ts`（contracts §6）
 - [X] T022 修改 `app/composables/useAnalytics.ts`：`track()` 先在瀏覽器端觸發 `window.dispatchEvent(new CustomEvent('hannahtw:track', { detail: { event, props } }))`，伺服器端（`import.meta.server`）不做事；其他行為不變（contracts §5、R9）
 - [X] T023 [P] 在 `locales/zh-TW.json`、`locales/en.json` 加入 data-model.md「介面文案」列出的所有 `home.*`、`post.external`、`common.newTab` 鍵；`now.*` 的文案照 data-model.md「泡泡文案」表；`home.travel.count` 用 vue-i18n 複數語法
 
@@ -75,9 +75,9 @@ description: "Task list for 002 首頁"
 
 - [X] T024 [P] 建立 `tests/fixtures/data/now.yml`：reading 兩筆（`updatedAt` 不同，較新那筆的書名要能和較舊那筆區分）、travel 一筆、learning 一筆（涵蓋 002-AC3、AC11）
 - [X] T025 [P] 建立 `tests/fixtures/content/zh/blog/`：4 篇已發布（日期都不同；其中 1 篇有 `external`）+ 1 篇 `draft: true` 且日期最新；`tests/fixtures/content/en/blog/`：2 篇已發布。front matter 依 data-model.md `BlogPost.title`、`BlogPost.description`、`BlogPost.date`、`BlogPost.tags`、`BlogPost.draft`、`BlogPost.external`，`tags` 只用 `data/tags.yml` 的 `id`
-- [X] T026 建立 `modules/e2e-fixtures.ts`：只在 `process.env.E2E_FIXTURES === '1'` 時用 `extendPages` 加入 `/__e2e/home/:variant` 路由，指向 `app/e2e/HomeVariant.vue`，並把 `/__e2e/home/now-single`、`/__e2e/home/now-empty`、`/__e2e/home/posts-empty` 加進 `nitro.prerender.routes`（contracts §8）；在 `nuxt.config.ts` 註冊
+- [X] T026 建立 `modules/e2e-fixtures.ts`：只在 `process.env.E2E_FIXTURES === '1'` 時用 `extendPages` 加入 `/__e2e/home/:variant` 路由，指向 `app/e2e/HomeVariant.vue`，並把 `/__e2e/home/now-single`、`/__e2e/home/now-empty`、`/__e2e/home/posts-empty` 加進 `nitro.prerender.routes`（contracts §7）；在 `nuxt.config.ts` 註冊
 - [X] T027 修改 `playwright.config.ts`：`webServer.command` 前面加 `E2E_FIXTURES=1`
-- [X] T028 修改 `.github/workflows/ci.yml`：`test` job 在 `pnpm lhci` 前加一步 `pnpm generate`（不帶 `E2E_FIXTURES`），讓 Lighthouse 量正式資料（R9）
+- [X] T028 修改 `.github/workflows/ci.yml`：`test` job 在 `pnpm lhci` 前加一步 `pnpm generate`（不帶 `E2E_FIXTURES`），讓 Lighthouse 量正式資料（R8）
 - [X] T029 修改 `app/utils/lastUpdated.ts` 的 `latestUpdate`：來源以 `/` 結尾時，取對照表中所有以該字串開頭的檔案；並在 `tests/unit/lastUpdated.test.ts` 加案例（data-model.md「頁面內容來源」）
 
 **Checkpoint**: `pnpm test:unit` 全過；`pnpm generate` 成功；故意改壞任一 `data/*.yml` 時建置失敗並指出欄位（quickstart §1）
@@ -151,37 +151,32 @@ description: "Task list for 002 首頁"
 - [X] T052 [P] [US3] 002-AC7：中文首頁「講者與主持」卡片 `href` 等於 `mailto:hanforwork896@gmail.com?subject=` + `encodeURIComponent('講者與主持')`；點擊前用 `page.route` 或 `addInitScript` 避免真的開郵件程式；監聽 `hannahtw:track` 得到 `{ event: 'email_click', props: { source: 'service_card', topic: 'speaking-hosting' } }`
 - [X] T053 [P] [US3] 002-AC8：「職涯諮詢」卡片 `href` 為 spec 的 Google 表單網址、`target="_blank"`、`rel` 包含 `noopener`；點擊時 `hannahtw:track` 收到 `career_form_click`（`source: 'home'`），用 `context.waitForEvent('page')` 確認開新分頁後關閉
 - [X] T054 [P] [US3] 002-AC13：`/en` 的 `speaking-hosting` 卡片 `href` 主旨等於 `encodeURIComponent` 後的 `title.en`；點擊後事件 `topic` 為 `speaking-hosting`（與中文相同）
-- [X] T055 ~~[P] [US3] 結尾邀請（FR-17，無 AC 編號，測試名稱用 `002-FR17`）：`#closing-title` 區塊有 `home.closing` 文字與 `href="mailto:hanforwork896@gmail.com"` 連結；點擊收到 `email_click`（`source: 'home_closing'`）~~（2026-12-15 移除結尾邀請，見 T071）
 
 ### Implementation for User Story 3
 
 - [X] T056 [P] [US3] 建立 `public/icons/services.svg`：6 個 `<symbol>`，`id` 為 data-model.md `Service.icon` 的 6 個值，`viewBox="0 0 24 24"`，筆畫用 `currentColor`，不含任何色碼
 - [X] T057 [US3] 建立 `app/components/ServiceCard.vue`（R4、contracts §4、§5）：props `service: Service`、`source: 'home' | 'about'`；整張卡片一個 `<a data-service-id>`，內含 `<svg aria-hidden="true"><use href="/icons/services.svg#<icon>">`、`<h3>`、說明；`Service.action`（data-model.md）為 `mailto` 時 `href = useMailto()(目前語系 Service.title)`，點擊 `track('email_click', { source: 'service_card', topic: Service.id })`；為 `url` 時用 `ExternalLink` 連到 `Service.url`、加 `common.newTab` 螢幕閱讀器文字，點擊 `track('career_form_click', { source })`；讓 T050 通過
 - [X] T058 [US3] 建立 `app/components/ServicesSection.vue`：`<section aria-labelledby="services-title">`、`<h2 id="services-title">`、標題列右側「聊聊合作 →」`<a href="#contact">`、`<ul>` grid（< 768 px 1 欄、`md` 2 欄、`lg` 3 欄），依 `useServices()` 順序放 `ServiceCard source="home"`；放進 `app/pages/index.vue` 的最新文章之後
-- [X] T059 ~~[US3] 建立 `app/components/HomeClosing.vue`（R7、contracts §7）：`<section aria-labelledby="closing-title">`、視覺隱藏的 `<h2 id="closing-title">`、`home.closing` 文案、`useMailto()()` 的 Email 連結，點擊 `track('email_click', { source: 'home_closing' })`；放在 `app/pages/index.vue` 最後~~（2026-12-15 移除結尾邀請，見 T071）
 
 **Checkpoint**: T050～T055 通過；quickstart §5 手動確認事件
 
 ---
 
-## Phase 6: User Story 4 - 旅行足跡預覽（Priority: P4）
+## Phase 6: User Story 4 - 旅行地圖模組（Priority: P4）
 
-**Goal**: 首頁有一張世界地圖縮圖與「去過 N 個國家／地區」。（原本連到關於我的「工作之外」，2026-12-15 改成 V1.1 前不連出去，見 Phase 9）
+**Goal**: 建置時依 `data/travel.yml` 產生深淺兩張世界地圖 SVG（009 旅行足跡頁使用）。
 
-**Independent Test**: 建置後 `.output/public/images/` 有深淺兩張地圖；首頁 N 等於 `countVisited(data/travel.yml)`；切換主題時換圖。
+**Independent Test**: 建置後 `.output/public/images/` 有深淺兩張地圖。
 
 ### Tests for User Story 4 ⚠️
 
 - [X] T060 [P] [US4] 在 `tests/unit/travelMap.test.ts` 測 `modules/travel-map.ts` 匯出的 `renderTravelMap(places, colors)`：去過的國家 path 用 visited 色、`TW` 用 home 色、其餘用 unvisited 色；`HK`、`MO` 以 `<circle>` 標示；輸出不含 `tokens.css` 以外的色碼；長度 ≤ 40 KB
-- [X] T061 [P] [US4] 在 `tests/e2e/002-home.spec.ts` 加 `002-FR15 旅行足跡預覽`：連結文字包含 `countVisited(data/travel.yml)` 的數字、`href` 為 `/about#life`（`/en` 為 `/en/about#life`）；深色時 `travel-map-dark.svg` 可見、淺色主題（`localStorage` 設 `hannahtw:theme=light` 後重新整理）時 `travel-map-light.svg` 可見；兩張 `<img>` 都有 `loading="lazy"` 與 `alt`
 
 ### Implementation for User Story 4
 
 - [X] T062 [US4] 建立 `modules/travel-map.ts`（R5）：匯出 `renderTravelMap`；`setup` 從 `assets/css/tokens.css` 解析深色（`@theme`）與淺色（`[data-theme="light"]`）的 `--color-map-visited`、`--color-map-home`、`--color-map-unvisited`、`--color-map-stroke`；用 `world-atlas/countries-110m.json` + `topojson-client` + `d3-geo` 的 `geoEqualEarth` 繪製寬 640 px 的 SVG，座標四捨五入到 0.1；`TravelPlace.code`（data-model.md）用 `i18n-iso-countries` 的 `alpha2ToNumeric` 對應 world-atlas 的 id；110m 圖中沒有或面積過小的地區（至少 `SG`、`HK`、`MO`）用 `countries-50m.json` 的 `geoCentroid` 畫圓點；產生 `travel-map-dark.svg`、`travel-map-light.svg` 到建置輸出的 `/images/`（用 `nitro.publicAssets` 指向 `.nuxt` 內的產出目錄）；在 `nuxt.config.ts` 註冊；讓 T060 通過
-- [X] T063 [US4] 建立 `app/components/TravelPreview.vue`（contracts §6）：`countVisited` 為 0 時整個不輸出（spec FR-15）；`<section aria-labelledby="travel-title">`、`<h2 id="travel-title">`、標題列右側 `NuxtLinkLocale :to="TRAVEL_LINK"` 文字為 `home.travel.count`（帶入 N）；兩張 `<img loading="lazy" width height alt>`，用 CSS `[data-theme="light"]` 切換 `display: none`；放進 `app/pages/index.vue` 的服務區塊之後
-- [X] T064 [US4] 在 `specs/003-about/spec.md` 的 FR-6 補一句「工作之外區塊的 `id` 為 `life`（002 首頁連結到 `/about#life`，見 002 contracts §6）」，讓 003 plan 遵守
 
-**Checkpoint**: T060、T061 通過；quickstart §2 的地圖檔存在；四個故事都完成
+**Checkpoint**: T060 通過；quickstart §2 的地圖檔存在；四個故事都完成
 
 ---
 
@@ -190,36 +185,13 @@ description: "Task list for 002 首頁"
 **Purpose**: 跨故事的品質檢查
 
 - [X] T065 [P] 在 `tests/e2e/a11y.spec.ts` 加入 `/` 與 `/en`（001 已包含，確認深淺色都通過），深色、淺色各掃一次，0 個 critical 或 serious
-- [X] T066 [P] 在 `tests/e2e/002-home.spec.ts` 加結構測試：整頁只有一個 `h1`；區塊順序依 contracts §1（intro → posts → services → travel）
-- [X] T067 [P] 確認 `lighthouserc.json` 的 `url` 已包含 `http://localhost/` 與 `http://localhost/en`（已有，確認即可）；跑 `pnpm generate && pnpm lhci`，四項 ≥ 95、JS ≤ 153,600；把最終數字寫進 research R8
+- [X] T066 [P] 在 `tests/e2e/002-home.spec.ts` 加結構測試：整頁只有一個 `h1`；區塊順序依 contracts §1（intro → posts → services）
+- [X] T067 [P] 確認 `lighthouserc.json` 的 `url` 已包含 `http://localhost/` 與 `http://localhost/en`（已有，確認即可）；跑 `pnpm generate && pnpm lhci`，四項 ≥ 95、JS ≤ 153,600；把最終數字寫進 research R7
 - [X] T068 依 `specs/002-home/quickstart.md` 從頭跑一次所有檢查（§1 資料驗證、§2 正式建置沒有 `/__e2e/`、§4 手動檢查、§5 事件），確認全部符合預期
 - [X] T069 [P] 更新 `docs/tech-spec.md` 第 2 節目錄樹：`modules/` 加 `site-data.ts`、`travel-map.ts`、`e2e-fixtures.ts`；`public/` 加 `icons/services.svg`
 - [X] T070 列出需要 Hannah 提供或確認的內容並回報：大頭照正式檔、`profile.yml` 的 `intro`／`bio`、`now.yml`、`travel.yml` 實際旅行資料、`services.yml` 英文 `description`
 
 
----
-
-## Phase 8: 需求變更 - 移除結尾邀請（2026-12-15）
-
-**Purpose**: 結尾邀請和頁尾聯絡區的文字、Email 連結重複，Hannah 決定移除。spec（FR-17、頁面結構）、003 spec FR-11、tech-spec 第 7 節、plan、research R7、contracts、data-model 已先更新。
-
-- [X] T071 刪除 `app/components/HomeClosing.vue`，並從 `app/pages/index.vue` 移除 `<HomeClosing />` 與頁首註解裡的「結尾邀請」
-- [X] T072 [P] 從 `locales/zh-TW.json`、`locales/en.json` 刪除 `home.closing`、`home.closingTitle`
-- [X] T073 [P] 從 `tests/e2e/002-home.spec.ts` 刪除 `002-FR17` 測試，US3 區塊標題改為「提供的服務」，頁面結構測試的區塊順序拿掉 `closing-title`
-- [X] T074 跑 lint、typecheck、單元測試、全部 E2E 確認通過
-
----
-
-## Phase 9: 需求變更 - 旅行足跡 V1.1 前不連出去（2026-12-15）
-
-**Purpose**: 首頁連到 `/about#life` 和關於我頁的旅行預覽重複，改成和 003 FR-7 一樣，V1.1 前是純文字。spec（002 FR-15、FR-16、003 FR-6、FR-7）、contracts §6、§7、research R5、data-model、quickstart 已先更新。
-
-- [X] T075 [P] `tests/unit/travel.test.ts`：斷言改成 `TRAVEL_LINK === null`
-- [X] T076 [P] `tests/e2e/002-home.spec.ts` 的 `002-FR15`：國家數是純文字（區塊內沒有連結、文字為「去過 N 個國家／地區」不含「→」），英文版同樣不是連結；地圖與主題切換的檢查不變
-- [X] T077 `app/utils/travel.ts`：`TRAVEL_LINK` 改成 `null`（型別 `string | null`），註解寫「V1.1 改成 "/life"」
-- [X] T078 `app/components/TravelPreview.vue`：`TRAVEL_LINK` 為 `null` 時用 `<p>` 顯示國家數；有值時才用 `NuxtLinkLocale` 並在文字後加「→」；同步改元件開頭的註解
-- [X] T079 [P] `locales/zh-TW.json`、`locales/en.json`：`home.travel.count` 拿掉「→」（data-model.md「計算」）
-- [X] T080 跑 lint、typecheck、單元測試、全部 E2E 確認通過
 ---
 
 ## Dependencies & Execution Order
@@ -233,9 +205,9 @@ description: "Task list for 002 首頁"
 
 ### 故事之間的小依賴
 
-- 四個故事都會改 `app/pages/index.vue`（T040、T047、T058、T059、T063）：同一個檔案，不能平行改
+- 前三個故事都會改 `app/pages/index.vue`（T040、T047、T058）：同一個檔案，不能平行改
 - US1 的 T041（`HomeVariant.vue`）先只接 `HomeIntro`；US2 的 T048 再接 `LatestPosts`
-- 每個故事做完都要跑一次 `pnpm lhci` 看 JS 預算（R8）
+- 每個故事做完都要跑一次 `pnpm lhci` 看 JS 預算（R7）
 
 ### 故事內部順序
 
@@ -249,7 +221,7 @@ description: "Task list for 002 首頁"
 # US1：T030～T036 同時寫；T037 → T038 → T040；T039、T041 可和 T037 同時
 # US2：T042、T043 同時；T044 → T045、T046 同時 → T047 → T048 → T049
 # US3：T050～T055 同時；T056 和 T057 同時 → T058 → T059
-# US4：T060、T061 同時；T062 → T063；T064 任何時候都可以做
+# US4：T060 → T062
 ```
 
 ## Implementation Strategy
@@ -266,7 +238,7 @@ description: "Task list for 002 首頁"
 2. + US1 → 首頁第一個畫面完成
 3. + US2 → 最新文章（004 之前文章數可能是 0，區塊自動隱藏）
 4. + US3 → 服務卡片，可以收到合作邀約
-5. + US4 → 旅行足跡預覽
+5. + US4 → 旅行地圖模組
 6. Polish → 無障礙、Lighthouse、quickstart 全過，002 完成
 
 `pnpm spec:status` 會依 `tasks.md` 的勾選數顯示 002 的進度。
