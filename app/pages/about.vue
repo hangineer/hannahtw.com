@@ -14,12 +14,9 @@ definePageMeta({
   ],
 })
 
-// 一句話身分、故事、頁面標題都寫在 content/{zh,en}/about.md
-const { lang } = useSiteLang()
-const { data: about } = await useAsyncData(
-  () => `about-${lang.value}`,
-  () => queryCollection(lang.value === "en" ? "about_en" : "about_zh").first(),
-  { watch: [lang] },
+const lang = useSiteLang().lang.value
+const { data: about } = await useAsyncData(`about-${lang}`, () =>
+  queryCollection(lang === "en" ? "about_en" : "about_zh").first(),
 )
 if (!about.value) throw createError({ statusCode: 404, statusMessage: "about.md not found" })
 
