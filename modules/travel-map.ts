@@ -139,12 +139,16 @@ export default defineNuxtModule({
   meta: { name: "travel-map" },
   setup(_options, nuxt) {
     const root = nuxt.options.rootDir
-    // 不能放在 .nuxt：Nuxt 建置開始時會清空那個資料夾，圖片會不見
-    const outDir = resolve(root, "node_modules/.cache/hannahtw/travel-map")
     // 跑 E2E 測試時讀測試資料，地圖才會和頁面上的清單、數字一致
+    const useFixtures = process.env.E2E_FIXTURES === "1"
+
+    const outDir = resolve(
+      root,
+      `node_modules/.cache/hannahtw/${useFixtures ? "travel-map-e2e" : "travel-map"}`,
+    )
     const travelFile = resolve(
       root,
-      process.env.E2E_FIXTURES === "1" ? "tests/fixtures/data/travel.yml" : "data/travel.yml",
+      useFixtures ? "tests/fixtures/data/travel.yml" : "data/travel.yml",
     )
     const places = (parse(readFileSync(travelFile, "utf8")) ?? []) as TravelPlace[]
     const colors = readTokenColors(readFileSync(resolve(root, "assets/css/tokens.css"), "utf8"))

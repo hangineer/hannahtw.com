@@ -120,4 +120,4 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 
 地圖相關套件都只在建置時使用，不進瀏覽器的 bundle。另外補了對應的 `@types/*`。
 
-**地圖實作補充（T062）**：產出檔放在 `node_modules/.cache/hannahtw/travel-map/`（`.nuxt` 會在建置開始時清空），以 `nitro.publicAssets` 掛到 `/images/`；座標取整數、南極洲不畫；尺寸以 `#travel-map` 虛擬模組提供給 `<img width height>`。
+**地圖實作補充（T062）**：產出檔放在 `node_modules/.cache/hannahtw/travel-map/`（`.nuxt` 會在建置開始時清空）；`E2E_FIXTURES=1` 時改放 `travel-map-e2e/`，避免跑完 E2E 後，開發中的網站顯示測試資料的地圖。以 `nitro.publicAssets` 掛到 `/images/`；座標取整數、南極洲不畫；尺寸以 `#travel-map` 虛擬模組提供給 `<img width height>`。
