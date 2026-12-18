@@ -117,12 +117,14 @@ hannahtw.com/
 
 在 Claude Code 裡依序執行：
 
-1. `/speckit-specify`：spec 已經寫好了，可以跳過，或請代理檢查有沒有遺漏。
+1. `/speckit-specify`：spec 已經寫好的話，可以跳過，或請代理檢查有沒有遺漏。
 2. `/speckit-clarify`：讓代理找出 spec 裡模糊的地方，答案會寫回 spec。
-3. `/speckit-plan`：附上 `docs/tech-spec.md`，產生 `plan.md`。
-4. `/speckit-tasks`：拆成 `tasks.md`。
+3. `/speckit-plan`：附上 `docs/tech-spec.md`，產生 `plan.md`。跑完會自動接 `/speckit-checklist`，先問你清單要檢查哪些方面，再產生檢查清單。清單要你審過、全部打勾，implement 才會開始。
+4. `/speckit-tasks`：拆成 `tasks.md`。跑完會自動接 `/speckit-analyze`。
 5. `/speckit-analyze`：檢查 spec、plan、tasks 三份有沒有互相矛盾或遺漏（只讀，不改檔）。
-6. `/speckit-implement`：照任務實作，先寫 Playwright 測試再寫程式。
+6. `/speckit-implement`：照任務實作，先寫 Playwright 測試再寫程式。跑完會自動接 `/speckit-converge`（補上沒做到的任務），再接 `/code-review`（審查程式碼，只回報不修改；要修就跑 `/code-review --fix`）。
+
+這些自動接上的步驟設定在 `.specify/extensions.yml`（hooks）。另外，`/speckit-plan` 開始前也會先自動跑一次 `/speckit-clarify`，spec 裡沒有模糊的地方就會直接略過。
 
 其他指令：
 

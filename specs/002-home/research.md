@@ -71,7 +71,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
   - **佔位圖**：正式照片由 Hannah 之後提供。實作時先放同尺寸（256 × 256，2 倍解析度）的佔位圖，檔名與格式和正式照片相同，換照片時只替換檔案、不改程式或資料。正式照片要先壓縮（AVIF 目標 ≤ 20 KB），換上後重跑 Lighthouse 確認 LCP。
   - 漸層框：`--color-accent` 到 `--color-warm` 的 `conic-gradient`（只用 tokens）。
   - H1 用 Profile.intro（一句第一人稱介紹），補充說明用新欄位 Profile.bio（見 data-model）。
-  - 「經歷 →」用 `NuxtLinkLocale` 連到 `/resume`；「聯絡 →」是 `<a href="#contact">`。平滑捲動由 `base.css` 的 `html { scroll-behavior: smooth }` 處理，只在 `prefers-reduced-motion: no-preference` 時開啟。
+  - 「Resume →」用 `NuxtLinkLocale` 連到 `/resume`；「聯絡 →」是 `<a href="#contact">`。平滑捲動由 `base.css` 的 `html { scroll-behavior: smooth }` 處理，只在 `prefers-reduced-motion: no-preference` 時開啟。
   - 375 × 667 px 第一個畫面的高度預算：導覽列 64 + 泡泡 48 + 大頭照 96 + H1（`--text-display` 32 px × 1.2，最多 3 行）約 116 + 補充說明（16 px × 1.75，最多 4 行）約 112 + 連結 28 + 間距約 120 ≈ 584 px。補充說明在 data-model 限制長度（中文 ≤ 60 字、英文 ≤ 200 字元）。
 - **理由**：002-AC1 的高度是硬限制，要先算好再寫樣式；文字長度靠資料驗證保證。
 - **考慮過**：`@nuxt/image`：不在憲章技術基準，一張大頭照手動準備兩種格式就好。

@@ -25,7 +25,7 @@
 | 輪播 | 每 4000 ms `data-index` +1（循環）；`mouseenter`／`focusin` 停止計時，`mouseleave`／`focusout` 重新開始 4000 ms；`prefers-reduced-motion: reduce` 或筆數 ≤ 1 時 `data-rotating="false"` |
 | 靜態 HTML | 建置輸出就有第一筆的文字（不靠 JS 也看得到） |
 | 補充說明 | `<p data-testid="intro-bio">`，內容為 Profile.bio |
-| 「經歷 →」 | `<a>` 連到 `/resume`（英文 `/en/resume`） |
+| 「Resume →」 | `<a>` 連到 `/resume`（英文 `/en/resume`） |
 | 「聯絡 →」 | `<a href="#contact">`；`prefers-reduced-motion: no-preference` 時平滑捲動 |
 
 ## 3. 最新文章

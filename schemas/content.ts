@@ -6,11 +6,11 @@
 // 長度上限依 specs/003-about/data-model.md；中英文的上限不同，所以每種語言各產生一份 schema。
 // 只用 zod 內建的檢查（max、regex、length…），Nuxt Content 才能轉換成資料表欄位。
 import { z } from "zod"
+import { PROJECT_CATEGORIES } from "../shared/project"
 
 export type Lang = "zh" | "en"
 
-export const PROJECT_CATEGORIES = ["work", "oss", "community", "design"] as const
-export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number]
+export { PROJECT_CATEGORIES, PROJECT_SECTIONS, type ProjectCategory } from "../shared/project"
 
 /** 必填文字；max 有值時限制長度 */
 const text = (max?: number) => {

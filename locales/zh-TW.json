@@ -40,7 +40,7 @@
   },
   "home": {
     "intro": {
-      "resume": "經歷 →",
+      "resume": "Resume →",
       "contact": "聯絡 →"
     },
     "avatarAlt": "{name}",
@@ -73,7 +73,7 @@
       "title": "最近在做的事"
     },
     "skills": {
-      "title": "技術專長"
+      "title": "專業技術"
     },
     "projects": {
       "title": "精選作品",
@@ -83,7 +83,7 @@
       "title": "寫作"
     },
     "talks": {
-      "title": "演講與分享"
+      "title": "內外部演講"
     },
     "services": {
       "title": "可以找我聊的事",
@@ -130,5 +130,24 @@
     "copied": "已複製連結",
     "copyCode": "複製",
     "codeCopied": "已複製"
+  },
+  "projects": {
+    "title": "作品",
+    "description": "Hannah 做過的作品，以及在其中扮演的角色。",
+    "listTitle": "作品列表",
+    "category": {
+      "work": "工作",
+      "oss": "開源",
+      "community": "社群",
+      "design": "設計"
+    },
+    "empty": "還沒有作品",
+    "period": "期間",
+    "role": "角色",
+    "tech": "技術",
+    "links": "連結",
+    "nav": "其他作品",
+    "prev": "上一個",
+    "next": "下一個"
   }
 }

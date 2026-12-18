@@ -24,7 +24,8 @@ useHead({ title: () => about.value?.title })
 
 const nowItems = pickNowItems(useNow().items)
 const { posts } = await useLatestPosts()
-const { projects } = await useFeaturedProjects()
+// linkedTags：作品的技術標籤有文章時連到文章列表（005 FR-9）
+const { projects, linkedTags } = await useFeaturedProjects()
 const { items: writing } = useWriting()
 const { items: talks } = useTalks()
 useSeoMeta({ description: () => about.value?.description })
@@ -35,7 +36,8 @@ useSeoMeta({ description: () => about.value?.description })
     <AboutIntro :about="about" />
     <NowList :items="nowItems" />
     <SkillList />
-    <FeaturedProjects :projects="projects" />
+    <!-- 精選作品只有靜態卡片與連結：不 hydrate，省下卡片元件的 JS（005 research R10） -->
+    <LazyFeaturedProjects hydrate-never :projects="projects" :linked-tags="linkedTags" />
     <WritingList :items="writing" />
     <TalkList :items="talks" />
     <LatestPosts :posts="posts" />

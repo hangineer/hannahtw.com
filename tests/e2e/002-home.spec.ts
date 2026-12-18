@@ -33,7 +33,7 @@ test.describe("002 自我介紹與狀態泡泡", () => {
       bubble(page),
       main.getByRole("heading", { level: 1 }),
       main.getByTestId("intro-bio"),
-      main.getByRole("link", { name: "經歷 →" }),
+      main.getByRole("link", { name: "Resume →" }),
       main.getByRole("link", { name: "聯絡 →" }),
     ]
     for (const item of items) {
@@ -49,7 +49,7 @@ test.describe("002 自我介紹與狀態泡泡", () => {
     await main.getByRole("link", { name: "聯絡 →" }).click()
     await expect(page.locator("#contact")).toBeInViewport()
 
-    await main.getByRole("link", { name: "經歷 →" }).click()
+    await main.getByRole("link", { name: "Resume →" }).click()
     await expect(page).toHaveURL(/\/resume\/?$/)
 
     await page.goto("/en")

@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite"
-import { BLOG_FILTER_SCRIPT, readingMinutes } from "./app/utils/blog"
+import { BLOG_FILTER_SCRIPT, COPY_CODE_SCRIPT, readingMinutes } from "./app/utils/blog"
+import { publicFileExists } from "./modules/content-validate"
 import { THEME_INLINE_SCRIPT } from "./app/utils/theme"
 
 // 設計依據：specs/001-site-shell/plan.md、research.md
@@ -31,6 +32,8 @@ export default defineNuxtConfig({
         { innerHTML: THEME_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" },
         // 004 research R3：篩選連結先隱藏列表，避免閃出未篩選的文章
         { innerHTML: BLOG_FILTER_SCRIPT, tagPosition: "head" },
+        // 程式碼區塊的「複製」按鈕（內文不 hydrate，用事件委派）
+        { innerHTML: COPY_CODE_SCRIPT, tagPosition: "head" },
       ],
     },
   },
@@ -61,6 +64,15 @@ export default defineNuxtConfig({
   hooks: {
     // 004 FR-5、research R4：閱讀時間在建置時算好，存成 readingTime 欄位
     "content:file:afterParse"({ file, content, collection }) {
+      // 005 research R7：作品的封面另存了 .jpg 時，用它當分享圖；沒有就不設定（頁面改用全站預設圖）
+      if (/^projects_(zh|en)$/.test(collection.name)) {
+        const cover = content.cover
+        const jpg = `${cover}.jpg`
+        const base = process.env.E2E_FIXTURES === "1" ? "tests/fixtures/content" : "content"
+        if (typeof cover === "string" && publicFileExists(process.cwd(), base, jpg))
+          content.ogImage = jpg
+        return
+      }
       const m = /^blog_(zh|en)$/.exec(collection.name)
       if (!m || typeof file.body !== "string") return
       content.readingTime = readingMinutes(file.body, m[1] as "zh" | "en")

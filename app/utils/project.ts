@@ -19,3 +19,13 @@ export function pickFeatured<T extends Sortable>(projects: readonly T[], limit =
     .sort(compareProjects)
     .slice(0, limit)
 }
+
+/** 上一個／下一個：在已排序的全部作品中找目前作品的前後一個，首尾不循環（005 FR-5、AC5、AC6） */
+export function neighbors<T extends { path: string }>(
+  projects: readonly T[],
+  path: string,
+): { prev?: T; next?: T } {
+  const i = projects.findIndex((p) => p.path === path)
+  if (i < 0) return { prev: undefined, next: undefined }
+  return { prev: projects[i - 1], next: projects[i + 1] }
+}

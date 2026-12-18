@@ -17,6 +17,11 @@ const md = (front: Record<string, unknown>, body: string) =>
   `---\n${stringify(front)}---\n\n${body}\n`
 
 const STORY = "第一段故事。\n\n第二段故事。"
+// 005 FR-8：作品內文依序有 4 個 H2
+const sections = (titles: readonly string[]) => titles.map((t) => `## ${t}\n\n一段。`).join("\n\n")
+const ZH_SECTIONS = ["背景", "我的角色", "技術挑戰與解法", "成果"] as const
+const EN_SECTIONS = ["Background", "My Role", "Challenges & Solutions", "Outcome"] as const
+const PROJECT_BODY = { zh: sections(ZH_SECTIONS), en: sections(EN_SECTIONS) }
 const about = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
   title: lang === "zh" ? "關於我" : "About",
   description: lang === "zh" ? "認識 Hannah" : "About Hannah",
@@ -44,8 +49,8 @@ function writeValidSite() {
   write("public/images/cover.webp", "")
   write("content/zh/about.md", md(about("zh"), STORY))
   write("content/en/about.md", md(about("en"), "One.\n\nTwo."))
-  write("content/zh/projects/demo.md", md(project("zh"), "內文"))
-  write("content/en/projects/demo.md", md(project("en"), "Body"))
+  write("content/zh/projects/demo.md", md(project("zh"), PROJECT_BODY.zh))
+  write("content/en/projects/demo.md", md(project("en"), PROJECT_BODY.en))
 }
 
 beforeEach(() => {
@@ -125,23 +130,10 @@ describe("About（content/*/about.md）", () => {
 
 describe("Project（content/*/projects/*.md）", () => {
   const writeProject = (extra: Record<string, unknown>, name = "demo.md") =>
-    write(`content/zh/projects/${name}`, md(project("zh", extra), "內文"))
-
-  it("cover 必須是 / 開頭的 png、jpg，且檔案存在於 public/", () => {
-    write("public/images/blog/ok.png", "")
-    write("content/zh/blog/hello.md", post("cover: /images/blog/ok.png\n"))
-    expect(run()).toEqual([])
-    write("content/zh/blog/hello.md", post("cover: /images/blog/missing.jpg\n"))
-    write("content/en/blog/hello.md", post("cover: images/x.webp\n", "Body"))
-    const errors = run()
-    expect(errors).toContainEqual(
-      expect.stringMatching(/content\/zh\/blog\/hello\.md cover：找不到 public\/images\/blog\/missing\.jpg/),
-    )
-    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md cover：/))
-  })
+    write(`content/zh/projects/${name}`, md(project("zh", extra), PROJECT_BODY.zh))
 
   it("檔名只能用英文小寫、數字與 -", () => {
-    write("content/zh/projects/My_Project.md", md(project("zh"), "內文"))
+    write("content/zh/projects/My_Project.md", md(project("zh"), PROJECT_BODY.zh))
     expect(run()).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
   })
 
@@ -210,8 +202,38 @@ describe("Project（content/*/projects/*.md）", () => {
     expect(run()).toEqual([expect.stringContaining("demo.md links[0].url")])
   })
 
+  it("005-AC12 缺少段落時指出檔案與缺少的標題", () => {
+    write(
+      "content/zh/projects/demo.md",
+      md(project("zh"), sections(["背景", "我的角色", "成果"])),
+    )
+    expect(run()).toEqual([
+      expect.stringContaining("content/zh/projects/demo.md：缺少「## 技術挑戰與解法」"),
+    ])
+  })
+
+  it("H2 順序不對或多出其他 H2 時建置失敗", () => {
+    write("content/zh/projects/demo.md", md(project("zh"), sections(["我的角色", "背景", "技術挑戰與解法", "成果"])))
+    write("content/en/projects/demo.md", md(project("en"), sections([...EN_SECTIONS, "Extra"])))
+    const errors = run()
+    expect(errors).toContainEqual(
+      expect.stringMatching(/content\/zh\/projects\/demo\.md：H2 必須依序是「背景、我的角色、技術挑戰與解法、成果」/),
+    )
+    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/projects\/demo\.md：H2 必須依序是/))
+  })
+
+  it("不可以有 H1；程式碼區塊與 HTML 註解裡的 # 不算；H3 可以", () => {
+    write("content/zh/projects/demo.md", md(project("zh"), `# 標題\n\n${PROJECT_BODY.zh}`))
+    expect(run()).toEqual([expect.stringContaining("content/zh/projects/demo.md：內文不可以有 H1")])
+    write(
+      "content/zh/projects/demo.md",
+      md(project("zh"), `${PROJECT_BODY.zh}\n\n### 小節\n\n\`\`\`md\n## 不算\n# 也不算\n\`\`\`\n\n<!-- ## 註解 -->`),
+    )
+    expect(run()).toEqual([])
+  })
+
   it("fixtures 模式讀 tests/fixtures/content 的作品", () => {
-    write("tests/fixtures/content/zh/projects/bad.md", md(project("zh", { order: "x" }), "內文"))
+    write("tests/fixtures/content/zh/projects/bad.md", md(project("zh", { order: "x" }), PROJECT_BODY.zh))
     expect(run()).toEqual([])
     expect(run(true)).toEqual([
       expect.stringContaining("tests/fixtures/content/zh/projects/bad.md"),
@@ -221,7 +243,7 @@ describe("Project（content/*/projects/*.md）", () => {
 
 it("多個錯誤時全部列出", () => {
   write("content/zh/about.md", md(about("zh", { headline: "" }), "一段。"))
-  write("content/zh/projects/demo.md", md(project("zh", { tech: ["x"], order: "1" }), "內文"))
+  write("content/zh/projects/demo.md", md(project("zh", { tech: ["x"], order: "1" }), PROJECT_BODY.zh))
   expect(run().length).toBeGreaterThanOrEqual(4)
 })
 

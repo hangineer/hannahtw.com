@@ -40,25 +40,29 @@ hannahtw/
 │  ├─ tags.yml                       文章標籤與作品技術標籤清單（id 與中英文名稱）
 │  ├─ resume.yml                     經歷、年資、期望職位；writing（寫作，關於我與經歷頁共用）
 │  ├─ skills.yml                     關於我的技術專長（3～6 項）
-│  ├─ talks.yml                      關於我的演講與分享
+│  ├─ talks.yml                      關於我的內外部演講
 │  └─ travel.yml                     旅行足跡（代碼、城市、連結；/travel 使用）
 ├─ locales/                          zh-TW.json、en.json
 ├─ app/                              Nuxt 4 預設的程式碼目錄
-│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、TravelFootprint、CookieConsent…
-│  ├─ composables/                   useMailto、useTheme、useAnalytics…
+│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、ProjectIndex、ProjectDetail、BlogIndex、TravelFootprint…
+│  ├─ composables/                   useMailto、useTheme、useAnalytics、useBlogIndex、useProjectIndex…
+│  ├─ utils/                         純函式（blog.ts、project.ts…，Vitest 測試）
+│  ├─ e2e/                           E2E 測試頁（只在 E2E 建置加入，如 ProjectsVariant.vue）
 │  ├─ layouts/                       共用外框
 │  ├─ pages/                         各頁路由（projects/index.vue、projects/[slug].vue、travel.vue…）
 │  └─ error.vue                      404 頁
 ├─ modules/                          本地 Nuxt 模組：last-updated（最後更新日期）、profile-schema、
 │                                    site-data（data/*.yml 驗證）、travel-map（建置時產生足跡地圖）、
 │                                    travel-geo（建置時產生國名與洲別 #travel-geo）、
-│                                    content-validate（建置時檢查 about.md 與作品的 front matter）、
+│                                    content-validate（建置時檢查 about.md、文章與作品的 front matter 與內文段落）、
 │                                    e2e-fixtures（只在 E2E 建置加測試頁）
 ├─ schemas/content.ts                Markdown front matter 的 zod schema（content.config.ts 與 content-validate 共用）
+├─ shared/                           網頁與建置共用、不依賴 zod 的常數（作品類別、段落）與 tokens 讀取
 ├─ assets/css/tokens.css             設計 tokens
-├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷
+├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷、全站分享圖 og-default.png
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
-├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、travel、文章與作品）
+├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、travel、文章與作品；
+│                                    public/ 的測試圖片只在 E2E 建置加入）
 ├─ tests/unit/                       Vitest
 └─ .github/workflows/                CI 設定
 ```
@@ -113,7 +117,6 @@ Figma 檔案「hannahtw.com 個人網站」中的 Variables 與 Text Styles 和 
 | 手機版導覽選單 | Dialog | 全站導覽列 |
 | 語系切換 | DropdownMenu | 導覽列 |
 | 深淺色切換 | Toggle | 導覽列 |
-| 作品分類篩選 | ToggleGroup | 作品集列表 |
 | 文章分享 | DropdownMenu | 文章頁 |
 
 按鈕、卡片、標籤、狀態泡泡、Cookie 同意橫幅沒有複雜的互動行為，直接自己寫。

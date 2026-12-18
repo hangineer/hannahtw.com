@@ -67,28 +67,6 @@ useHead({
     },
   ],
 })
-
-// 程式碼區塊的「複製」：內文不 hydrate，所以在文章容器用事件委派處理
-const body = ref<HTMLElement>()
-const codeStatus = ref("")
-onMounted(() => {
-  body.value?.addEventListener("click", async (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>("[data-copy-code]")
-    const pre = button?.parentElement?.querySelector("pre")
-    if (!button || !pre) return
-    try {
-      await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ""))
-      button.textContent = t("blog.codeCopied")
-      codeStatus.value = t("blog.codeCopied")
-      setTimeout(() => {
-        button.textContent = t("blog.copyCode")
-        codeStatus.value = ""
-      }, 2000)
-    } catch {
-      // 剪貼簿被拒絕時不改按鈕文字
-    }
-  })
-})
 </script>
 
 <template>
@@ -128,10 +106,11 @@ onMounted(() => {
         </ol>
       </details>
 
-      <div ref="body" data-testid="post-body" class="post-body mt-8">
+      <div data-testid="post-body" class="post-body mt-8">
         <LazyContentRenderer hydrate-never :value="p" />
       </div>
-      <p role="status" class="sr-only">{{ codeStatus }}</p>
+      <!-- 「複製」成功時由 COPY_CODE_SCRIPT 寫入（data-copy-status） -->
+      <p role="status" class="sr-only" data-copy-status />
 
       <!-- 作者卡（FR-8）：大頭照、姓名、一句介紹，連到關於我 -->
       <aside

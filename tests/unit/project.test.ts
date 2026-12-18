@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { compareProjects, pickFeatured } from "../../app/utils/project"
+import { compareProjects, neighbors, pickFeatured } from "../../app/utils/project"
 
 // specs/003-about/data-model.md「精選作品的挑選」；005 FR-1 的排序
 const p = (title: string, order: number, period: string, featured = true) => ({
@@ -48,5 +48,20 @@ describe("pickFeatured", () => {
     const list = [p("B", 2, "2024-03 – 至今"), p("A", 1, "2021-01 – 2021-06")]
     pickFeatured(list)
     expect(list.map((x) => x.title)).toEqual(["B", "A"])
+  })
+})
+
+// specs/005-projects/data-model.md「純函式」
+describe("neighbors（005 FR-5、AC5）", () => {
+  const list = [{ path: "/projects/a" }, { path: "/projects/b" }, { path: "/projects/c" }]
+  it("中間的作品有上一個與下一個", () => {
+    expect(neighbors(list, "/projects/b")).toEqual({ prev: list[0], next: list[2] })
+  })
+  it("第一個沒有上一個、最後一個沒有下一個", () => {
+    expect(neighbors(list, "/projects/a")).toEqual({ prev: undefined, next: list[1] })
+    expect(neighbors(list, "/projects/c")).toEqual({ prev: list[1], next: undefined })
+  })
+  it("找不到時兩個都沒有", () => {
+    expect(neighbors(list, "/projects/x")).toEqual({ prev: undefined, next: undefined })
   })
 })

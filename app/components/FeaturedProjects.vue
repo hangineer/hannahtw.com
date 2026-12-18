@@ -4,7 +4,8 @@
 // 卡片在手機 1 欄、平板 2 欄、桌機 3 欄。
 import type { ProjectSummary } from "./ProjectCard.vue"
 
-defineProps<{ projects: ProjectSummary[] }>()
+// linkedTags：目前語系有文章的標籤，技術標籤在裡面時是連結（005 FR-9）
+defineProps<{ projects: ProjectSummary[]; linkedTags?: ReadonlySet<string> }>()
 const { t } = useI18n()
 </script>
 
@@ -23,7 +24,7 @@ const { t } = useI18n()
       }}</NuxtLinkLocale>
     </div>
     <ul class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      <ProjectCard v-for="p in projects" :key="p.path" :project="p" />
+      <ProjectCard v-for="p in projects" :key="p.path" :project="p" :linked-tags="linkedTags" />
     </ul>
   </section>
 </template>

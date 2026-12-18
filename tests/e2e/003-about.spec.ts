@@ -246,13 +246,13 @@ test.describe("003 最新文章與精選作品", () => {
   })
 })
 
-// ── 第二版：技術專長、寫作、演講與分享（fixtures：tests/fixtures/data/）──
+// ── 第二版：技術專長、寫作、內外部演講（fixtures：tests/fixtures/data/）──
 type L10n = { zh: string; en: string }
 const skills = readYaml<{ label: L10n; items: (string | L10n)[] }[]>(
   "tests/fixtures/data/skills.yml",
 )
 
-test.describe("003 技術專長、寫作、演講與分享", () => {
+test.describe("003 技術專長、寫作、內外部演講", () => {
   test("003-AC8 技術專長依檔案順序，類別為粗體", async ({ page }) => {
     for (const lang of ["zh", "en"] as const) {
       await page.goto(lang === "zh" ? "/about" : "/en/about")

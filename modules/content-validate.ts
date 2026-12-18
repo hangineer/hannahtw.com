@@ -9,7 +9,7 @@ import { join, resolve } from "node:path"
 import { defineNuxtModule } from "@nuxt/kit"
 import { parse } from "yaml"
 import type { ZodIssue, ZodTypeAny } from "zod"
-import { aboutSchema, blogSchema, projectSchema, type Lang } from "../schemas/content"
+import { PROJECT_SECTIONS, aboutSchema, blogSchema, projectSchema, type Lang } from "../schemas/content"
 
 const LANGS: Lang[] = ["zh", "en"]
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*\.md$/
@@ -95,10 +95,41 @@ function checkProjects(
     const cover = data.cover
     if (typeof cover === "string" && /^\/[^.]+$/.test(cover))
       for (const ext of ["avif", "webp"])
-        if (!existsSync(join(root, "public", `${cover}.${ext}`)))
+        if (!publicFileExists(root, base, `${cover}.${ext}`))
           errors.push(`${file} cover：找不到 public${cover}.${ext}`)
+
+    checkProjectSections(file, lang, md.body, errors)
   }
 }
+
+/**
+ * public/ 裡有沒有這個檔案。E2E 建置（base 是 tests/fixtures/content）時也找 tests/fixtures/public/，
+ * 那裡的圖片只在 E2E 建置時加進網站（modules/e2e-fixtures.ts；005 research R9）
+ */
+export function publicFileExists(root: string, base: string, path: string): boolean {
+  if (existsSync(join(root, "public", path))) return true
+  return base !== "content" && existsSync(join(root, "tests/fixtures/public", path))
+}
+
+/** 作品內文：不可以有 H1；H2 必須剛好依序是 4 個固定段落（005 FR-8、research R6） */
+function checkProjectSections(file: string, lang: Lang, body: string, errors: string[]) {
+  const text = stripNonProse(body)
+  if (/^#\s/m.test(text)) errors.push(`${file}：內文不可以有 H1（H1 是作品名稱，內文從 ## 開始）`)
+  const expected: readonly string[] = PROJECT_SECTIONS[lang]
+  const actual = [...text.matchAll(/^##\s+(.+?)\s*#*\s*$/gm)].map((m) => m[1]!)
+  const missing = expected.filter((t) => !actual.includes(t))
+  if (missing.length) {
+    for (const t of missing) errors.push(`${file}：缺少「## ${t}」`)
+  } else if (actual.join("\n") !== expected.join("\n")) {
+    errors.push(`${file}：H2 必須依序是「${expected.join("、")}」，目前是「${actual.join("、")}」`)
+  }
+}
+
+/** 去掉 HTML 註解與程式碼區塊，避免裡面的 # 被當成標題 */
+const stripNonProse = (body: string) =>
+  body
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
 
 /** 列出資料夾裡的 .md 檔（依檔名排序）；資料夾不存在時是空陣列 */
 const markdownFiles = (root: string, dir: string) =>
@@ -138,9 +169,7 @@ function checkBlog(root: string, base: string, lang: Lang, tagIds: Set<string>, 
 
     // 外部文章沒有站內頁，內文不使用
     if (data.external) continue
-    const body = md.body
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
+    const body = stripNonProse(md.body)
     if (!body.trim()) errors.push(`${file}：站內文章的內文不可以空白`)
     else if (/^#\s/m.test(body)) errors.push(`${file}：內文不可以有 H1（H1 是文章標題，內文從 ## 開始）`)
   }

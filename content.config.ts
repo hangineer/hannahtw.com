@@ -41,7 +41,8 @@ const projects = (lang: Lang) =>
   defineCollection({
     type: "page",
     source: { include: `${lang}/projects/*.md`, prefix: "/projects", ...fixtureCwd },
-    schema: projectSchema(lang),
+    // ogImage 由 nuxt.config.ts 的 afterParse hook 在建置時填入（005 research R7），不要手寫
+    schema: projectSchema(lang).extend({ ogImage: z.string().optional() }),
   })
 
 export default defineContentConfig({

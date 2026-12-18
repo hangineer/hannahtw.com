@@ -1,22 +1,28 @@
-# 關於我的「演講與分享」（specs/003-about/data-model.md「Talk」），依日期新到舊顯示
+# 關於我的「內外部演講」（specs/003-about/data-model.md「Talk」），依日期新到舊顯示
 # links 選填：簡報、活動頁等
 # 待 Hannah 提供：以下為佔位內容
-- date: 2026-06-29
+- date: 2026-07-16
   event:
-    zh: 佔位研討會
-    en: Placeholder conference
+    zh: 【六角學院】
+    en: 【Hex School】
   title:
-    zh: 佔位講題
+    zh: 程式之外的選修課：一段從聽眾到社群志工的旅程
     en: Placeholder talk
   links:
     - label:
         zh: 簡報
         en: Slides
       url: https://example.com/
-- date: 2025-12-11
+
+- date: 2026-03-27
   event:
-    zh: 佔位讀書會
-    en: Placeholder book club
+    zh: 【星宇航空】
+    en: 【STARLUX Airlines】
   title:
-    zh: 佔位分享主題
-    en: Placeholder topic
+    zh: 如何提高生產力
+    en: How to improve productivity
+  links:
+    - label:
+        zh: 簡報
+        en: Slides
+      url: https://example.com/

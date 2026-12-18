@@ -130,5 +130,24 @@
     "copied": "Link copied",
     "copyCode": "Copy",
     "codeCopied": "Copied"
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Projects Hannah has worked on and the role she played.",
+    "listTitle": "Project list",
+    "category": {
+      "work": "Work",
+      "oss": "Open source",
+      "community": "Community",
+      "design": "Design"
+    },
+    "empty": "No projects yet",
+    "period": "Period",
+    "role": "Role",
+    "tech": "Tech",
+    "links": "Links",
+    "nav": "More projects",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

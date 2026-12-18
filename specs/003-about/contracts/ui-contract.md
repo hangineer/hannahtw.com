@@ -10,10 +10,10 @@
 |---|---|---|---|---|
 | 1 | `about-intro-title` | `<h1>` = `profile.name` | 照片、一句話身分、連結列、`<hr>`、故事 | 永遠輸出 |
 | 2 | `now-title` | `<h2>` 最近在做的事 | 近況清單 | `pickNowItems` ≥ 1 筆 |
-| 3 | `skills-title` | `<h2>` 技術專長 | 3～6 項 | 永遠輸出（`skills.yml` 保證 3～6 筆） |
+| 3 | `skills-title` | `<h2>` 專業技術 | 3～6 項 | 永遠輸出（`skills.yml` 保證 3～6 筆） |
 | 4 | `projects-title` | `<h2>` 精選作品 | 最多 3 張 ProjectCard、「看全部作品 →」 | 精選作品 ≥ 1 個 |
 | 5 | `writing-title` | `<h2>` 寫作 | 系列文清單 | `writing` ≥ 1 筆 |
-| 6 | `talks-title` | `<h2>` 演講與分享 | 活動清單 | `talks.yml` ≥ 1 筆 |
+| 6 | `talks-title` | `<h2>` 內外部演講 | 活動清單 | `talks.yml` ≥ 1 筆 |
 | 7 | `posts-title` | `<h2>` 最新文章 | 同 002 §3 | 目前語系文章 ≥ 1 篇 |
 | 8 | `services-title` | `<h2>` 可以找我聊的事 | 副標 + 6 張 ServiceCard | 永遠輸出 |
 
@@ -99,7 +99,7 @@ props: {
 | 說明 | `summary` |
 | 技術標籤 | `<ul>`，每個標籤顯示目前語系的名稱（來自 `#tags`）。003 只顯示文字；005 依 005 FR-9 改成「有文章才是連結」 |
 
-## 5. 技術專長（SkillList）
+## 5. 專業技術（SkillList）
 
 ```html
 <ul>
@@ -110,7 +110,7 @@ props: {
 - 依 `skills.yml` 檔案順序（003-AC8）。
 - `items` 中文以「、」連接、英文以 `, ` 連接；冒號中文用「：」、英文用 `: `，依目前語系決定。
 
-## 6. 寫作（WritingList）與演講與分享（TalkList）
+## 6. 寫作（WritingList）與內外部演講（TalkList）
 
 ### WritingList
 

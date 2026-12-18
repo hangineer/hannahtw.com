@@ -22,9 +22,9 @@ description: "Task list for 003 關於我"
 | US3 | 可以找我聊的事 | 故事 3；FR-8、FR-9；003-AC4 |
 | US4 | 最新文章與精選作品 | FR-3、FR-4；003-AC5、AC7 |
 | US5 | 頭部（姓名、身分、連結）與故事 | 故事 1；FR-1、FR-1a；003-AC1、AC11 |
-| US6 | 技術專長 | 故事 1；FR-11；003-AC8 |
+| US6 | 專業技術 | 故事 1；FR-11；003-AC8 |
 | US7 | 寫作 | 故事 1；FR-12；003-AC9 |
-| US8 | 演講與分享 | 故事 2；FR-13；003-AC10 |
+| US8 | 內外部演講 | 故事 2；FR-13；003-AC10 |
 
 FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢查驗證。
 
@@ -254,7 +254,7 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 ---
 
-## Phase 9: Foundational（技術專長、寫作、演講共用的測試資料與測試頁）
+## Phase 9: Foundational（專業技術、寫作、演講共用的測試資料與測試頁）
 
 - [X] T060 [P] 建立 E2E 測試資料 `tests/fixtures/data/skills.yml`（4 項，至少 1 項有 `{ zh, en }` 的 item）、`tests/fixtures/data/resume.yml`（`years` 與 `writing` 3 筆，檔案順序故意是 2025、2026、2024，其中 1 筆沒有 `note`）、`tests/fixtures/data/talks.yml`（2025-12-11 有 1 個連結、2026-06-29 沒有連結，檔案順序是舊的在前）
 - [X] T058 [P] `locales/zh-TW.json`、`locales/en.json`：新增 `about.intro.email`、`about.skills.title`、`about.writing.title`、`about.talks.title`（文案見 data-model.md「介面文案」）
@@ -285,9 +285,9 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 ---
 
-## Phase 11: User Story 6 - 技術專長（Priority: P2）
+## Phase 11: User Story 6 - 專業技術（Priority: P2）
 
-**Goal**: 「技術專長」條列「**類別**：技術清單」，資料來自 `data/skills.yml`，3～6 項。
+**Goal**: 「專業技術」條列「**類別**：技術清單」，資料來自 `data/skills.yml`，3～6 項。
 
 **Independent Test**: `/about` 的 `#skills-title` 區塊項目數與順序和 fixture 相同，類別是 `<strong>`；英文版用 `, ` 連接。
 
@@ -304,7 +304,7 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 - [X] T073 [US6] 建立 `app/components/SkillList.vue`（contracts §5）：`<section aria-labelledby="skills-title">`、`<h2>`、`<ul>`，依語系決定冒號與連接符號
 - [X] T074 [US6] `app/pages/about.vue` 在 NowList 之後放 `<SkillList />`；`contentSources` 加 `data/skills.yml`；跑 T068、T069 確認通過
 
-**Checkpoint**: 技術專長完成。
+**Checkpoint**: 專業技術完成。
 
 ---
 
@@ -333,9 +333,9 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 ---
 
-## Phase 13: User Story 8 - 演講與分享（Priority: P4）
+## Phase 13: User Story 8 - 內外部演講（Priority: P4）
 
-**Goal**: 「演講與分享」依日期由新到舊列出活動、題目與連結，資料來自 `data/talks.yml`。
+**Goal**: 「內外部演講」依日期由新到舊列出活動、題目與連結，資料來自 `data/talks.yml`。
 
 **Independent Test**: `/about` 新的日期在前，中文 `2026/06/29`、英文 `Jun 29, 2026`；沒有連結的那筆沒有括號；`/__e2e/about/talks-empty` 沒有這個區塊。
 
@@ -360,7 +360,7 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 ## Phase 14: Polish（區塊順序與整體檢查）
 
-- [X] T093 `app/pages/about.vue` 依 research R7 的順序排列區塊（最新文章移到演講與分享之後）；更新 `tests/e2e/003-about.spec.ts` 的結構測試預期順序為 `about-intro-title、now-title、skills-title、projects-title、writing-title、talks-title、posts-title、services-title`
+- [X] T093 `app/pages/about.vue` 依 research R7 的順序排列區塊（最新文章移到內外部演講之後）；更新 `tests/e2e/003-about.spec.ts` 的結構測試預期順序為 `about-intro-title、now-title、skills-title、projects-title、writing-title、talks-title、posts-title、services-title`
 - [X] T094 [P] 更新 `docs/tech-spec.md`：第 2 節目錄樹加 `data/skills.yml`、`data/talks.yml`、`resume.yml` 的 `writing`；第 7 節 `email_click` 的 `source` 加 `about`
 - [X] T095 依 quickstart.md §1 逐項把資料改壞，確認每一項都讓建置失敗，測完還原
 - [X] T096 跑完整檢查：`pnpm lint`、`pnpm typecheck`、`pnpm test:unit`、`pnpm test:e2e`（含 a11y）、`pnpm generate && pnpm lhci`；把 `/about`、`/en/about` 的分數與 JS 大小記在 research R13 下方；確認正式建置沒有 `/__e2e`
@@ -424,11 +424,11 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 2. + US1 → 故事與最近在做的事
 3. + US3 → 可以找我聊的事
 4. + US4 → 最新文章與精選作品（正式資料目前沒有作品，區塊會自動隱藏）
-5. Phase 9 → 技術專長、寫作、演講的測試資料
+5. Phase 9 → 專業技術、寫作、演講的測試資料
 6. + US5 → 頭部（姓名、身分、連結）與故事，003-AC1、AC11
-7. + US6 → 技術專長
+7. + US6 → 專業技術
 8. + US7 → 寫作（006 之後直接重用）
-9. + US8 → 演講與分享
+9. + US8 → 內外部演講
 10. Polish → 區塊順序、無障礙、Lighthouse、quickstart 全過，003 完成
 
 `pnpm spec:status` 會依 `tasks.md` 的勾選數顯示 003 的進度。

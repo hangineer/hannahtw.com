@@ -121,7 +121,7 @@
 
 | 鍵 | 用途 |
 |---|---|
-| `home.intro.resume`、`home.intro.contact` | 「經歷 →」「聯絡 →」 |
+| `home.intro.resume`、`home.intro.contact` | 「Resume →」「聯絡 →」 |
 | `home.avatarAlt` | 大頭照替代文字（帶入姓名） |
 | `now.reading`、`now.travel`、`now.learning` | 泡泡文案（見上） |
 | `now.label` | 泡泡的 `aria-label`（「最近在做的事」） |

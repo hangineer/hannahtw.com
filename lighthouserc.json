@@ -12,6 +12,8 @@
         "http://localhost/en/blog",
         "http://localhost/blog/post-d",
         "http://localhost/projects",
+        "http://localhost/projects/fixture-a",
+        "http://localhost/en/projects",
         "http://localhost/resume",
         "http://localhost/travel",
         "http://localhost/en/travel"

@@ -94,10 +94,23 @@ export function shareLinks(url: string, title: string) {
  */
 export const BLOG_FILTER_SCRIPT = `(function(){try{if(/^\\/(en\\/)?blog\\/?$/.test(location.pathname)&&new URLSearchParams(location.search).get('tag')){document.documentElement.setAttribute('data-blog-filter','')}}catch(e){}})()`
 
+/**
+ * 程式碼區塊的「複製」（004 research R5、005 research R10）：文章與作品的內文都不 hydrate，
+ * 按鈕沒有 Vue 事件，所以在 document 上用事件委派處理。寫成 <head> 的 inline script，
+ * 不打包進頁面 JS（打包的話每頁約多 1.4 KB）。按鈕文字從 ProsePre 的 data-copied 讀，
+ * 複製成功時同步寫進頁面的 [data-copy-status]（role="status"，給螢幕閱讀器）。
+ */
+export const COPY_CODE_SCRIPT = `document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-copy-code]');var p=b&&b.parentElement.querySelector('pre');if(!p||!navigator.clipboard)return;var o=b.getAttribute('data-label')||b.textContent;b.setAttribute('data-label',o);navigator.clipboard.writeText(p.innerText.replace(/\\n$/,'')).then(function(){var d=b.getAttribute('data-copied'),s=document.querySelector('[data-copy-status]');b.textContent=d;if(s)s.textContent=d;setTimeout(function(){b.textContent=o;if(s)s.textContent=''},2000)},function(){})})`
+
 /** 全站預設分享圖（public/og-default.png，1200×630；004 FR-9、research R7） */
 export const DEFAULT_OG_IMAGE = "/og-default.png"
 
 /** 分享圖的完整網址：文章有 cover 就用 cover，否則用全站預設圖 */
 export function ogImageUrl(siteUrl: string, cover?: string): string {
   return new URL(cover || DEFAULT_OG_IMAGE, siteUrl).href
+}
+
+/** 有文章的標籤 id（含外部文章；正式建置不含草稿）。作品的技術標籤只有在這裡面時才連到文章列表（005 FR-9） */
+export function tagsWithPosts(posts: readonly { tags: readonly string[] }[]): Set<string> {
+  return new Set(posts.flatMap((p) => p.tags))
 }

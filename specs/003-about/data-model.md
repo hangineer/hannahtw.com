@@ -143,8 +143,8 @@
 | `home.intro.resume` | 「經歷 →」，沿用 |
 | `about.intro.email` | 「Email」 |
 | `about.now.title` | 「最近在做的事」／「What I'm up to」 |
-| `about.skills.title` | 「技術專長」／「Skills」 |
+| `about.skills.title` | 「專業技術」／「Skills」 |
 | `about.projects.title`、`about.projects.all` | 「精選作品」「看全部作品 →」／「Featured projects」「All projects →」 |
 | `about.writing.title` | 「寫作」／「Writing」 |
-| `about.talks.title` | 「演講與分享」／「Talks & sharing」 |
+| `about.talks.title` | 「內外部演講」／「Talks & sharing」 |
 | `about.services.title`、`about.services.subtitle` | 「可以找我聊的事」與 FR-8 的副標 |

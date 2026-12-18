@@ -6,14 +6,14 @@
 
 ## Summary
 
-依 Hannah 的參考網站（antonio-ling.com/about）做關於我頁，由上而下：頭部（照片、姓名、一句話身分、連結）→ 故事 → 最近在做的事 → 技術專長 → 精選作品 → 寫作 → 演講與分享 → 最新文章 → 可以找我聊的事。
+依 Hannah 的參考網站（antonio-ling.com/about）做關於我頁，由上而下：頭部（照片、姓名、一句話身分、連結）→ 故事 → 最近在做的事 → 專業技術 → 精選作品 → 寫作 → 內外部演講 → 最新文章 → 可以找我聊的事。
 
 技術做法：
 - **重用 002**：最新文章、服務卡片、`pickNowItems` 直接共用；ServicesSection 的標題、副標改成 props（R1、R6）。
 - **故事**用 Nuxt Content 渲染、`hydrate-never`，不下載 Markdown 渲染程式（R1）。
 - **作品 collection 與 ProjectCard 先照 005 的格式建**，精選作品直接用（R4）。
 - **建置時的內容檢查**：新模組 content-validate 檢查 about.md 與作品的 front matter，錯誤時建置失敗（R5）。
-- **技術專長、寫作、演講都走 site-data 模組**（同 002 的 now、services）：建置時驗證、提供虛擬模組 `#skills`、`#resume`、`#talks`，E2E 改讀 `tests/fixtures/data/` 的測試資料（R10～R12）。
+- **專業技術、寫作、演講都走 site-data 模組**（同 002 的 now、services）：建置時驗證、提供虛擬模組 `#skills`、`#resume`、`#talks`，E2E 改讀 `tests/fixtures/data/` 的測試資料（R10～R12）。
 - **新區塊都是條列文字**，沒有互動，伺服器輸出 HTML 即可（R13）。
 - **演講日期格式**直接用 001 的 `formatLastUpdated`，不另寫函式（R12）。
 - **Email 事件**新增 `source: "about"`，008 的事件表已同步（R2）。
@@ -83,11 +83,11 @@ app/
 ├── components/
 │   ├── AboutIntro.vue              # 照片、H1 姓名、一句話身分、連結列、<hr>、故事
 │   ├── NowList.vue                 # 最近在做的事（FR-2）
-│   ├── SkillList.vue               # 技術專長（FR-11）
+│   ├── SkillList.vue               # 專業技術（FR-11）
 │   ├── FeaturedProjects.vue        # 精選作品（FR-4）
 │   ├── ProjectCard.vue             # 作品卡片；005 共用
 │   ├── WritingList.vue             # 寫作（FR-12）；006 共用
-│   ├── TalkList.vue                # 演講與分享（FR-13）
+│   ├── TalkList.vue                # 內外部演講（FR-13）
 │   └── ServicesSection.vue         # 改：標題、副標、「聊聊合作」改成 props
 ├── composables/
 │   ├── useLatestPosts.ts           # 從首頁抽出，兩頁共用
@@ -123,7 +123,7 @@ docs/tech-spec.md                   # 改：第 2 節目錄樹、第 7 節事件
 1. **基礎**：作品 collection、`schemas/content.ts`、content-validate、`useLatestPosts`、ServicesSection 的 props。
 2. **資料層**：site-data 加 skills、resume（writing）、talks 與驗證；fixtures；`formatNowMonth`、`pickFeatured`、`sortWriting`、`sortTalks` 與 Vitest。
 3. **頭部與故事**：AboutIntro + about.md `headline` + 003-AC1、AC11。
-4. **各區塊**（各自附 E2E）：最近在做的事（AC2、AC6）→ 技術專長（AC8）→ 精選作品（AC5、AC7）→ 寫作（AC9）→ 演講與分享（AC10）→ 可以找我聊的事（AC4）。
+4. **各區塊**（各自附 E2E）：最近在做的事（AC2、AC6）→ 專業技術（AC8）→ 精選作品（AC5、AC7）→ 寫作（AC9）→ 內外部演講（AC10）→ 可以找我聊的事（AC4）。
 5. **收尾**：頁面順序與結構測試、axe、LHCI、quickstart、tech-spec。
 
 ## Complexity Tracking

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 關於我的「技術專長」（contracts §5）：每項是「粗體類別：技術清單」，依 data/skills.yml 的順序。
+// 關於我的「專業技術」（contracts §5）：每項是「粗體類別：技術清單」，依 data/skills.yml 的順序。
 // 中文用「：」與「、」，英文用「: 」與「, 」。
 const { t } = useI18n()
 const { skills, text, lang } = useSkills()

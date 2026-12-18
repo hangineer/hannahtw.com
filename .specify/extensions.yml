@@ -11,7 +11,7 @@ hooks:
     - extension: core
       command: speckit.checklist
       description: 產生需求品質檢查清單；implement 會要求清單全部打勾才開始
-      optional: true
+      optional: false
   after_tasks:
     - extension: core
       command: speckit.analyze
@@ -21,4 +21,8 @@ hooks:
     - extension: core
       command: speckit.converge
       description: 比對程式和 spec，把還沒做到的項目補成新任務
+      optional: false
+    - extension: claude-code
+      command: code-review
+      description: 審查這次實作的程式碼有沒有 bug、有沒有違反 CLAUDE.md 規則（只回報，不自動修），要修的話跑 /code-review --fix
       optional: false

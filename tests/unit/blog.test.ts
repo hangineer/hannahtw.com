@@ -4,8 +4,11 @@ import {
   filterByTag,
   paginate,
   pickRelated,
+  ogImageUrl,
   readingMinutes,
-  shareLinks, ogImageUrl } from "../../app/utils/blog"
+  shareLinks,
+  tagsWithPosts,
+} from "../../app/utils/blog"
 
 // specs/004-blog/data-model.md「純函式」「規格常數」；research R4、R8
 
@@ -147,5 +150,19 @@ describe("ogImageUrl（004 FR-9）", () => {
   it("沒有 cover 時用全站預設圖", () => {
     expect(ogImageUrl("https://hannahtw.com")).toBe("https://hannahtw.com/og-default.png")
     expect(ogImageUrl("https://hannahtw.com", "")).toBe("https://hannahtw.com/og-default.png")
+  })
+})
+
+describe("tagsWithPosts（005 FR-9、AC9）", () => {
+  it("收集所有文章（含外部文章）的標籤", () => {
+    const posts = [
+      { tags: ["vue", "nuxt"] },
+      { tags: ["vue"], external: "https://example.com" },
+      { tags: ["a11y"], external: "https://example.com/2" },
+    ]
+    expect(tagsWithPosts(posts)).toEqual(new Set(["vue", "nuxt", "a11y"]))
+  })
+  it("沒有文章時是空集合", () => {
+    expect(tagsWithPosts([]).size).toBe(0)
   })
 })

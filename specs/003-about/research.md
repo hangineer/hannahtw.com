@@ -117,10 +117,10 @@
 |---|---|---|---|
 | 1 | 頭部 + 故事 | `about-intro-title` | H1（姓名） |
 | 2 | 最近在做的事 | `now-title` | H2 |
-| 3 | 技術專長 | `skills-title` | H2 |
+| 3 | 專業技術 | `skills-title` | H2 |
 | 4 | 精選作品 | `projects-title` | H2（卡片名稱 H3） |
 | 5 | 寫作 | `writing-title` | H2 |
-| 6 | 演講與分享 | `talks-title` | H2 |
+| 6 | 內外部演講 | `talks-title` | H2 |
 | 7 | 最新文章 | `posts-title` | H2 |
 | 8 | 可以找我聊的事 | `services-title` | H2（卡片名稱 H3） |
 
@@ -141,7 +141,7 @@
     - `projects-two`、`projects-empty`：003-AC7
     - `writing-empty`、`talks-empty`：003-AC9、AC10 的 0 筆情境
   - **服務卡片**：003-AC4 用正式的 `data/services.yml`，測試讀 yml 比對，同 002-AC6 的做法。
-  - **技術專長、寫作、演講**：讀 `tests/fixtures/data/` 的 `skills.yml`、`resume.yml`、`talks.yml`。
+  - **專業技術、寫作、演講**：讀 `tests/fixtures/data/` 的 `skills.yml`、`resume.yml`、`talks.yml`。
   - **建置失敗的情境**：用 Vitest 測 content-validate 與 site-data 的驗證函式，同 002 測 profile 的做法。
 - **理由**：同 002 R8，一次建置涵蓋所有情境。
 
@@ -157,7 +157,7 @@
   - **Lighthouse**：LHCI 加測 `/en/about`。
 - **理由**：同 001 的頁面慣例；頁尾的「最後更新」要反映所有資料來源。
 
-## R10. 技術專長（FR-11、003-AC8）與 `data/skills.yml`
+## R10. 專業技術（FR-11、003-AC8）與 `data/skills.yml`
 
 - **決定**：
   - site-data 模組新增 `skills` 來源，虛擬模組 `#skills`，E2E 改讀 `tests/fixtures/data/skills.yml`。
@@ -180,7 +180,7 @@
 - **理由**：006 FR-5 也要列出同一份鐵人賽系列，共用一份資料才不會不一致（spec FR-12 已規定）。
 - **考慮過**：獨立 `data/writing.yml`：006 的 FR-9 規定經歷頁內容都放在 `resume.yml`，另開檔案會違反 006。
 
-## R12. 演講與分享（FR-13、003-AC10）與 `data/talks.yml`
+## R12. 內外部演講（FR-13、003-AC10）與 `data/talks.yml`
 
 - **決定**：
   - site-data 模組新增 `talks` 來源，虛擬模組 `#talks`，E2E 讀 fixture。
