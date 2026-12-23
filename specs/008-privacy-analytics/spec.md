@@ -30,6 +30,7 @@
 - FR-4：「接受」與「拒絕」按鈕同樣顯眼；附隱私權聲明連結。
 - FR-5：選擇存在 `localStorage`；之後不再出現。
 - FR-6：頁尾「Cookie 設定」可重新開啟橫幅並改變選擇。
+- FR-6a：橫幅加上 `data-print-hide` 屬性，列印時隱藏（006 FR-6 的列印樣式會處理）。
 - FR-7：可只用鍵盤操作，焦點順序合理。
 - FR-7a：同意前（或拒絕後），網站只能在瀏覽器寫入兩項必要設定（`localStorage`）：Cookie 同意選擇、深淺色主題（001 FR-11）。其他 Cookie 與瀏覽器儲存（語系 Cookie、PostHog）一律要同意後才寫入；撤回同意時刪除。
 
@@ -41,7 +42,6 @@
 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
-| `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（resume） |
 | `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
 | `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
 
@@ -57,3 +57,4 @@
 - **008-AC6** 只用鍵盤可完成接受或拒絕。
 - **008-AC7** When 點擊頁尾 Email，Then 送出一次 `email_click`，`source: "footer"`。
 - **008-AC8** Given 首次造訪且尚未選擇，When 瀏覽兩頁並點擊頁尾 Email，Then PostHog 收到頁面瀏覽與 `email_click` 事件，瀏覽器中沒有任何 Cookie。
+- **008-AC9** When 從瀏覽器列印任一頁，Then Cookie 橫幅不會出現（FR-6a）。

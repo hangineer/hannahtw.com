@@ -1,49 +1,20 @@
-<script setup lang="ts">
-import map from "#travel-map"
-import type { TravelPlace } from "../../modules/site-data"
-import {
-  HOME_CODE,
-  countCities,
-  countVisited,
-  groupByContinent,
-  visibleCities,
-} from "../utils/travel"
-
-const props = defineProps<{ places: readonly TravelPlace[] }>()
-
-const { t } = useI18n()
-const { geo, pick, lang } = useTravel()
-
-const stats = computed(() => {
-  const n = countVisited(props.places)
-  const m = countCities(props.places)
-  return t("travel.stats", {
-    countries: t("travel.countries", { n }, n),
-    cities: t("travel.cities", { n: m }, m),
-  })
-})
-const groups = computed(() => groupByContinent(props.places, (code) => geo[code]!.continent))
-const sep = computed(() => (lang.value === "en" ? ", " : "、"))
-const citiesText = (p: TravelPlace) =>
-  visibleCities(pick(geo[p.code]!.name), p.cities.map(pick)).join(sep.value)
-</script>
-
 <template>
   <p data-testid="travel-stats" class="mt-3 text-text-secondary">{{ stats }}</p>
+  <!-- 深色主題顯示深色地圖；淺色主題與列印顯示淺色地圖。隱藏的那張是 display: none，不會下載 -->
   <div class="mt-8 rounded-lg border border-border bg-surface p-4">
     <img
       :src="map.dark"
       :alt="t('travel.mapAlt')"
       :width="map.width"
       :height="map.height"
-      class="travel-map-dark h-auto w-full"
+      class="h-auto w-full light:hidden"
     />
     <img
       :src="map.light"
       :alt="t('travel.mapAlt')"
       :width="map.width"
       :height="map.height"
-      class="travel-map-light h-auto w-full"
+      class="hidden h-auto w-full light:block"
     />
   </div>
 
@@ -81,16 +52,32 @@ const citiesText = (p: TravelPlace) =>
   </section>
 </template>
 
-<style>
-/* 深色主題顯示深色地圖、淺色顯示淺色地圖；隱藏的那張不會下載。
-   這段不用 scoped，因為要對照 <html> 上的 data-theme 屬性 */
-.travel-map-light {
-  display: none;
-}
-[data-theme="light"] .travel-map-dark {
-  display: none;
-}
-[data-theme="light"] .travel-map-light {
-  display: block;
-}
-</style>
+<script setup lang="ts">
+import map from "#travel-map"
+import type { TravelPlace } from "../../modules/site-data"
+import {
+  HOME_CODE,
+  countCities,
+  countVisited,
+  groupByContinent,
+  visibleCities,
+} from "../utils/travel"
+
+const props = defineProps<{ places: readonly TravelPlace[] }>()
+
+const { t } = useI18n()
+const { geo, pick, lang } = useTravel()
+
+const stats = computed(() => {
+  const n = countVisited(props.places)
+  const m = countCities(props.places)
+  return t("travel.stats", {
+    countries: t("travel.countries", { n }, n),
+    cities: t("travel.cities", { n: m }, m),
+  })
+})
+const groups = computed(() => groupByContinent(props.places, (code) => geo[code]!.continent))
+const sep = computed(() => (lang.value === "en" ? ", " : "、"))
+const citiesText = (p: TravelPlace) =>
+  visibleCities(pick(geo[p.code]!.name), p.cities.map(pick)).join(sep.value)
+</script>

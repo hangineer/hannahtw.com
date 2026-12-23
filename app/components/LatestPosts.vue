@@ -1,10 +1,3 @@
-<script setup lang="ts">
-import type { BlogPostSummary } from "./PostListItem.vue"
-
-defineProps<{ posts: BlogPostSummary[] }>()
-const { t } = useI18n()
-</script>
-
 <template>
   <section v-if="posts.length" aria-labelledby="posts-title" class="mx-auto max-w-5xl px-4 py-12">
     <div class="flex items-baseline justify-between gap-4">
@@ -20,3 +13,10 @@ const { t } = useI18n()
     </ol>
   </section>
 </template>
+
+<script setup lang="ts">
+import type { BlogPostSummary } from "./PostListItem.vue"
+
+defineProps<{ posts: BlogPostSummary[] }>()
+const { t } = useI18n()
+</script>

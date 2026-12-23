@@ -1,3 +1,11 @@
+<template>
+  <div>
+    <LazyProjectDetail hydrate-never :project="p" :nav="nav" :linked-tags="linkedTags" />
+    <!-- 程式碼區塊「複製」成功時由 COPY_CODE_SCRIPT 寫入（app/utils/blog.ts） -->
+    <p role="status" class="sr-only" data-copy-status />
+  </div>
+</template>
+
 <script setup lang="ts">
 // 作品詳細頁（specs/005-projects/spec.md FR-5～FR-7、FR-9、FR-10；contracts §4、§5）。
 // 這裡只查資料；畫面在 ProjectDetail，用 hydrate-never 渲染（靜態內容，不需要 Vue 接手，research R5、R10）。
@@ -32,11 +40,3 @@ const linkedTags = computed(() => tagsWithPosts(posts.value))
 useHead({ title: p.title })
 useSeoMeta({ description: p.summary, ogImage: ogImageUrl(site.url, p.ogImage) })
 </script>
-
-<template>
-  <div>
-    <LazyProjectDetail hydrate-never :project="p" :nav="nav" :linked-tags="linkedTags" />
-    <!-- 程式碼區塊「複製」成功時由 COPY_CODE_SCRIPT 寫入（app/utils/blog.ts） -->
-    <p role="status" class="sr-only" data-copy-status />
-  </div>
-</template>

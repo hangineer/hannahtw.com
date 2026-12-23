@@ -18,5 +18,7 @@ export default withNuxt({
   rules: {
     // Prettier 會把 <img> 等 void 元素寫成 <img />，避免兩邊互相打架
     "vue/html-self-closing": ["warn", { html: { void: "any" } }],
+    // .vue 檔的區塊順序：template → script → style
+    "vue/block-order": ["error", { order: ["template", "script", "style"] }],
   },
 })

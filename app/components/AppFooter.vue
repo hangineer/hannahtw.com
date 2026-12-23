@@ -1,16 +1,3 @@
-<script setup lang="ts">
-// FR-6～10、FR-8a；contracts §3
-const { t } = useI18n()
-const { profile, pick } = useProfile()
-const mailto = useMailto()
-const { track } = useAnalytics()
-const { reopen } = useConsent()
-const { label, datetime } = useLastUpdated()
-
-const year = new Date().getFullYear()
-const social = computed(() => profile.social)
-</script>
-
 <template>
   <div class="border-t border-border">
     <section
@@ -55,3 +42,15 @@ const social = computed(() => profile.social)
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const { profile, pick } = useProfile()
+const mailto = useMailto()
+const { track } = useAnalytics()
+const { reopen } = useConsent()
+const { label, datetime } = useLastUpdated()
+
+const year = new Date().getFullYear()
+const social = computed(() => profile.social)
+</script>

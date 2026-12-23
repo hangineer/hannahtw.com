@@ -1,74 +1,3 @@
-<script setup lang="ts">
-// 文章頁（specs/004-blog/spec.md FR-5～FR-10、FR-13；contracts §4～§6）。
-// - 外部文章、找不到的文章、正式建置中的草稿一律 404（research R1）。
-// - 內文 hydrate-never：瀏覽器不下載 Markdown 渲染程式；程式碼的「複製」按鈕用事件委派處理（R5）。
-// - 分享選單等使用者操作時才載入（hydrate-on-interaction）。
-// - 分享圖：front matter 有 cover 就用 cover，否則用全站預設圖（FR-9，參考 Medium 的做法）。
-import tagList from "#tags"
-import { formatLastUpdated } from "../../utils/lastUpdated"
-import { ogImageUrl, pickRelated } from "../../utils/blog"
-
-definePageMeta({ contentSources: ["data/profile.yml", "data/tags.yml", "content/{locale}/blog/"] })
-
-const { t } = useI18n()
-const route = useRoute()
-const localePath = useLocalePath()
-const site = useSiteConfig()
-const { profile, pick } = useProfile()
-const lang = useSiteLang().lang.value
-
-const { data: post } = await useAsyncData(`blog-post-${lang}-${route.params.slug}`, () =>
-  queryCollection(lang === "en" ? "blog_en" : "blog_zh")
-    .path(`/blog/${route.params.slug}`)
-    .first(),
-)
-if (!post.value || post.value.external || (post.value.draft && !import.meta.dev))
-  throw createError({ statusCode: 404, statusMessage: "Post not found", fatal: true })
-
-const { posts } = await useBlogIndex()
-
-const p = post.value
-const day = String(p.date).slice(0, 10)
-const dateLabel = formatLastUpdated(new Date(`${day}T12:00:00+08:00`), lang)
-const url = `${site.url}${localePath(p.path)}`
-const tagNames = p.tags.map((id) => {
-  const tag = tagList.find((tg) => tg.id === id)
-  return tag ? pick(tag.name) : id
-})
-const related = computed(() => pickRelated({ path: p.path, date: day, tags: p.tags }, posts.value))
-// 目錄（FR-6）：H2、H3。桌機是側欄，手機收合在文章開頭；項目是一般的 #錨點連結（004-AC3）
-type TocLink = { id: string; text: string; depth: number; children?: TocLink[] }
-const toc = ((p.body?.toc?.links ?? []) as TocLink[])
-  .flatMap((l) => [l, ...(l.children ?? [])])
-  .filter((l) => l.depth <= 3)
-
-const ogImage = ogImageUrl(site.url, p.cover)
-useSeoMeta({ title: p.title, description: p.description, ogType: "article", ogImage })
-useHead({
-  script: [
-    {
-      type: "application/ld+json",
-      innerHTML: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: p.title,
-        description: p.description,
-        datePublished: day,
-        inLanguage: lang === "en" ? "en" : "zh-TW",
-        url,
-        mainEntityOfPage: url,
-        image: ogImage,
-        author: {
-          "@type": "Person",
-          name: pick(profile.name),
-          url: `${site.url}${localePath("/about")}`,
-        },
-      }),
-    },
-  ],
-})
-</script>
-
 <template>
   <div class="mx-auto max-w-5xl px-4 py-12 lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12">
     <article class="min-w-0">
@@ -167,3 +96,68 @@ useHead({
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+import tagList from "#tags"
+import { formatLastUpdated } from "../../utils/lastUpdated"
+import { ogImageUrl, pickRelated } from "../../utils/blog"
+
+definePageMeta({ contentSources: ["data/profile.yml", "data/tags.yml", "content/{locale}/blog/"] })
+
+const { t } = useI18n()
+const route = useRoute()
+const localePath = useLocalePath()
+const site = useSiteConfig()
+const { profile, pick } = useProfile()
+const lang = useSiteLang().lang.value
+
+const { data: post } = await useAsyncData(`blog-post-${lang}-${route.params.slug}`, () =>
+  queryCollection(lang === "en" ? "blog_en" : "blog_zh")
+    .path(`/blog/${route.params.slug}`)
+    .first(),
+)
+if (!post.value || post.value.external || (post.value.draft && !import.meta.dev))
+  throw createError({ statusCode: 404, statusMessage: "Post not found", fatal: true })
+
+const { posts } = await useBlogIndex()
+
+const p = post.value
+const day = String(p.date).slice(0, 10)
+const dateLabel = formatLastUpdated(new Date(`${day}T12:00:00+08:00`), lang)
+const url = `${site.url}${localePath(p.path)}`
+const tagNames = p.tags.map((id) => {
+  const tag = tagList.find((tg) => tg.id === id)
+  return tag ? pick(tag.name) : id
+})
+const related = computed(() => pickRelated({ path: p.path, date: day, tags: p.tags }, posts.value))
+type TocLink = { id: string; text: string; depth: number; children?: TocLink[] }
+const toc = ((p.body?.toc?.links ?? []) as TocLink[])
+  .flatMap((l) => [l, ...(l.children ?? [])])
+  .filter((l) => l.depth <= 3)
+
+const ogImage = ogImageUrl(site.url, p.cover)
+useSeoMeta({ title: p.title, description: p.description, ogType: "article", ogImage })
+useHead({
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: p.title,
+        description: p.description,
+        datePublished: day,
+        inLanguage: lang === "en" ? "en" : "zh-TW",
+        url,
+        mainEntityOfPage: url,
+        image: ogImage,
+        author: {
+          "@type": "Person",
+          name: pick(profile.name),
+          url: `${site.url}${localePath("/about")}`,
+        },
+      }),
+    },
+  ],
+})
+</script>

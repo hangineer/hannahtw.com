@@ -1,32 +1,3 @@
-<script setup lang="ts">
-// 作品詳細頁的畫面（specs/005-projects/contracts §4）。頁面負責查資料，這裡只排版。
-// 沒有互動（只有靜態文字與連結），頁面用 hydrate-never 渲染，瀏覽器不下載這個元件與 Markdown 渲染程式（research R5、R10）。
-// 固定順序：封面 → H1 → 資訊列（期間、角色、技術）→ 內文 4 個 H2 → 連結 → 上一個／下一個。
-// - 封面在第一個畫面，是 LCP，所以不延遲載入（列表卡片才延遲，005-AC4）。
-// - 技術標籤在 linkedTags 裡（目前語系有文章）時連到文章列表（FR-9）。
-import tagList from "#tags"
-import type { ProjectsZhCollectionItem } from "@nuxt/content"
-
-type NavItem = { path: string; title: string }
-
-const props = defineProps<{
-  project: ProjectsZhCollectionItem
-  nav: { prev?: NavItem; next?: NavItem }
-  linkedTags: ReadonlySet<string>
-}>()
-
-const { t } = useI18n()
-const { pick } = useSiteLang()
-const p = props.project
-
-const techs = computed(() =>
-  p.tech.map((id) => {
-    const tag = tagList.find((tg) => tg.id === id)
-    return { id, name: tag ? pick(tag.name) : id, linked: props.linkedTags.has(id) }
-  }),
-)
-</script>
-
 <template>
   <article class="mx-auto max-w-3xl px-4 py-12">
     <picture>
@@ -109,3 +80,27 @@ const techs = computed(() =>
     </nav>
   </article>
 </template>
+
+<script setup lang="ts">
+import tagList from "#tags"
+import type { ProjectsZhCollectionItem } from "@nuxt/content"
+
+type NavItem = { path: string; title: string }
+
+const props = defineProps<{
+  project: ProjectsZhCollectionItem
+  nav: { prev?: NavItem; next?: NavItem }
+  linkedTags: ReadonlySet<string>
+}>()
+
+const { t } = useI18n()
+const { pick } = useSiteLang()
+const p = props.project
+
+const techs = computed(() =>
+  p.tech.map((id) => {
+    const tag = tagList.find((tg) => tg.id === id)
+    return { id, name: tag ? pick(tag.name) : id, linked: props.linkedTags.has(id) }
+  }),
+)
+</script>

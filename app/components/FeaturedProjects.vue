@@ -1,14 +1,3 @@
-<script setup lang="ts">
-// 關於我的「精選作品」：最多 3 張作品卡片 +「看全部作品 →」。
-// 要顯示哪幾個由頁面用 pickFeatured 挑好；0 個時整個區塊不顯示。
-// 卡片在手機 1 欄、平板 2 欄、桌機 3 欄。
-import type { ProjectSummary } from "./ProjectCard.vue"
-
-// linkedTags：目前語系有文章的標籤，技術標籤在裡面時是連結（005 FR-9）
-defineProps<{ projects: ProjectSummary[]; linkedTags?: ReadonlySet<string> }>()
-const { t } = useI18n()
-</script>
-
 <template>
   <section
     v-if="projects.length"
@@ -28,3 +17,12 @@ const { t } = useI18n()
     </ul>
   </section>
 </template>
+
+<script setup lang="ts">
+// 關於我的「精選作品」
+import type { ProjectSummary } from "./ProjectCard.vue"
+
+// linkedTags：目前語系有文章的標籤，技術標籤在裡面時是連結（005 FR-9）
+defineProps<{ projects: ProjectSummary[]; linkedTags?: ReadonlySet<string> }>()
+const { t } = useI18n()
+</script>

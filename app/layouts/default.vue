@@ -1,3 +1,18 @@
+<template>
+  <div class="flex min-h-screen flex-col">
+    <a href="#main" class="skip-link" data-print-hide>{{ t("nav.skipToContent") }}</a>
+    <header data-print-hide>
+      <AppHeader />
+    </header>
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <footer data-print-hide>
+      <AppFooter />
+    </footer>
+  </div>
+</template>
+
 <script setup lang="ts">
 import { ogImageUrl } from "../utils/blog"
 // contracts §1、§1a；research R6a：lang、hreflang、canonical 由 layout 統一輸出
@@ -19,18 +34,3 @@ useSeoMeta({
   twitterCard: "summary_large_image",
 })
 </script>
-
-<template>
-  <div class="flex min-h-screen flex-col">
-    <a href="#main" class="skip-link">{{ t("nav.skipToContent") }}</a>
-    <header>
-      <AppHeader />
-    </header>
-    <main id="main" class="flex-1">
-      <slot />
-    </main>
-    <footer>
-      <AppFooter />
-    </footer>
-  </div>
-</template>

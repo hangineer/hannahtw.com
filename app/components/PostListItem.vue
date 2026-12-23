@@ -1,3 +1,35 @@
+<template>
+  <li
+    data-testid="post-item"
+    class="flex flex-col gap-1 border-b border-border py-4 last:border-b-0"
+  >
+    <component :is="`h${headingLevel}`" class="text-h3 leading-heading font-medium">
+      <ExternalLink v-if="post.external" :href="post.external" class="text-text">
+        {{ post.title }}<span class="sr-only">{{ t("common.newTab") }}</span>
+      </ExternalLink>
+      <NuxtLinkLocale v-else :to="post.path" class="text-text">{{ post.title }}</NuxtLinkLocale>
+      <span
+        v-if="post.draft"
+        data-testid="draft-badge"
+        class="ml-2 rounded border border-border px-1.5 align-middle text-caption font-normal text-text-secondary"
+        >{{ t("blog.draft") }}</span
+      >
+    </component>
+    <p v-if="description && post.description" class="text-text-secondary">
+      {{ post.description }}
+    </p>
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-muted">
+      <time :datetime="day">{{ label }}</time>
+      <span
+        v-if="post.external"
+        class="rounded border border-border px-1.5 font-mono text-text-secondary"
+        >{{ t("post.external") }}</span
+      >
+      <span v-for="name in tagNames" :key="name" class="font-mono text-accent">#{{ name }}</span>
+    </p>
+  </li>
+</template>
+
 <script setup lang="ts">
 // 文章清單的一筆：標題、日期、標籤。首頁、關於我、文章列表頁共用。
 // 外部文章（例如 iThome 鐵人賽）會標示「外部」，並在新分頁開啟原文。
@@ -34,35 +66,3 @@ const tagNames = computed(() =>
   }),
 )
 </script>
-
-<template>
-  <li
-    data-testid="post-item"
-    class="flex flex-col gap-1 border-b border-border py-4 last:border-b-0"
-  >
-    <component :is="`h${headingLevel}`" class="text-h3 leading-heading font-medium">
-      <ExternalLink v-if="post.external" :href="post.external" class="text-text">
-        {{ post.title }}<span class="sr-only">{{ t("common.newTab") }}</span>
-      </ExternalLink>
-      <NuxtLinkLocale v-else :to="post.path" class="text-text">{{ post.title }}</NuxtLinkLocale>
-      <span
-        v-if="post.draft"
-        data-testid="draft-badge"
-        class="ml-2 rounded border border-border px-1.5 align-middle text-caption font-normal text-text-secondary"
-        >{{ t("blog.draft") }}</span
-      >
-    </component>
-    <p v-if="description && post.description" class="text-text-secondary">
-      {{ post.description }}
-    </p>
-    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-text-muted">
-      <time :datetime="day">{{ label }}</time>
-      <span
-        v-if="post.external"
-        class="rounded border border-border px-1.5 font-mono text-text-secondary"
-        >{{ t("post.external") }}</span
-      >
-      <span v-for="name in tagNames" :key="name" class="font-mono text-accent">#{{ name }}</span>
-    </p>
-  </li>
-</template>

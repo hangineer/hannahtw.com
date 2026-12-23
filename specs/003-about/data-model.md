@@ -101,7 +101,7 @@
 
 **排序（`sortWriting`）**：`year` 由新到舊；同一年維持檔案順序。0 筆時區塊不輸出（003-AC9）。
 
-## Talk（`data/talks.yml`）
+## Talk（`data/talks.yml`，與 006 共用）
 
 檔案內容是 `Talk[]`，可以是空陣列。
 

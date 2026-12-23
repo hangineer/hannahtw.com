@@ -1,6 +1,83 @@
-# E2E 專用（E2E_FIXTURES=1）：003-AC9
+# E2E 專用（E2E_FIXTURES=1）：003-AC9、006
 # writing 檔案順序故意是 2025、2026、2024，畫面要排成 2026 → 2025 → 2024；2024 那筆沒有 note
+# 006-AC5：years 6
 years: 6
+title:
+  zh: 測試職位
+  en: Test Position
+# 006-AC1：檔案順序故意打亂，畫面要排成 現職 → 中間 → 最早；「現職」沒有 end；「中間」剛好 5 點成果
+work:
+  - company:
+      zh: 中間公司
+      en: Middle Co
+    role:
+      zh: 中間職稱
+      en: Middle Role
+    start: "2020-07"
+    end: "2023-03"
+    highlights:
+      - { zh: 中間一, en: Middle one }
+      - { zh: 中間二, en: Middle two }
+      - { zh: 中間三, en: Middle three }
+      - { zh: 中間四, en: Middle four }
+      - { zh: 中間五, en: Middle five }
+  - company:
+      zh: 現職公司
+      en: Current Co
+    role:
+      zh: 現職職稱
+      en: Current Role
+    start: "2023-04"
+    highlights:
+      - { zh: 現職一, en: Current one }
+      - { zh: 現職二, en: Current two }
+  - company:
+      zh: 最早公司
+      en: Earliest Co
+    role:
+      zh: 最早職稱
+      en: Earliest Role
+    start: "2018-01"
+    end: "2020-06"
+    highlights:
+      - { zh: 最早一, en: Earliest one }
+      - { zh: 最早二, en: Earliest two }
+# 006-FR5：檔案順序是舊、新，畫面要排成 新 → 舊；「新證照」有驗證連結
+certifications:
+  - name:
+      zh: 舊證照
+      en: Old Cert
+    issuer:
+      zh: 舊單位
+      en: Old Issuer
+    date: "2022-05"
+  - name:
+      zh: 新證照
+      en: New Cert
+    issuer:
+      zh: 新單位
+      en: New Issuer
+    date: "2024-11"
+    url: https://example.com/cert
+# 006-FR5a：檔案順序是舊、新，畫面要排成 新 → 舊；「新活動」的 years 檔案裡是由小到大，畫面要顯示 2024、2023
+volunteer:
+  - name:
+      zh: 舊活動
+      en: Old Event
+    role:
+      zh: 舊職務
+      en: Old Role
+    years: [2021]
+    note:
+      zh: 舊活動說明
+      en: Old event note
+  - name:
+      zh: 新活動
+      en: New Event
+    role:
+      zh: 新職務
+      en: New Role
+    years: [2023, 2024]
 writing:
   - year: 2025
     title:

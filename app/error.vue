@@ -1,21 +1,3 @@
-<script setup lang="ts">
-// FR-14、research R7、contracts §6
-// 預先渲染成 404.html，所有不存在的網址共用同一份，所以中英並列，不依網址判斷語言。
-import type { NuxtError } from "#app"
-
-defineProps<{ error: NuxtError }>()
-
-const { t } = useI18n()
-const localePath = useLocalePath()
-
-// 只輸出 <html lang>；不放 hreflang 與 canonical（不存在的網址不該被索引）
-const head = useLocaleHead({ seo: false })
-useHead(() => ({
-  title: "404 · Hannah Wang",
-  htmlAttrs: { lang: head.value.htmlAttrs.lang },
-}))
-</script>
-
 <template>
   <div class="flex min-h-screen flex-col">
     <a href="#main" class="skip-link">{{ t("nav.skipToContent") }}</a>
@@ -41,3 +23,19 @@ useHead(() => ({
     </footer>
   </div>
 </template>
+
+<script setup lang="ts">
+import type { NuxtError } from "#app"
+
+defineProps<{ error: NuxtError }>()
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+
+// 只輸出 <html lang>；不放 hreflang 與 canonical（不存在的網址不該被索引）
+const head = useLocaleHead({ seo: false })
+useHead(() => ({
+  title: "404 · Hannah Wang",
+  htmlAttrs: { lang: head.value.htmlAttrs.lang },
+}))
+</script>

@@ -20,7 +20,7 @@ hannahtw.com/
 │  ├─ 003-about/spec.md              關於我
 │  ├─ 004-blog/spec.md               技術文章
 │  ├─ 005-projects/spec.md           作品集
-│  ├─ 006-resume/spec.md             經歷與 PDF 下載
+│  ├─ 006-resume/spec.md             經歷
 │  ├─ 007-i18n/spec.md               中英文
 │  ├─ 008-privacy-analytics/spec.md  隱私權聲明、Cookie 同意、PostHog
 │  └─ 009-travel/spec.md             旅行足跡頁（MVP 靜態版）

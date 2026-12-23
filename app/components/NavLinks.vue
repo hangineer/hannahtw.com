@@ -1,16 +1,3 @@
-<script setup lang="ts">
-// FR-2、FR-4；contracts §2
-defineProps<{ vertical?: boolean }>()
-const emit = defineEmits<{ navigate: [] }>()
-
-const { t } = useI18n()
-const localePath = useLocalePath()
-const links = useNavState()
-
-const ariaCurrent = (state: NavState) =>
-  state === "page" ? "page" : state === "section" ? "true" : undefined
-</script>
-
 <template>
   <ul :class="vertical ? 'flex flex-col gap-4' : 'flex items-center gap-6'">
     <li v-for="link in links" :key="link.key">
@@ -33,3 +20,15 @@ const ariaCurrent = (state: NavState) =>
     </li>
   </ul>
 </template>
+
+<script setup lang="ts">
+defineProps<{ vertical?: boolean }>()
+const emit = defineEmits<{ navigate: [] }>()
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+const links = useNavState()
+
+const ariaCurrent = (state: NavState) =>
+  state === "page" ? "page" : state === "section" ? "true" : undefined
+</script>

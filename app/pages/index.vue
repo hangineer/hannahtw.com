@@ -1,3 +1,11 @@
+<template>
+  <div>
+    <HomeIntro :items="nowItems" />
+    <LatestPosts :posts="posts" />
+    <ServicesSection source="home" />
+  </div>
+</template>
+
 <script setup lang="ts">
 import { pickNowItems } from "../utils/now"
 
@@ -15,11 +23,3 @@ const nowItems = pickNowItems(items)
 
 const { posts } = await useLatestPosts()
 </script>
-
-<template>
-  <div>
-    <HomeIntro :items="nowItems" />
-    <LatestPosts :posts="posts" />
-    <ServicesSection source="home" />
-  </div>
-</template>

@@ -105,3 +105,9 @@ html[data-blog-filter] [data-testid="pagination"] {
 html[data-theme="light"] pre.shiki span {
   color: var(--shiki-light);
 }
+
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+}

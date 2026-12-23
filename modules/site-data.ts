@@ -39,8 +39,25 @@ export type Tag = { id: string; name: Localized }
 // specs/003-about/data-model.md：Skill、Resume／WritingItem、Talk
 export type Skill = { label: Localized; items: (string | Localized)[] }
 export type WritingItem = { year: number; title: Localized; url: string; note?: Localized }
-/** resume.yml 其他欄位由 006 定義；003 只用 years 與 writing */
-export type Resume = { years: number; writing?: WritingItem[] }
+
+export type WorkItem = {
+  company: Localized
+  role: Localized
+  start: string
+  end?: string
+  highlights: Localized[]
+}
+export type CertificationItem = { name: Localized; issuer: Localized; date: string; url?: string }
+export type VolunteerItem = { name: Localized; role: Localized; years: number[]; note?: Localized }
+
+export type Resume = {
+  years: number
+  title: Localized
+  work: WorkItem[]
+  writing?: WritingItem[]
+  certifications?: CertificationItem[]
+  volunteer?: VolunteerItem[]
+}
 export type Talk = {
   date: string
   event: Localized
@@ -52,6 +69,7 @@ const NOW_TYPES: NowType[] = ["reading", "travel", "learning"]
 const SERVICE_COUNT = 6
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
+const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
 type Obj = Record<string, unknown>
 const len = (s: string) => [...s].length
@@ -69,6 +87,11 @@ function isDate(v: unknown): boolean {
   return (
     d.getUTCFullYear() === +m[1]! && d.getUTCMonth() === +m[2]! - 1 && d.getUTCDate() === +m[3]!
   )
+}
+
+/** YYYY-MM，月份 01～12（006 的起訖年月、取得年月） */
+function isYearMonth(v: unknown): v is string {
+  return typeof v === "string" && YEAR_MONTH.test(v)
 }
 
 /** 檢查中英文都有填，並且沒有超過字數上限；有問題就把錯誤訊息加進 errors */
@@ -228,24 +251,103 @@ export function validateSkills(data: unknown): string[] {
   return errors
 }
 
-/** 檢查 data/resume.yml 中 003 用到的 years 與 writing；其他欄位留給 006 檢查，這裡不報錯 */
+/** 檢查年月欄位，不合法時加一則錯誤 */
+function checkYearMonth(errors: string[], at: string, v: unknown) {
+  if (!isYearMonth(v)) errors.push(`${at}：${String(v)} 不是有效的 YYYY-MM`)
+}
+
+function optionalList(errors: string[], at: string, v: unknown): Obj[] | null {
+  if (v === undefined) return []
+  if (!Array.isArray(v)) {
+    errors.push(`${at}：必須是清單`)
+    return null
+  }
+  return v as Obj[]
+}
+
+const isYear = (v: unknown): v is number =>
+  Number.isInteger(v) && (v as number) >= 2000 && (v as number) <= 2100
+
+function checkOptionalLocalized(
+  errors: string[],
+  at: string,
+  v: unknown,
+  max: { zh: number; en: number },
+) {
+  if (v !== undefined) checkLocalized(errors, at, v, max)
+}
+
+/** 工作經歷一筆：公司、職稱、起訖年月（end 選填、不可早於 start）、2～5 點成果 */
+function checkWork(errors: string[], at: string, w: Obj) {
+  checkLocalized(errors, `${at}.company`, w?.company, { zh: 30, en: 60 })
+  checkLocalized(errors, `${at}.role`, w?.role, { zh: 30, en: 60 })
+  checkYearMonth(errors, `${at}.start`, w?.start)
+  if (w?.end !== undefined) {
+    checkYearMonth(errors, `${at}.end`, w.end)
+    if (isYearMonth(w.start) && isYearMonth(w.end) && w.end < w.start)
+      errors.push(`${at}.end：不可早於 start`)
+  }
+  const highlights = Array.isArray(w?.highlights) ? w.highlights : []
+  if (highlights.length < 2 || highlights.length > 5)
+    errors.push(`${at}.highlights：需要 2～5 點（目前 ${highlights.length} 點）`)
+  highlights.forEach((x: unknown, j: number) =>
+    checkLocalized(errors, `${at}.highlights[${j}]`, x, { zh: 80, en: 200 }),
+  )
+}
+
+function checkWriting(errors: string[], at: string, w: Obj) {
+  if (!isYear(w?.year)) errors.push(`${at}.year：必須是 2000～2100 的整數`)
+  checkLocalized(errors, `${at}.title`, w?.title, { zh: 40, en: 100 })
+  checkHttps(errors, `${at}.url`, w?.url)
+  checkOptionalLocalized(errors, `${at}.note`, w?.note, { zh: 40, en: 100 })
+}
+
+function checkCertification(errors: string[], at: string, c: Obj) {
+  checkLocalized(errors, `${at}.name`, c?.name, { zh: 40, en: 100 })
+  checkLocalized(errors, `${at}.issuer`, c?.issuer, { zh: 30, en: 80 })
+  checkYearMonth(errors, `${at}.date`, c?.date)
+  if (c?.url !== undefined) checkHttps(errors, `${at}.url`, c.url)
+}
+
+function checkVolunteer(errors: string[], at: string, v: Obj) {
+  checkLocalized(errors, `${at}.name`, v?.name, { zh: 30, en: 80 })
+  checkLocalized(errors, `${at}.role`, v?.role, { zh: 30, en: 80 })
+  const years = v?.years
+  if (!Array.isArray(years) || years.length === 0) errors.push(`${at}.years：至少 1 個`)
+  else {
+    const seen = new Set<number>()
+    years.forEach((y: unknown, j: number) => {
+      if (!isYear(y)) errors.push(`${at}.years[${j}]：必須是 2000～2100 的整數`)
+      else if (seen.has(y)) errors.push(`${at}.years：年份重複（${y}）`)
+      else seen.add(y)
+    })
+  }
+  checkOptionalLocalized(errors, `${at}.note`, v?.note, { zh: 80, en: 200 })
+}
+
 export function validateResume(data: unknown): string[] {
   const file = "data/resume.yml"
-  const errors: string[] = []
   if (!data || typeof data !== "object" || Array.isArray(data)) return [`${file}：必須是物件`]
   const r = data as Obj
+  const errors: string[] = []
+
   if (!Number.isInteger(r.years) || (r.years as number) < 0)
     errors.push(`${file} years：必須是 0 以上的整數`)
-  if (r.writing === undefined) return errors
-  if (!Array.isArray(r.writing)) return [...errors, `${file} writing：必須是清單`]
-  ;(r.writing as Obj[]).forEach((w, i) => {
-    const at = `${file} writing[${i}]`
-    if (!Number.isInteger(w?.year) || (w.year as number) < 2000 || (w.year as number) > 2100)
-      errors.push(`${at}.year：必須是 2000～2100 的整數`)
-    checkLocalized(errors, `${at}.title`, w?.title, { zh: 40, en: 100 })
-    checkHttps(errors, `${at}.url`, w?.url)
-    if (w?.note !== undefined) checkLocalized(errors, `${at}.note`, w.note, { zh: 40, en: 100 })
-  })
+  checkLocalized(errors, `${file} title`, r.title, { zh: 30, en: 60 })
+
+  if (!Array.isArray(r.work) || r.work.length === 0) errors.push(`${file} work：至少 1 筆`)
+  else (r.work as Obj[]).forEach((w, i) => checkWork(errors, `${file} work[${i}]`, w))
+
+  const lists = [
+    ["writing", checkWriting],
+    ["certifications", checkCertification],
+    ["volunteer", checkVolunteer],
+  ] as const
+
+  for (const [key, check] of lists)
+    optionalList(errors, `${file} ${key}`, r[key])?.forEach((item, i) =>
+      check(errors, `${file} ${key}[${i}]`, item),
+    )
   return errors
 }
 

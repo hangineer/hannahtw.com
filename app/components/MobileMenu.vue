@@ -1,9 +1,3 @@
-<script setup lang="ts">
-// FR-5；research R5：Esc、點遮罩關閉與焦點回復由 Reka UI Dialog 處理
-const { t } = useI18n()
-const open = ref(false)
-</script>
-
 <template>
   <DialogRoot v-model:open="open">
     <DialogTrigger :aria-label="t('nav.menu')" class="rounded p-2 text-text">
@@ -51,3 +45,8 @@ const open = ref(false)
     </DialogPortal>
   </DialogRoot>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const open = ref(false)
+</script>

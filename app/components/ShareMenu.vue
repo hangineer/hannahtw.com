@@ -1,7 +1,40 @@
+<template>
+  <div class="relative inline-block">
+    <button v-if="native" type="button" :class="trigger" @click="nativeShare">
+      {{ t("blog.share") }}
+    </button>
+    <DropdownMenuRoot v-else>
+      <DropdownMenuTrigger :class="trigger">{{ t("blog.share") }}</DropdownMenuTrigger>
+      <DropdownMenuPortal>
+        <DropdownMenuContent
+          align="start"
+          :side-offset="6"
+          class="z-50 min-w-36 rounded border border-border bg-raised p-1 text-small"
+        >
+          <DropdownMenuItem :class="item" @select="copyLink">{{
+            t("blog.copyLink")
+          }}</DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <a :href="links.linkedin" target="_blank" rel="noopener" :class="item"
+              >LinkedIn<span class="sr-only">{{ t("common.newTab") }}</span></a
+            >
+          </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <a :href="links.x" target="_blank" rel="noopener" :class="item"
+              >X<span class="sr-only">{{ t("common.newTab") }}</span></a
+            >
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenuPortal>
+    </DropdownMenuRoot>
+    <p role="status" class="absolute top-full left-0 mt-1 text-caption whitespace-nowrap text-success">
+      {{ status }}
+    </p>
+  </div>
+</template>
+
 <script setup lang="ts">
-// 文章分享（004 FR-13、research R6、contracts §5）。
-// 桌機：Reka UI DropdownMenu，「複製連結」「LinkedIn」「X」。
-// 手機（觸控裝置且瀏覽器支援 navigator.share）：點「分享」直接開系統分享面板，不顯示選單。
+// 文章分享
 import { shareLinks } from "../utils/blog"
 
 const props = defineProps<{ url: string; title: string }>()
@@ -41,38 +74,3 @@ const trigger =
 const item =
   "block cursor-pointer rounded px-3 py-1.5 text-text no-underline outline-none data-[highlighted]:bg-accent-subtle"
 </script>
-
-<template>
-  <div class="relative inline-block">
-    <button v-if="native" type="button" :class="trigger" @click="nativeShare">
-      {{ t("blog.share") }}
-    </button>
-    <DropdownMenuRoot v-else>
-      <DropdownMenuTrigger :class="trigger">{{ t("blog.share") }}</DropdownMenuTrigger>
-      <DropdownMenuPortal>
-        <DropdownMenuContent
-          align="start"
-          :side-offset="6"
-          class="z-50 min-w-36 rounded border border-border bg-raised p-1 text-small"
-        >
-          <DropdownMenuItem :class="item" @select="copyLink">{{
-            t("blog.copyLink")
-          }}</DropdownMenuItem>
-          <DropdownMenuItem as-child>
-            <a :href="links.linkedin" target="_blank" rel="noopener" :class="item"
-              >LinkedIn<span class="sr-only">{{ t("common.newTab") }}</span></a
-            >
-          </DropdownMenuItem>
-          <DropdownMenuItem as-child>
-            <a :href="links.x" target="_blank" rel="noopener" :class="item"
-              >X<span class="sr-only">{{ t("common.newTab") }}</span></a
-            >
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenuPortal>
-    </DropdownMenuRoot>
-    <p role="status" class="absolute top-full left-0 mt-1 text-caption whitespace-nowrap text-success">
-      {{ status }}
-    </p>
-  </div>
-</template>

@@ -1,42 +1,3 @@
-<script setup lang="ts">
-// 一張作品卡片：封面、名稱、一句說明、技術標籤。關於我的精選作品與 005 作品列表共用。
-// 只有名稱是連到詳細頁的連結（整張卡片不是連結），因為技術標籤也可能是連結。
-// 技術標籤：在 linkedTags 裡（目前語系有文章）時連到 /blog?tag=…，否則只顯示文字（005 FR-9、research R4）。
-// showCategory：作品列表在名稱上方顯示類別（005 FR-3）；關於我的精選作品不顯示。
-import tagList from "#tags"
-
-export type ProjectSummary = {
-  path: string
-  title: string
-  summary: string
-  cover: string
-  coverAlt: string
-  category: string[]
-  tech: string[]
-  order: number
-  period: string
-  featured?: boolean
-}
-
-const props = withDefaults(
-  defineProps<{ project: ProjectSummary; linkedTags?: ReadonlySet<string>; showCategory?: boolean }>(),
-  { linkedTags: () => new Set<string>(), showCategory: false },
-)
-const { pick } = useSiteLang()
-const { t } = useI18n()
-
-const categories = computed(() =>
-  props.showCategory ? props.project.category.map((id) => t(`projects.category.${id}`)) : [],
-)
-
-const techs = computed(() =>
-  props.project.tech.map((id) => {
-    const tag = tagList.find((tg) => tg.id === id)
-    return { id, name: tag ? pick(tag.name) : id, linked: props.linkedTags.has(id) }
-  }),
-)
-</script>
-
 <template>
   <li>
     <article
@@ -84,3 +45,38 @@ const techs = computed(() =>
     </article>
   </li>
 </template>
+
+<script setup lang="ts">
+import tagList from "#tags"
+
+export type ProjectSummary = {
+  path: string
+  title: string
+  summary: string
+  cover: string
+  coverAlt: string
+  category: string[]
+  tech: string[]
+  order: number
+  period: string
+  featured?: boolean
+}
+
+const props = withDefaults(
+  defineProps<{ project: ProjectSummary; linkedTags?: ReadonlySet<string>; showCategory?: boolean }>(),
+  { linkedTags: () => new Set<string>(), showCategory: false },
+)
+const { pick } = useSiteLang()
+const { t } = useI18n()
+
+const categories = computed(() =>
+  props.showCategory ? props.project.category.map((id) => t(`projects.category.${id}`)) : [],
+)
+
+const techs = computed(() =>
+  props.project.tech.map((id) => {
+    const tag = tagList.find((tg) => tg.id === id)
+    return { id, name: tag ? pick(tag.name) : id, linked: props.linkedTags.has(id) }
+  }),
+)
+</script>

@@ -21,6 +21,26 @@
 
 @import "tailwindcss";
 
+/* wide：768 px 以上或列印時 */
+/* light：淺色主題或列印時（列印一律用淺色）。只用來切換圖片等內容；顏色靠 tokens 自動切換，不需要這個 */
+@custom-variant light {
+  &:where([data-theme="light"] *) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+
+@custom-variant wide {
+  @media (min-width: 768px) {
+    @slot;
+  }
+  @media print {
+    @slot;
+  }
+}
+
 /* ── Theme：預設值 = 深色 ── */
 @theme {
   /* 底色 */
@@ -124,6 +144,37 @@
   --color-map-stroke: #ffffff;
 
   color-scheme: light;
+}
+@media print {
+  :root,
+  [data-theme] {
+    --color-bg: #f5f9fc;
+    --color-surface: #ffffff;
+    --color-raised: #eaf2f8;
+    --color-border: #d3e0ea;
+
+    --color-text: #0f1b26; /* 16.5:1 */
+    --color-text-secondary: #46596a; /* 6.9:1 */
+    --color-text-muted: #5b6e80; /* 5.0:1 */
+
+    /* 淺色底上水藍太淡，文字與按鈕改用深一階的海藍 */
+    --color-accent: #1b7399; /* 5.0:1 */
+    --color-accent-hover: #155e7e;
+    --color-on-accent: #ffffff; /* 5.3:1 */
+    --color-accent-subtle: #ddf1f9;
+
+    --color-warm: #a8500f; /* 5.2:1 */
+
+    --color-danger: #c0392b; /* 5.1:1 */
+    --color-success: #23784a; /* 5.1:1 */
+
+    --color-map-visited: #7ccbe8; /* 地圖填色可用原本的水藍，不需文字對比 */
+    --color-map-home: #f2a65a;
+    --color-map-unvisited: #dce6ee;
+    --color-map-stroke: #ffffff;
+
+    color-scheme: light;
+  }
 }
 
 /* ── 基礎樣式 ── */

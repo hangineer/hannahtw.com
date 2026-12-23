@@ -1,12 +1,3 @@
-<script setup lang="ts">
-// FR-3；research R6：保留目前頁面切換語系
-const { t, locale, locales } = useI18n()
-const switchLocalePath = useSwitchLocalePath()
-
-const current = computed(() => locales.value.find((l) => l.code === locale.value))
-const short = (code: string) => (code === "en" ? "EN" : "中")
-</script>
-
 <template>
   <DropdownMenuRoot>
     <DropdownMenuTrigger
@@ -34,3 +25,11 @@ const short = (code: string) => (code === "en" ? "EN" : "中")
     </DropdownMenuPortal>
   </DropdownMenuRoot>
 </template>
+
+<script setup lang="ts">
+const { t, locale, locales } = useI18n()
+const switchLocalePath = useSwitchLocalePath()
+
+const current = computed(() => locales.value.find((l) => l.code === locale.value))
+const short = (code: string) => (code === "en" ? "EN" : "中")
+</script>

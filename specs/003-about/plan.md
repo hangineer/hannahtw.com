@@ -39,7 +39,7 @@
 - 只用 tokens；文案放在 `locales/` 或內容檔。
 - 新增內容不改元件；關於我頁不載入 d3。
 
-**Scale/Scope**：1 個頁面（中英兩版）；新增元件約 7 個（AboutIntro、NowList、SkillList、FeaturedProjects、ProjectCard、WritingList、TalkList）；1 個新模組（content-validate）；驗收標準 10 條
+**Scale/Scope**：1 個頁面（中英兩版）；新增元件約 5 個（NowList、FeaturedProjects、ProjectCard、WritingList、TalkList）；開頭介紹與故事、專業技術只有這頁用，直接寫在 `pages/about.vue`；1 個新模組（content-validate）；驗收標準 10 條
 
 ## Constitution Check
 
@@ -79,11 +79,9 @@ specs/003-about/
 
 ```text
 app/
-├── pages/about.vue                 # 區塊順序、contentSources
+├── pages/about.vue                 # 區塊順序、contentSources；開頭介紹與故事、專業技術
 ├── components/
-│   ├── AboutIntro.vue              # 照片、H1 姓名、一句話身分、連結列、<hr>、故事
 │   ├── NowList.vue                 # 最近在做的事（FR-2）
-│   ├── SkillList.vue               # 專業技術（FR-11）
 │   ├── FeaturedProjects.vue        # 精選作品（FR-4）
 │   ├── ProjectCard.vue             # 作品卡片；005 共用
 │   ├── WritingList.vue             # 寫作（FR-12）；006 共用
@@ -122,7 +120,7 @@ docs/tech-spec.md                   # 改：第 2 節目錄樹、第 7 節事件
 
 1. **基礎**：作品 collection、`schemas/content.ts`、content-validate、`useLatestPosts`、ServicesSection 的 props。
 2. **資料層**：site-data 加 skills、resume（writing）、talks 與驗證；fixtures；`formatNowMonth`、`pickFeatured`、`sortWriting`、`sortTalks` 與 Vitest。
-3. **頭部與故事**：AboutIntro + about.md `headline` + 003-AC1、AC11。
+3. **開頭介紹與故事**：`pages/about.vue` + about.md `headline` + 003-AC1、AC11。
 4. **各區塊**（各自附 E2E）：最近在做的事（AC2、AC6）→ 專業技術（AC8）→ 精選作品（AC5、AC7）→ 寫作（AC9）→ 內外部演講（AC10）→ 可以找我聊的事（AC4）。
 5. **收尾**：頁面順序與結構測試、axe、LHCI、quickstart、tech-spec。
 

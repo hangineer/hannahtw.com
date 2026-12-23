@@ -149,5 +149,21 @@
     "nav": "其他作品",
     "prev": "上一個",
     "next": "下一個"
+  },
+  "resume": {
+    "title": "經歷",
+    "description": "我的工作經歷、寫作、演講、證照與志工經歷。",
+    "years": "{n} 年經驗",
+    "present": "至今",
+    "work": {
+      "title": "工作經歷"
+    },
+    "certifications": {
+      "title": "證照",
+      "verify": "驗證"
+    },
+    "volunteer": {
+      "title": "志工經歷"
+    }
   }
 }

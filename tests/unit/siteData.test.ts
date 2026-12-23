@@ -227,32 +227,50 @@ const writing = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+// specs/006-resume/data-model.md：title、work 必填，其他欄位選填
+const work = (extra: Record<string, unknown> = {}) => ({
+  company: L("某公司", "Some Company"),
+  role: L("前端工程師", "Frontend Engineer"),
+  start: "2023-04",
+  highlights: [L("成果一", "One"), L("成果二", "Two")],
+  ...extra,
+})
+const baseResume = (extra: Record<string, unknown> = {}) => ({
+  years: 6,
+  title: L("前端工程師", "Frontend Engineer"),
+  work: [work()],
+  ...extra,
+})
+
 describe("validateResume（Resume、WritingItem）", () => {
-  it("合法資料通過；沒有 writing 等於 0 筆；不認得的欄位不報錯（留給 006）", () => {
-    expect(validateResume({ years: 6, writing: [writing({ note: L("佳作", "Award") })] })).toEqual(
+  it("合法資料通過；沒有 writing 等於 0 筆；不認得的欄位不報錯", () => {
+    expect(validateResume(baseResume({ writing: [writing({ note: L("佳作", "Award") })] }))).toEqual(
       [],
     )
-    expect(validateResume({ years: 0 })).toEqual([])
-    expect(validateResume({ years: 6, experience: [{ company: "x" }] })).toEqual([])
+    expect(validateResume(baseResume({ years: 0 }))).toEqual([])
+    expect(validateResume(baseResume({ other: [{ company: "x" }] }))).toEqual([])
   })
 
   it("Resume.years 必須是非負整數", () => {
-    expect(validateResume({ years: -1 })).toEqual(["data/resume.yml years：必須是 0 以上的整數"])
-    expect(validateResume({})[0]).toContain("years")
+    expect(validateResume(baseResume({ years: -1 }))).toEqual([
+      "data/resume.yml years：必須是 0 以上的整數",
+    ])
+    expect(validateResume(baseResume({ years: undefined }))[0]).toContain("years")
     expect(validateResume([])[0]).toBe("data/resume.yml：必須是物件")
   })
 
   it("Resume.writing 必須是清單", () => {
-    expect(validateResume({ years: 1, writing: "x" })).toEqual([
+    expect(validateResume(baseResume({ writing: "x" }))).toEqual([
       "data/resume.yml writing：必須是清單",
     ])
   })
 
   it("WritingItem.year 是 2000～2100 的整數；WritingItem.url 必須 https://", () => {
-    const errors = validateResume({
-      years: 1,
-      writing: [writing({ year: 1999 }), writing({ year: 2025.5 }), writing({ url: "http://x" })],
-    })
+    const errors = validateResume(
+      baseResume({
+        writing: [writing({ year: 1999 }), writing({ year: 2025.5 }), writing({ url: "http://x" })],
+      }),
+    )
     expect(errors).toEqual([
       "data/resume.yml writing[0].year：必須是 2000～2100 的整數",
       "data/resume.yml writing[1].year：必須是 2000～2100 的整數",
@@ -261,18 +279,147 @@ describe("validateResume（Resume、WritingItem）", () => {
   })
 
   it("WritingItem.title 必填；WritingItem.note 選填，兩者中文 ≤ 40 字、英文 ≤ 100 字元", () => {
-    const errors = validateResume({
-      years: 1,
-      writing: [
-        writing({ title: undefined }),
-        writing({ title: L("字".repeat(41), "ok") }),
-        writing({ note: L("ok", "a".repeat(101)) }),
-      ],
-    })
+    const errors = validateResume(
+      baseResume({
+        writing: [
+          writing({ title: undefined }),
+          writing({ title: L("字".repeat(41), "ok") }),
+          writing({ note: L("ok", "a".repeat(101)) }),
+        ],
+      }),
+    )
     expect(errors).toEqual([
       "data/resume.yml writing[0].title：需要 zh 與 en",
       "data/resume.yml writing[1].title.zh：最多 40 字（目前 41）",
       "data/resume.yml writing[2].note.en：最多 100 字元（目前 101）",
+    ])
+  })
+})
+
+describe("validateResume（006：title、WorkItem、CertificationItem、VolunteerItem）", () => {
+  it("certifications、volunteer 省略時合法；完整資料合法", () => {
+    expect(validateResume(baseResume())).toEqual([])
+    expect(
+      validateResume(
+        baseResume({
+          work: [work({ end: "2024-01" })],
+          certifications: [
+            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05" },
+            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05", url: "https://x" },
+          ],
+          volunteer: [{ name: L("COSCUP", "COSCUP"), role: L("志工", "Volunteer"), years: [2023, 2024], note: L("說明", "Note") }],
+        }),
+      ),
+    ).toEqual([])
+  })
+
+  it("Resume.title 必填，中文 ≤ 30 字、英文 ≤ 60 字元", () => {
+    expect(validateResume(baseResume({ title: undefined }))).toEqual([
+      "data/resume.yml title：需要 zh 與 en",
+    ])
+    expect(validateResume(baseResume({ title: L("字".repeat(31), "ok") }))).toEqual([
+      "data/resume.yml title.zh：最多 30 字（目前 31）",
+    ])
+  })
+
+  it("Resume.work 至少 1 筆", () => {
+    expect(validateResume(baseResume({ work: [] }))).toEqual(["data/resume.yml work：至少 1 筆"])
+    expect(validateResume(baseResume({ work: undefined }))).toEqual(["data/resume.yml work：至少 1 筆"])
+  })
+
+  it("WorkItem.company、WorkItem.role 必填", () => {
+    expect(validateResume(baseResume({ work: [work({ company: undefined, role: L("", "x") })] }))).toEqual([
+      "data/resume.yml work[0].company：需要 zh 與 en",
+      "data/resume.yml work[0].role：需要 zh 與 en",
+    ])
+  })
+
+  it("WorkItem.start、WorkItem.end 是合法的 YYYY-MM，end 不可早於 start", () => {
+    expect(
+      validateResume(
+        baseResume({
+          work: [
+            work({ start: "2023-13" }),
+            work({ start: 2023 }),
+            work({ start: "2023-04", end: "2023-03" }),
+            work({ end: "2024-1" }),
+          ],
+        }),
+      ),
+    ).toEqual([
+      "data/resume.yml work[0].start：2023-13 不是有效的 YYYY-MM",
+      "data/resume.yml work[1].start：2023 不是有效的 YYYY-MM",
+      "data/resume.yml work[2].end：不可早於 start",
+      "data/resume.yml work[3].end：2024-1 不是有效的 YYYY-MM",
+    ])
+  })
+
+  it("WorkItem.highlights 2～5 點，每點中文 ≤ 80 字、英文 ≤ 200 字元", () => {
+    const five = [1, 2, 3, 4, 5].map((i) => L(`成果${i}`, `H${i}`))
+    expect(validateResume(baseResume({ work: [work({ highlights: five })] }))).toEqual([])
+    expect(
+      validateResume(
+        baseResume({
+          work: [
+            work({ highlights: [L("一", "one")] }),
+            work({ highlights: [...five, L("六", "six")] }),
+            work({ highlights: [L("字".repeat(81), "ok"), L("ok", "ok")] }),
+          ],
+        }),
+      ),
+    ).toEqual([
+      "data/resume.yml work[0].highlights：需要 2～5 點（目前 1 點）",
+      "data/resume.yml work[1].highlights：需要 2～5 點（目前 6 點）",
+      "data/resume.yml work[2].highlights[0].zh：最多 80 字（目前 81）",
+    ])
+  })
+
+  it("CertificationItem：name、issuer 必填，date 是 YYYY-MM，url 選填但必須 https://", () => {
+    expect(
+      validateResume(
+        baseResume({
+          certifications: [
+            { issuer: L("單位", "Issuer"), date: "2024-05" },
+            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-00" },
+            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05", url: "http://x" },
+          ],
+        }),
+      ),
+    ).toEqual([
+      "data/resume.yml certifications[0].name：需要 zh 與 en",
+      "data/resume.yml certifications[1].date：2024-00 不是有效的 YYYY-MM",
+      "data/resume.yml certifications[2].url：必須以 https:// 開頭",
+    ])
+    expect(validateResume(baseResume({ certifications: "x" }))).toEqual([
+      "data/resume.yml certifications：必須是清單",
+    ])
+  })
+
+  it("VolunteerItem：years 至少 1 個、2000～2100 的整數、不可重複；note 選填，中文 ≤ 80 字", () => {
+    const v = (extra: Record<string, unknown>) => ({
+      name: L("COSCUP", "COSCUP"),
+      role: L("志工", "Volunteer"),
+      years: [2024],
+      ...extra,
+    })
+    expect(
+      validateResume(
+        baseResume({
+          volunteer: [
+            v({ years: [] }),
+            v({ years: [1999] }),
+            v({ years: [2023, 2023] }),
+            v({ note: L("字".repeat(81), "ok") }),
+            v({ role: undefined }),
+          ],
+        }),
+      ),
+    ).toEqual([
+      "data/resume.yml volunteer[0].years：至少 1 個",
+      "data/resume.yml volunteer[1].years[0]：必須是 2000～2100 的整數",
+      "data/resume.yml volunteer[2].years：年份重複（2023）",
+      "data/resume.yml volunteer[3].note.zh：最多 80 字（目前 81）",
+      "data/resume.yml volunteer[4].role：需要 zh 與 en",
     ])
   })
 })

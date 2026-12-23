@@ -149,5 +149,21 @@
     "nav": "More projects",
     "prev": "Previous",
     "next": "Next"
+  },
+  "resume": {
+    "title": "Resume",
+    "description": "My work experience, writing, talks, certifications and volunteering.",
+    "years": "{n} year of experience | {n} years of experience",
+    "present": "Present",
+    "work": {
+      "title": "Work experience"
+    },
+    "certifications": {
+      "title": "Certifications",
+      "verify": "Verify"
+    },
+    "volunteer": {
+      "title": "Volunteering"
+    }
   }
 }

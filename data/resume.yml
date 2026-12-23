@@ -1,6 +1,104 @@
-# 經歷頁（006）的資料；目前只有 003 用到的 years 與 writing，其他欄位 006 再補。
-# 也是 001「最後更新日期」的來源之一。
+# 經歷頁（006）與關於我（003，只用 writing）的資料，格式見 specs/006-resume/data-model.md。
+# 也是 001「最後更新日期」的來源之一。年月一律寫成 "YYYY-MM"（加引號）。
+# 待 Hannah 提供：years、title、work、certifications、volunteer 目前是佔位內容
 years: 0
+title:
+  zh: 前端工程師
+  en: Frontend Engineer
+# 工作經歷：沒有 end 代表目前在職；每筆 2～5 點成果，不寫內部系統名稱、架構細節或數據（憲章 VII）
+work:
+  - company:
+      zh: 佔位公司 A
+      en: Placeholder Company A
+    role:
+      zh: 前端工程師
+      en: Frontend Engineer
+    start: "2023-04"
+    highlights:
+      - zh: 佔位成果一
+        en: Placeholder highlight one
+      - zh: 佔位成果二
+        en: Placeholder highlight two
+  - company:
+      zh: 佔位公司 B
+      en: Placeholder Company B
+    role:
+      zh: 工程師
+      en: Engineer
+    start: "2020-07"
+    end: "2023-03"
+    highlights:
+      - zh: 佔位成果一
+        en: Placeholder highlight one
+      - zh: 佔位成果二
+        en: Placeholder highlight two
+  # 以下兩筆是假資料，方便預覽時間軸
+  - company:
+      zh: 晨光科技
+      en: Morning Light Tech
+    role:
+      zh: 初階前端工程師
+      en: Junior Frontend Engineer
+    start: "2018-09"
+    end: "2020-06"
+    highlights:
+      - zh: 用 Vue 2 重寫公司官網，首頁載入時間從 4 秒降到 1.5 秒
+        en: Rebuilt the company website in Vue 2, cutting home page load time from 4s to 1.5s
+      - zh: 建立共用元件庫，讓三個產品線的按鈕與表單樣式一致
+        en: Built a shared component library so buttons and forms matched across three product lines
+      - zh: 導入 ESLint 與 Prettier，減少 code review 來回次數
+        en: Introduced ESLint and Prettier, reducing back-and-forth in code reviews
+  - company:
+      zh: 綠野數位行銷
+      en: Greenfield Digital Marketing
+    role:
+      zh: 網頁設計實習生
+      en: Web Design Intern
+    start: "2017-07"
+    end: "2018-08"
+    highlights:
+      - zh: 製作 20 多個活動頁，每頁從設計到上線約 3 天
+        en: Shipped 20+ campaign landing pages, each from design to launch in about 3 days
+      - zh: 整理 RWD 切版規範，讓新進實習生一週內就能上手
+        en: Wrote responsive layout guidelines so new interns got up to speed within a week
+certifications:
+  - name:
+      zh: 佔位證照
+      en: Placeholder certificate
+    issuer:
+      zh: 佔位單位
+      en: Placeholder issuer
+    date: "2024-05"
+# 志工經歷：years 可以有多個，畫面會由大到小顯示
+volunteer:
+  - name:
+      zh: JSDC
+      en: JSDC
+    role:
+      zh: 佔位職務
+      en: Placeholder role
+    years: [2024]
+  - name:
+      zh: COSCUP
+      en: COSCUP
+    role:
+      zh: 佔位職務
+      en: Placeholder role
+    years: [2024]
+  - name:
+      zh: VConf
+      en: VConf
+    role:
+      zh: 佔位職務
+      en: Placeholder role
+    years: [2023]
+  - name:
+      zh: The Mentorship
+      en: The Mentorship
+    role:
+      zh: 佔位職務
+      en: Placeholder role
+    years: [2025]
 # 關於我與經歷頁共用的「寫作」（specs/003-about/data-model.md「Writing」），依年份新到舊顯示
 # 待 Hannah 提供：以下為佔位內容
 writing:

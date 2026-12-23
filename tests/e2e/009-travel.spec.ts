@@ -88,6 +88,18 @@ test.describe("009 旅行足跡頁", () => {
     await expect(page.locator('img[src="/images/travel-map-dark.svg"]')).toBeHidden()
   })
 
+  test("009-FR2 深色主題列印時顯示淺色地圖", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("hannahtw:theme", "dark"))
+    await gotoHydrated(page, "/travel")
+    const dark = page.locator('img[src="/images/travel-map-dark.svg"]')
+    const light = page.locator('img[src="/images/travel-map-light.svg"]')
+    await expect(dark).toBeVisible()
+    await expect(light).toBeHidden()
+    await page.emulateMedia({ media: "print" })
+    await expect(light).toBeVisible()
+    await expect(dark).toBeHidden()
+  })
+
   test("009-FR3 城市名和國名相同時只顯示國名", async ({ page }) => {
     await gotoHydrated(page, "/travel")
     await expect(page.locator("li[data-code=HK]")).toHaveText("香港")

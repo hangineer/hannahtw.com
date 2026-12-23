@@ -23,7 +23,7 @@
   - `contentSources`：見 research R9。
 - 版面：單欄，最大寬度和首頁相同（`max-w-5xl`）。
 
-## 2. 頭部與故事（AboutIntro）
+## 2. 開頭介紹與故事（寫在 `pages/about.vue`）
 
 ```html
 <section aria-labelledby="about-intro-title">
@@ -99,7 +99,7 @@ props: {
 | 說明 | `summary` |
 | 技術標籤 | `<ul>`，每個標籤顯示目前語系的名稱（來自 `#tags`）。003 只顯示文字；005 依 005 FR-9 改成「有文章才是連結」 |
 
-## 5. 專業技術（SkillList）
+## 5. 專業技術（寫在 `pages/about.vue`）
 
 ```html
 <ul>

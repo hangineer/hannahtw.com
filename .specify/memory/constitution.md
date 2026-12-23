@@ -3,7 +3,7 @@
 > 這份文件是所有 spec、plan、tasks 與實作都必須遵守的原則。
 > AI 代理或人類開發者在任何階段發現衝突時，以本文件為準；要改原則，先改這份文件並寫下原因。
 
-版本：3.1.1 · 制定日期：2026-12-10 · 擁有者：Hannah
+版本：3.1.2 · 制定日期：2026-12-10 · 擁有者：Hannah
 
 ---
 
@@ -84,7 +84,7 @@
 
 - ESLint + Prettier；commit 前自動格式化。
 - 元件命名 PascalCase；composables 以 `use` 開頭。
-- 事件名稱一律小寫英文加底線（例如 `resume_download`、`email_click`），屬性不放姓名、Email 等個資。
+- 事件名稱一律小寫英文加底線（例如 `email_click`、`career_form_click`），屬性不放姓名、Email 等個資。
 - 外部連結在新分頁開啟並加 `rel="noopener"`。
 
 ## 5. 治理
@@ -99,3 +99,4 @@
 - 3.0.1（2026-12-16）：VIII 的「新想法先放 V2」改成 V1。原因：原本的 V1.1（生活頁）已刪除，版本改為 MVP → V1，與 docs/prd.md 的範圍表一致。
 - 3.1.0（2026-12-16）：IV 新增語法高亮顏色的例外。原因：004 FR-7 需要語法高亮，Shiki 主題的顏色寫在產生的 HTML；改成自訂 tokens 要多十幾個 token 並同步 Figma Variables。
 - 3.1.1（2026-12-16）：技術基準的 OG 圖改為 MVP 用靜態圖、V1 才用 nuxt-og-image。原因：nuxt-og-image 產生中文圖需要把 Noto Sans TC 設成全站字型，會讓每頁多 300 多條 @font-face 並改變網站中文字型；docs/prd.md 本來就把「自動產生 OG 圖片」放在 V1。
+- 3.1.2（2026-12-22）：第 4 節事件命名範例把 `resume_download` 換成 `career_form_click`。原因：006 不再提供 PDF 下載，`resume_download` 事件已移除。

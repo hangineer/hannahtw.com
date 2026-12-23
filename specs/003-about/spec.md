@@ -49,7 +49,7 @@
 - FR-10：頁面維持單欄、由上而下。卡片區塊在桌機的排法：服務卡片一列 3 張（同 002 FR-11）、精選作品一列 3 張（同 005 FR-4）；所有卡片區塊在平板 2 欄、手機單欄。專業技術、寫作、內外部演講是條列文字，不用卡片。
 - FR-11：「專業技術」條列，每項為「**類別**：技術清單」（例如「**Vue / Nuxt**：Vue 3、Nuxt 4、Nuxt Content」），依資料順序顯示，3–6 項。資料來自 `data/skills.yml`。
 - FR-12（F07）：「寫作」條列系列文，由新到舊，每項為「年份：系列名稱連結（新分頁開啟），補充說明」（例如「2025：《…》，Modern Web 組佳作」）。資料與 006 的寫作區塊共用（`data/resume.yml` 的 `writing`）。0 筆時整個區塊不輸出。
-- FR-13：「內外部演講」條列，依日期由新到舊，每項為「日期 活動名稱：題目」，有簡報或活動連結時附上（新分頁開啟）。日期依語系格式化（中文 `2026/06/29`、英文 `Jun 29, 2026`）。資料來自 `data/talks.yml`。0 筆時整個區塊不輸出。
+- FR-13：「內外部演講」條列，依日期由新到舊，每項為「日期 活動名稱：題目」，有簡報或活動連結時附上（新分頁開啟）。日期依語系格式化（中文 `2026/06/29`、英文 `Jun 29, 2026`）。資料來自 `data/talks.yml`，與 006 共用。0 筆時整個區塊不輸出。
 
 ## 驗收標準
 - **003-AC1** Given 375 × 667 px 的手機視窗，When 開啟 `/about`，Then 照片與 H1（姓名）在第一個畫面內，不用捲動；頭部有 GitHub、LinkedIn、Email、「經歷 →」連結，GitHub 與 LinkedIn 在新分頁開啟並有 `rel="noopener"`，「經歷 →」連到 `/resume`。
@@ -72,6 +72,6 @@
 - `data/profile.yml`：姓名、照片、社群連結、Email
 - `data/skills.yml`：專業技術，3–6 項，每項 `label`（`{ zh, en }`）與 `items`（技術名稱陣列）
 - `data/resume.yml` 的 `writing`：與 006 共用，每筆 `year`、`title`、`url`、`note`（選填）
-- `data/talks.yml`：每筆 `date`（YYYY-MM-DD）、`event`、`title`、`links`（選填，每個連結有 `label` 與 `url`）
+- `data/talks.yml`：與 006 共用，每筆 `date`（YYYY-MM-DD）、`event`、`title`、`links`（選填，每個連結有 `label` 與 `url`）
 - 所有 `data/*.yml` 的文字欄位一律寫成 `{ zh: ..., en: ... }`，依目前語系顯示（同 002）。
 - `data/now.yml`、`data/services.yml`

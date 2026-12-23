@@ -38,9 +38,9 @@ hannahtw/
 │  ├─ now.yml                        最近在做的事
 │  ├─ services.yml                   服務卡片（首頁與關於我共用）
 │  ├─ tags.yml                       文章標籤與作品技術標籤清單（id 與中英文名稱）
-│  ├─ resume.yml                     經歷、年資、期望職位；writing（寫作，關於我與經歷頁共用）
+│  ├─ resume.yml                     年資、期望職位、工作經歷、證照、志工經歷；writing（寫作，關於我與經歷頁共用）
 │  ├─ skills.yml                     關於我的技術專長（3～6 項）
-│  ├─ talks.yml                      關於我的內外部演講
+│  ├─ talks.yml                      內外部演講（關於我與經歷頁共用）
 │  └─ travel.yml                     旅行足跡（代碼、城市、連結；/travel 使用）
 ├─ locales/                          zh-TW.json、en.json
 ├─ app/                              Nuxt 4 預設的程式碼目錄
@@ -59,7 +59,7 @@ hannahtw/
 ├─ schemas/content.ts                Markdown front matter 的 zod schema（content.config.ts 與 content-validate 共用）
 ├─ shared/                           網頁與建置共用、不依賴 zod 的常數（作品類別、段落）與 tokens 讀取
 ├─ assets/css/tokens.css             設計 tokens
-├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、中英 PDF 履歷、全站分享圖 og-default.png
+├─ public/                           圖片（images/）、服務卡片圖示（icons/services.svg）、全站分享圖 og-default.png
 ├─ tests/e2e/                        Playwright（依 spec 驗收編號命名）
 ├─ tests/fixtures/                   E2E 專用資料（E2E_FIXTURES=1 時取代 now、skills、resume、talks、travel、文章與作品；
 │                                    public/ 的測試圖片只在 E2E 建置加入）
@@ -135,7 +135,6 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
-| `resume_download` | 點擊下載 PDF 履歷 | `lang`（zh、en）、`source`（resume） |
 | `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
 | `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
 | 首頁跳出率 | 不必自訂事件 | 由 PostHog 網站分析從自動收集的瀏覽資料計算 |

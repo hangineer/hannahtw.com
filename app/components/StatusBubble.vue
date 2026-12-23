@@ -1,8 +1,34 @@
+<template>
+  <div
+    v-if="current"
+    data-testid="status-bubble"
+    role="group"
+    tabindex="0"
+    :aria-label="t('now.label')"
+    :data-count="items.length"
+    :data-index="index"
+    :data-hydrated="hydrated"
+    :data-rotating="rotating"
+    :data-paused="paused"
+    class="bubble"
+    @mouseenter="pause"
+    @mouseleave="resume"
+    @focusin="pause"
+    @focusout="resume"
+  >
+    <span aria-hidden="true" class="shrink-0">{{ NOW_EMOJI[current.type] }}</span>
+    <p aria-live="polite" aria-atomic="true" class="min-w-0 truncate">
+      <span :key="index" class="bubble-text">{{
+        t(`now.${current.type}`, { text: pick(current.text) })
+      }}</span>
+    </p>
+  </div>
+</template>
+
 <script setup lang="ts">
-// 大頭照上方的對話泡泡，輪流顯示最近在讀、去了、學的東西。
-// 每 4 秒換一筆；滑鼠移上去或用鍵盤 Tab 到泡泡時暫停，方便看完。
+// 大頭照上方的對話泡泡
+// 每 4 秒換一筆；滑鼠移上去或用鍵盤 Tab 到泡泡時暫停。
 // 系統設定「減少動態效果」或只有 1 筆時不輪播，停在第一筆。
-// data-* 屬性是給測試看目前狀態用的（第幾筆、有沒有在輪播）。
 import type { NowItem } from "../../modules/site-data"
 
 const props = defineProps<{ items: NowItem[] }>()
@@ -60,33 +86,6 @@ onBeforeUnmount(() => {
   media?.removeEventListener("change", onMotionChange)
 })
 </script>
-
-<template>
-  <div
-    v-if="current"
-    data-testid="status-bubble"
-    role="group"
-    tabindex="0"
-    :aria-label="t('now.label')"
-    :data-count="items.length"
-    :data-index="index"
-    :data-hydrated="hydrated"
-    :data-rotating="rotating"
-    :data-paused="paused"
-    class="bubble"
-    @mouseenter="pause"
-    @mouseleave="resume"
-    @focusin="pause"
-    @focusout="resume"
-  >
-    <span aria-hidden="true" class="shrink-0">{{ NOW_EMOJI[current.type] }}</span>
-    <p aria-live="polite" aria-atomic="true" class="min-w-0 truncate">
-      <span :key="index" class="bubble-text">{{
-        t(`now.${current.type}`, { text: pick(current.text) })
-      }}</span>
-    </p>
-  </div>
-</template>
 
 <style scoped>
 /* 固定在左上角、高度固定：換字時泡泡變寬變窄，也不會把下面的內容推來推去 */

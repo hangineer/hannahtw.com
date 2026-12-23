@@ -1,13 +1,3 @@
-<script setup lang="ts">
-// FR-13；contracts §2：aria-pressed 表示是否為淺色，aria-label 依狀態變化
-const { t } = useI18n()
-const { theme, toggle } = useTheme()
-const isLight = computed({
-  get: () => theme.value === "light",
-  set: () => toggle(),
-})
-</script>
-
 <template>
   <Toggle
     v-model="isLight"
@@ -43,3 +33,12 @@ const isLight = computed({
     </svg>
   </Toggle>
 </template>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const { theme, toggle } = useTheme()
+const isLight = computed({
+  get: () => theme.value === "light",
+  set: () => toggle(),
+})
+</script>

@@ -1,3 +1,24 @@
+<template>
+  <li class="flex">
+    <component
+      :is="isUrl ? ExternalLink : 'a'"
+      :href="href"
+      :data-service-id="service.id"
+      class="card flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-5 text-text no-underline"
+      @click="onClick"
+    >
+      <svg aria-hidden="true" width="28" height="28" class="text-accent">
+        <use :href="`/icons/services.svg#${service.icon}`" />
+      </svg>
+      <h3 class="text-h3 leading-heading font-medium">
+        {{ pick(service.title) }}
+      </h3>
+      <p class="text-small text-text-secondary">{{ pick(service.description) }}</p>
+      <span v-if="isUrl" class="sr-only">{{ t("common.newTab") }}</span>
+    </component>
+  </li>
+</template>
+
 <script setup lang="ts">
 // 一張服務卡片。整張卡片就是一個連結：
 // - 一般卡片：開啟寫信視窗，主旨是目前語系的卡片名稱（英文版用英文名稱）
@@ -22,27 +43,6 @@ function onClick() {
   else track("email_click", { source: "service_card", topic: props.service.id })
 }
 </script>
-
-<template>
-  <li class="flex">
-    <component
-      :is="isUrl ? ExternalLink : 'a'"
-      :href="href"
-      :data-service-id="service.id"
-      class="card flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-5 text-text no-underline"
-      @click="onClick"
-    >
-      <svg aria-hidden="true" width="28" height="28" class="text-accent">
-        <use :href="`/icons/services.svg#${service.icon}`" />
-      </svg>
-      <h3 class="text-h3 leading-heading font-medium">
-        {{ pick(service.title) }}
-      </h3>
-      <p class="text-small text-text-secondary">{{ pick(service.description) }}</p>
-      <span v-if="isUrl" class="sr-only">{{ t("common.newTab") }}</span>
-    </component>
-  </li>
-</template>
 
 <style scoped>
 .card:hover {
