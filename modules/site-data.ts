@@ -7,7 +7,7 @@ import { resolve } from "node:path"
 import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
 import countries from "i18n-iso-countries"
 import { parse } from "yaml"
-import type { Localized } from "./profile-schema"
+import { missingLangErrors, type Localized } from "./profile-schema"
 import { CONTINENT } from "./travel-geo"
 
 export type NowType = "reading" | "travel" | "learning"
@@ -102,7 +102,7 @@ function checkLocalized(
   max?: { zh: number; en: number },
 ) {
   if (!isLocalized(v)) {
-    errors.push(`${at}：需要 zh 與 en`)
+    errors.push(...missingLangErrors(at, v))
     return
   }
   if (max && len(v.zh) > max.zh) errors.push(`${at}.zh：最多 ${max.zh} 字（目前 ${len(v.zh)}）`)

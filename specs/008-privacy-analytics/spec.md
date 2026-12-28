@@ -20,7 +20,7 @@
   2. 用途：只用於回覆來信，不提供給第三方
   3. 保存期間與如何要求刪除
   4. 分析工具：PostHog 使用的 Cookie、記錄的資料（含大略地理位置）、如何撤回同意
-     以及同意後用來記住語言選擇的語系 Cookie（見 007 FR-7）
+     以及同意後用來記住語言選擇的語系 Cookie `hannahtw_lang`（保存一年，見 007 FR-7）
      另列出不需同意的必要設定：Cookie 同意選擇、深淺色主題（存在 `localStorage`，不含個人資料、不用於追蹤）
   5. 聯絡方式與最後更新日期
 - FR-2：每頁頁尾都有隱私權聲明連結。
@@ -28,7 +28,7 @@
 ### Cookie 同意橫幅
 - FR-3：自製元件 `CookieConsent.vue`，首次造訪時出現在畫面底部。
 - FR-4：「接受」與「拒絕」按鈕同樣顯眼；附隱私權聲明連結。
-- FR-5：選擇存在 `localStorage`；之後不再出現。
+- FR-5：選擇存在 `localStorage`（鍵 `hannahtw:consent`，值 `granted`／`denied`）；之後不再出現。橫幅的「接受」「拒絕」分別呼叫 `useConsent().grant()`、`deny()` 寫入，不自己讀寫這個鍵（007 contracts §2）。
 - FR-6：頁尾「Cookie 設定」可重新開啟橫幅並改變選擇。
 - FR-6a：橫幅加上 `data-print-hide` 屬性，列印時隱藏（006 FR-6 的列印樣式會處理）。
 - FR-7：可只用鍵盤操作，焦點順序合理。
@@ -53,7 +53,7 @@
 - **008-AC2** Given 首次造訪，Then 出現 Cookie 橫幅。
 - **008-AC3** When 選擇後重新整理，Then 橫幅不再出現。
 - **008-AC4** Given 選擇「拒絕」並瀏覽數頁、切換主題與語系，Then 瀏覽器中沒有任何 Cookie，`localStorage` 只有 Cookie 同意選擇與主題兩項。
-- **008-AC5** When 點頁尾「Cookie 設定」，Then 橫幅重新出現並可改變選擇。
+- **008-AC5** When 點頁尾「Cookie 設定」，Then 橫幅重新出現並可改變選擇；Given 已同意並記住 EN（007 FR-7），When 改成拒絕，Then 語系 Cookie 被刪除。
 - **008-AC6** 只用鍵盤可完成接受或拒絕。
 - **008-AC7** When 點擊頁尾 Email，Then 送出一次 `email_click`，`source: "footer"`。
 - **008-AC8** Given 首次造訪且尚未選擇，When 瀏覽兩頁並點擊頁尾 Email，Then PostHog 收到頁面瀏覽與 `email_click` 事件，瀏覽器中沒有任何 Cookie。

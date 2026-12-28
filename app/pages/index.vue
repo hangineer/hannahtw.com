@@ -7,6 +7,7 @@
 </template>
 
 <script setup lang="ts">
+import { ROOT_REDIRECT_SCRIPT } from "../utils/localeMemory"
 import { pickNowItems } from "../utils/now"
 
 definePageMeta({
@@ -17,6 +18,13 @@ definePageMeta({
     "content/{locale}/blog/",
   ],
 })
+
+const { locale } = useI18n()
+if (import.meta.server && locale.value === "zh-TW") {
+  useHead({
+    script: [{ innerHTML: ROOT_REDIRECT_SCRIPT, tagPosition: "head", tagPriority: "critical" }],
+  })
+}
 
 const { items } = useNow()
 const nowItems = pickNowItems(items)

@@ -19,7 +19,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **決定**：
   - `localStorage` 鍵名 `hannahtw:theme`，值為 `dark` 或 `light`；沒有值時用 `dark`。
   - 在 `app.head.script` 放一段 inline script（`tagPosition: 'head'`），在 CSS 套用前讀取 `localStorage` 並設定 `document.documentElement.dataset.theme`。靜態 HTML **不**輸出 `data-theme`（沒有屬性時 `tokens.css` 的 `@theme` 預設值就是深色），由 inline script 一律設定 `dark` 或 `light`。（實作時調整：若用 `app.head.htmlAttrs` 宣告 `data-theme`，hydration 時 Nuxt 的 head 管理會把它重設成 `dark`，蓋掉使用者選的淺色。）
-  - `useTheme()` composable 負責讀寫與切換；切換按鈕用 Reka UI `Toggle`，`aria-label` 依目前狀態顯示「切換到淺色」／「切換到深色」（文案在 `locales/*.json`）。
+  - `useTheme()` composable 負責讀寫與切換；切換按鈕用原生 `<button aria-pressed>`（2026-12-24 起，原為 Reka UI `Toggle`，改的原因見 spec FR-13），`aria-label` 依目前狀態顯示「切換到淺色」／「切換到深色」（文案在 `locales/*.json`）。
 - **理由**：靜態網站沒有伺服器可以依 Cookie 輸出主題，只能在 head 用同步 script 搶在第一次繪製前設定，才不會閃爍。依 008 FR-7a，主題是同意前允許存放的兩項必要設定之一。
 - **考慮過**：`@nuxtjs/color-mode` 模組：功能重疊，而且預設會依系統偏好；spec 規定預設深色，自己寫十幾行就夠，不多加依賴。
 

@@ -7,7 +7,7 @@ import { resolve } from "node:path"
 import { addPlugin, defineNuxtModule, extendPages } from "@nuxt/kit"
 
 export const E2E_VARIANTS = {
-  home: ["now-single", "now-empty", "posts-empty"],
+  home: ["now-single", "now-empty", "posts-empty", "posts-two"],
   about: [
     "now-no-learning",
     "now-empty",

@@ -242,7 +242,7 @@ test.describe("003 最新文章與精選作品", () => {
     await page.goto("/en/about")
     await expect(
       page.locator("section[aria-labelledby=posts-title]").getByTestId("post-item"),
-    ).toHaveCount(fixturePosts("en").length)
+    ).toHaveCount(Math.min(3, fixturePosts("en").length))
   })
 })
 

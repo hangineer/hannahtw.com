@@ -1,9 +1,8 @@
-// 建置一開始檢查 Markdown 內容（關於我、作品、文章）的格式，寫錯就讓建置失敗。
+// 建置一開始檢查 Markdown 內容的格式，寫錯就讓建置失敗。
 // 為什麼要自己檢查：Nuxt Content 遇到 front matter 格式錯誤時，只會印一行警告、略過那個檔案，
 // 建置照樣成功，結果是網站上的內容默默少了一塊（2026-12-15 實測，見 specs/003-about/research.md R5）。
-// 錯誤訊息會列出所有問題，每一筆都有檔案路徑和欄位，例如：
-//   content/zh/projects/demo.md tech[1]：vuejs 不在 data/tags.yml
-// 跑 E2E 測試時（E2E_FIXTURES=1），作品與文章改讀 tests/fixtures/content/ 的測試資料。
+// 錯誤訊息會列出所有問題，每一筆都有檔案路徑和欄位
+
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { defineNuxtModule } from "@nuxt/kit"
@@ -175,7 +174,35 @@ function checkBlog(root: string, base: string, lang: Lang, tagIds: Set<string>, 
   }
 }
 
-/** 檢查關於我、作品與文章的內容，回傳錯誤清單（空的代表全部合法） */
+function pairFlags(root: string, file: string): { draft: boolean; external: boolean } {
+  try {
+    const m = FRONT_MATTER.exec(readFileSync(join(root, file), "utf8"))
+    const data = (m ? parse(m[1]!) : null) ?? {}
+    return { draft: data.draft === true, external: !!data.external }
+  } catch {
+    return { draft: false, external: false }
+  }
+}
+
+function checkCounterpart(root: string, from: string, to: string, errors: string[]) {
+  const toNames = new Set(markdownFiles(root, to))
+  for (const name of markdownFiles(root, from)) {
+    const { draft, external } = pairFlags(root, `${from}/${name}`)
+    if (draft || external) continue
+    if (!toNames.has(name)) errors.push(`${to}/${name}：缺少（${from}/${name} 已存在）`)
+    else if (pairFlags(root, `${to}/${name}`).draft)
+      errors.push(`${to}/${name}：缺少（${from}/${name} 已發布，這邊是草稿）`)
+  }
+}
+
+function checkPairs(root: string, base: string, section: "blog" | "projects", errors: string[]) {
+  const zh = `${base}/zh/${section}`
+  const en = `${base}/en/${section}`
+
+  checkCounterpart(root, zh, en, errors)
+  checkCounterpart(root, en, zh, errors)
+}
+
 export function validateContent(root: string, { fixtures }: { fixtures: boolean }): string[] {
   const errors: string[] = []
   const tags = parse(readFileSync(join(root, "data/tags.yml"), "utf8")) ?? []
@@ -188,6 +215,8 @@ export function validateContent(root: string, { fixtures }: { fixtures: boolean 
     checkProjects(root, base, lang, tagIds, errors)
     checkBlog(root, base, lang, tagIds, errors)
   }
+  checkPairs(root, base, "blog", errors)
+  checkPairs(root, base, "projects", errors)
   return errors
 }
 

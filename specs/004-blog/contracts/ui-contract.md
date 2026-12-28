@@ -120,5 +120,5 @@
 |---|---|---|
 | `tests/fixtures/content/zh/blog/` | 12 篇已發布（全部有 `vue`，1 篇外部），1 篇草稿 | 004-AC1、AC2、AC4、AC5 |
 | 其中一篇站內文章 | H2、H3、程式碼區塊；正文 1,000 個中文字 | 004-AC3、AC6、AC7、AC8、FR-7 |
-| `tests/fixtures/content/en/blog/` | 2 篇（002-AC10 需要），其中一篇正文 150 個英文單字 | 004-AC8 |
+| `tests/fixtures/content/en/blog/` | 11 篇，與中文成對（不含外部的 post-c 與草稿，007 FR-5），其中一篇正文 150 個英文單字 | 004-AC8、007-AC4 |
 | `career` 標籤 | 沒有任何文章 | FR-3 的「沒有符合的文章」 |

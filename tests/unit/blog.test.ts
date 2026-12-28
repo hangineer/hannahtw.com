@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   PER_PAGE,
   filterByTag,
+  alternateListPath,
   paginate,
   pickRelated,
   ogImageUrl,
@@ -164,5 +165,20 @@ describe("tagsWithPosts（005 FR-9、AC9）", () => {
   })
   it("沒有文章時是空集合", () => {
     expect(tagsWithPosts([]).size).toBe(0)
+  })
+})
+
+// 007 research R6：另一語系沒有第 N 頁時，切換與 hreflang 指向列表第一頁
+describe("alternateListPath", () => {
+  it("另一語系有第 N 頁時指向同一頁", () => {
+    expect(alternateListPath(2, 2)).toBe("/blog/page/2")
+    expect(alternateListPath(3, 5)).toBe("/blog/page/3")
+  })
+  it("第 1 頁是 /blog", () => {
+    expect(alternateListPath(1, 1)).toBe("/blog")
+  })
+  it("另一語系頁數不足時指向 /blog", () => {
+    expect(alternateListPath(2, 1)).toBe("/blog")
+    expect(alternateListPath(4, 3)).toBe("/blog")
   })
 })

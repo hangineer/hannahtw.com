@@ -25,7 +25,7 @@
 - 連結依序為 about、blog、projects、resume、travel（FR-2），中文路徑無前綴，英文加 `/en`。
 - 目前位置：`aria-current="page"` 或 `aria-current="true"`，兩者都帶 `data-active`（FR-4，規則見 data-model「導覽連結」）。
 - 語系切換：連到 `useSwitchLocalePath()` 產生的對應網址，保留目前頁面（007 FR-2）。
-- 主題切換：Reka UI `Toggle`，`aria-pressed` 反映是否為淺色，`aria-label` 隨狀態變化。
+- 主題切換：原生 `<button type="button">`，`aria-pressed` 反映是否為淺色（`"true"`／`"false"`），`aria-label` 隨狀態變化。
 - 手機（< 768 px）：選單按鈕 `aria-label="nav.menu"`、`aria-expanded`；開啟後為 `role="dialog"`，Esc／點遮罩關閉，焦點回到選單按鈕。
 
 ## 3. 頁尾
@@ -50,7 +50,7 @@
 | `useTheme()` | `{ theme: Ref<'dark'\|'light'>, toggle(): void }` | 001 |
 | `useMailto()` | `(subject?: string) => string`，產生 `mailto:` 網址，主旨經 `encodeURIComponent` | 001（002 的服務卡片沿用） |
 | `useAnalytics()` | `{ track(event: string, props?: Record<string, string>): void }` | 001 定義介面（不送資料）；008 接上 PostHog 與同意狀態 |
-| `useConsent()` | `{ reopen(): void }` | 001 定義介面（no-op）；008 實作 |
+| `useConsent()` | `{ state, grant(), deny(), reopen(): void }`，完整簽名見 007 contracts §2 | 001 定義 `reopen`（no-op）；007 實作 `state`、`grant`、`deny`；008 實作 `reopen` 與橫幅 |
 | `useLastUpdated()` | `() => Date \| null`，依目前頁面的 `contentSources` 回傳最新日期 | 001 |
 
 ## 6. 404

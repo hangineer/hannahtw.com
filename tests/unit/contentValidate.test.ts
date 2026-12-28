@@ -53,6 +53,9 @@ function writeValidSite() {
   write("content/en/projects/demo.md", md(project("en"), PROJECT_BODY.en))
 }
 
+/** 只寫單一語系檔案的測試，排除 007 的中英成對錯誤（成對規則在檔尾另外測） */
+const withoutPairs = (errors: string[]) => errors.filter((e) => !e.includes("缺少（"))
+
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "content-validate-"))
   writeValidSite()
@@ -134,7 +137,7 @@ describe("Project（content/*/projects/*.md）", () => {
 
   it("檔名只能用英文小寫、數字與 -", () => {
     write("content/zh/projects/My_Project.md", md(project("zh"), PROJECT_BODY.zh))
-    expect(run()).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
+    expect(withoutPairs(run())).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
   })
 
   it("Project.title、Project.role、Project.coverAlt 必填", () => {
@@ -235,7 +238,7 @@ describe("Project（content/*/projects/*.md）", () => {
   it("fixtures 模式讀 tests/fixtures/content 的作品", () => {
     write("tests/fixtures/content/zh/projects/bad.md", md(project("zh", { order: "x" }), PROJECT_BODY.zh))
     expect(run()).toEqual([])
-    expect(run(true)).toEqual([
+    expect(withoutPairs(run(true))).toEqual([
       expect.stringContaining("tests/fixtures/content/zh/projects/bad.md"),
     ])
   })
@@ -309,7 +312,7 @@ describe("BlogPost（content/*/blog/*.md）", () => {
 
   it("檔名只能用英文小寫、數字與 -", () => {
     write("content/zh/blog/My Post.md", post())
-    expect(run()).toEqual([expect.stringMatching(/content\/zh\/blog\/My Post\.md：檔名/)])
+    expect(withoutPairs(run())).toEqual([expect.stringMatching(/content\/zh\/blog\/My Post\.md：檔名/)])
   })
 
   it("站內文章的內文不可以有 H1，也不可以空白", () => {
@@ -332,8 +335,59 @@ describe("BlogPost（content/*/blog/*.md）", () => {
 
   it("fixtures: true 時檢查 tests/fixtures/content/ 的文章", () => {
     write("tests/fixtures/content/zh/blog/bad.md", post().replace("tags: [vue]", "tags: [nope]"))
-    expect(run(true)).toEqual([
+    expect(withoutPairs(run(true))).toEqual([
       expect.stringContaining("tests/fixtures/content/zh/blog/bad.md tags[0]：nope"),
     ])
+  })
+})
+
+// 007 FR-5、data-model「ContentPair」：中英文內容以檔名成對，缺一邊就報錯
+describe("中英成對（007）", () => {
+  const post = (extra: Record<string, unknown> = {}) =>
+    md({ title: "文章", description: "說明", date: "2026-12-01", tags: ["vue"], ...extra }, "內容")
+  const pairErrors = () => validateContent(root, { fixtures: false }).filter((e) => e.includes("缺少（"))
+
+  it("兩邊都有時沒有錯誤", () => {
+    write("content/zh/blog/a.md", post())
+    write("content/en/blog/a.md", post())
+    expect(validateContent(root, { fixtures: false })).toEqual([])
+  })
+
+  it("中有英無、英有中無都報錯，列出缺少的路徑", () => {
+    write("content/zh/blog/a.md", post())
+    write("content/en/blog/b.md", post())
+    expect(pairErrors()).toEqual([
+      "content/en/blog/a.md：缺少（content/zh/blog/a.md 已存在）",
+      "content/zh/blog/b.md：缺少（content/en/blog/b.md 已存在）",
+    ])
+  })
+
+  it("作品缺一邊也報錯", () => {
+    write("content/zh/projects/solo.md", md(project("zh"), PROJECT_BODY.zh))
+    expect(pairErrors()).toEqual([
+      "content/en/projects/solo.md：缺少（content/zh/projects/solo.md 已存在）",
+    ])
+  })
+
+  it("只有一邊且是草稿時不檢查；拿掉 draft 後報錯", () => {
+    write("content/zh/blog/b.md", post({ draft: true }))
+    expect(pairErrors()).toEqual([])
+    write("content/zh/blog/b.md", post())
+    expect(pairErrors()).toEqual(["content/en/blog/b.md：缺少（content/zh/blog/b.md 已存在）"])
+  })
+
+  it("兩邊都存在但一邊已發布、另一邊是草稿時報錯", () => {
+    write("content/zh/blog/c.md", post())
+    write("content/en/blog/c.md", post({ draft: true }))
+    expect(pairErrors()).toEqual([
+      "content/en/blog/c.md：缺少（content/zh/blog/c.md 已發布，這邊是草稿）",
+    ])
+    write("content/zh/blog/c.md", post({ draft: true }))
+    expect(pairErrors()).toEqual([])
+  })
+
+  it("外部文章不檢查成對", () => {
+    write("content/zh/blog/ext.md", post({ external: "https://example.com/post" }))
+    expect(pairErrors()).toEqual([])
   })
 })

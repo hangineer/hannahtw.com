@@ -37,7 +37,7 @@ function siteWithProject(
       "---\ntitle: t\ndescription: d\nheadline: h\n---\n\n第一段\n\n第二段\n",
     )
   }
-  const base = {
+  const valid = {
     title: "壞作品",
     summary: "一句說明",
     cover: "/images/c",
@@ -48,12 +48,20 @@ function siteWithProject(
     role: "前端",
     featured: "false",
     order: "1",
-    ...overrides,
   }
+  const base = { ...valid, ...overrides }
   const lines = Object.entries(base).map(([k, v]) => `${k}: ${v}`)
   writeFileSync(
     join(root, "content/zh/projects/bad.md"),
     `---\n${lines.join("\n")}\n${links}---\n\n${body}\n`,
+  )
+  // 007 FR-5：中英成對，補一份合法的英文版，讓檢查只反映中文版的問題
+  const enLines = Object.entries({ ...valid, period: "2024-03 – present" }).map(
+    ([k, v]) => `${k}: ${v}`,
+  )
+  writeFileSync(
+    join(root, "content/en/projects/bad.md"),
+    `---\n${enLines.join("\n")}\n${links}---\n\n${sections(SECTIONS_EN)}\n`,
   )
   return validateContent(root, { fixtures: false }).join("\n")
 }

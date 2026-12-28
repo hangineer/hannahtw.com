@@ -1,8 +1,10 @@
 <template>
-  <Toggle
-    v-model="isLight"
+  <button
+    type="button"
+    :aria-pressed="isLight ? 'true' : 'false'"
     :aria-label="isLight ? t('theme.toDark') : t('theme.toLight')"
     class="rounded p-2 text-text-secondary hover:text-text"
+    @click="toggle"
   >
     <svg
       v-if="!isLight"
@@ -31,14 +33,11 @@
     >
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
     </svg>
-  </Toggle>
+  </button>
 </template>
 
 <script setup lang="ts">
 const { t } = useI18n()
 const { theme, toggle } = useTheme()
-const isLight = computed({
-  get: () => theme.value === "light",
-  set: () => toggle(),
-})
+const isLight = computed(() => theme.value === "light")
 </script>

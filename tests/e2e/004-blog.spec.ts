@@ -7,7 +7,7 @@ import { fixturePosts, gotoHydrated, readYaml } from "./helpers"
 
 // specs/004-blog/spec.md 驗收標準；測試名稱以驗收編號開頭（憲章 V）
 // 測試用的建置會設定 E2E_FIXTURES=1：文章改用 tests/fixtures/content/（中文 12 篇已發布、全部有 vue、
-// post-c 是外部文章、post-draft 是草稿；英文 2 篇）。見 specs/004-blog/contracts/ui-contract.md §8。
+// post-c 是外部文章、post-draft 是草稿；英文 11 篇，與中文成對，只少 post-c 與 post-draft，見 007 FR-5）。見 specs/004-blog/contracts/ui-contract.md §8。
 
 const posts = fixturePosts("zh")
 const tags = readYaml<{ id: string; name: { zh: string } }[]>("data/tags.yml")

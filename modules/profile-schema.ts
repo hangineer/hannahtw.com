@@ -29,6 +29,15 @@ function isLocalized(v: unknown): v is Localized {
 
 const len = (s: string) => [...s].length
 
+export function missingLangErrors(field: string, v: unknown): string[] {
+  const o = (v && typeof v === "object" ? v : {}) as Partial<Record<"zh" | "en", unknown>>
+  const has = (x: unknown) => typeof x === "string" && x !== ""
+  return [
+    ...(has(o.zh) ? [] : [`${field}.zh：缺少中文`]),
+    ...(has(o.en) ? [] : [`${field}.en：缺少英文`]),
+  ]
+}
+
 function checkLength(errors: string[], field: string, v: Localized, zh: number, en: number) {
   if (len(v.zh) > zh) errors.push(`${field}.zh：最多 ${zh} 字（目前 ${len(v.zh)}）`)
   if (len(v.en) > en) errors.push(`${field}.en：最多 ${en} 字元（目前 ${len(v.en)}）`)
@@ -42,11 +51,11 @@ export function validateProfile(data: unknown, options: { publicDir?: string } =
   const errors: string[] = []
   const p = (data ?? {}) as Partial<Profile>
 
-  if (!isLocalized(p.name)) errors.push("name：需要 zh 與 en")
+  errors.push(...missingLangErrors("name", p.name))
   if (typeof p.email !== "string" || !EMAIL.test(p.email)) errors.push("email：不是合法的 Email")
-  if (!isLocalized(p.intro)) errors.push("intro：需要 zh 與 en")
+  if (!isLocalized(p.intro)) errors.push(...missingLangErrors("intro", p.intro))
   else checkLength(errors, "intro", p.intro, 30, 80)
-  if (!isLocalized(p.bio)) errors.push("bio：需要 zh 與 en")
+  if (!isLocalized(p.bio)) errors.push(...missingLangErrors("bio", p.bio))
   else checkLength(errors, "bio", p.bio, 60, 200)
 
   if (typeof p.avatar !== "string" || p.avatar === "") {

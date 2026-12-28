@@ -34,8 +34,12 @@ describe("validateProfile（002 擴充）", () => {
 
   it("Profile.bio 必填，需要 zh 與 en", () => {
     expect(validateProfile({ ...base, bio: { zh: "a" } }, { publicDir })).toContain(
-      "bio：需要 zh 與 en",
+      "bio.en：缺少英文",
     )
+    // 007 FR-4b：分別指出缺哪一邊
+    const errors = validateProfile({ ...base, bio: undefined }, { publicDir })
+    expect(errors).toContain("bio.zh：缺少中文")
+    expect(errors).toContain("bio.en：缺少英文")
   })
 
   it("Profile.intro：中文 ≤ 30 字、英文 ≤ 80 字元", () => {

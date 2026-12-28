@@ -44,6 +44,23 @@ describe("validateNow（NowItem）", () => {
     expect(validateNow([{ ...ok, text: { zh: "書" } }])[0]).toContain("data/now.yml [0].text")
   })
 
+  // 007 FR-4b、data-model「yml 語言欄位錯誤」：分別指出缺哪一邊
+  it("缺語言欄位時錯誤訊息指出 .zh 或 .en", () => {
+    expect(validateNow([{ ...ok, text: { zh: "書" } }])).toEqual([
+      "data/now.yml [0].text.en：缺少英文",
+    ])
+    expect(validateNow([{ ...ok, text: { en: "Book" } }])).toEqual([
+      "data/now.yml [0].text.zh：缺少中文",
+    ])
+    expect(validateNow([{ ...ok, text: undefined }])).toEqual([
+      "data/now.yml [0].text.zh：缺少中文",
+      "data/now.yml [0].text.en：缺少英文",
+    ])
+    expect(validateNow([{ ...ok, text: { zh: "書", en: "" } }])).toEqual([
+      "data/now.yml [0].text.en：缺少英文",
+    ])
+  })
+
   it("NowItem.text 長度：中文 ≤ 20 字、英文 ≤ 48 字元", () => {
     expect(validateNow([{ ...ok, text: L("字".repeat(21), "a") }])[0]).toContain("[0].text.zh")
     expect(validateNow([{ ...ok, text: L("字", "a".repeat(49)) }])[0]).toContain("[0].text.en")
@@ -289,7 +306,8 @@ describe("validateResume（Resume、WritingItem）", () => {
       }),
     )
     expect(errors).toEqual([
-      "data/resume.yml writing[0].title：需要 zh 與 en",
+"data/resume.yml writing[0].title.zh：缺少中文",
+      "data/resume.yml writing[0].title.en：缺少英文",
       "data/resume.yml writing[1].title.zh：最多 40 字（目前 41）",
       "data/resume.yml writing[2].note.en：最多 100 字元（目前 101）",
     ])
@@ -315,7 +333,8 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
 
   it("Resume.title 必填，中文 ≤ 30 字、英文 ≤ 60 字元", () => {
     expect(validateResume(baseResume({ title: undefined }))).toEqual([
-      "data/resume.yml title：需要 zh 與 en",
+"data/resume.yml title.zh：缺少中文",
+      "data/resume.yml title.en：缺少英文",
     ])
     expect(validateResume(baseResume({ title: L("字".repeat(31), "ok") }))).toEqual([
       "data/resume.yml title.zh：最多 30 字（目前 31）",
@@ -329,8 +348,9 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
 
   it("WorkItem.company、WorkItem.role 必填", () => {
     expect(validateResume(baseResume({ work: [work({ company: undefined, role: L("", "x") })] }))).toEqual([
-      "data/resume.yml work[0].company：需要 zh 與 en",
-      "data/resume.yml work[0].role：需要 zh 與 en",
+"data/resume.yml work[0].company.zh：缺少中文",
+      "data/resume.yml work[0].company.en：缺少英文",
+      "data/resume.yml work[0].role.zh：缺少中文",
     ])
   })
 
@@ -386,7 +406,8 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
         }),
       ),
     ).toEqual([
-      "data/resume.yml certifications[0].name：需要 zh 與 en",
+"data/resume.yml certifications[0].name.zh：缺少中文",
+      "data/resume.yml certifications[0].name.en：缺少英文",
       "data/resume.yml certifications[1].date：2024-00 不是有效的 YYYY-MM",
       "data/resume.yml certifications[2].url：必須以 https:// 開頭",
     ])
@@ -419,7 +440,8 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
       "data/resume.yml volunteer[1].years[0]：必須是 2000～2100 的整數",
       "data/resume.yml volunteer[2].years：年份重複（2023）",
       "data/resume.yml volunteer[3].note.zh：最多 80 字（目前 81）",
-      "data/resume.yml volunteer[4].role：需要 zh 與 en",
+"data/resume.yml volunteer[4].role.zh：缺少中文",
+      "data/resume.yml volunteer[4].role.en：缺少英文",
     ])
   })
 })

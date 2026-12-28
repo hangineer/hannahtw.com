@@ -11,6 +11,7 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
+    locale: "zh-TW",
     trace: "on-first-retry",
   },
   projects: [

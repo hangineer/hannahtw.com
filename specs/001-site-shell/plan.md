@@ -37,7 +37,7 @@
 | 原則 | 檢查 | 結果 |
 |---|---|---|
 | I. 規格優先 | spec 已 clarify（2 題），沒有未勾的待決事項 | ✅ |
-| II. 無障礙 | Dialog、Toggle、DropdownMenu 用 Reka UI；`aria-current`、跳到主要內容、焦點回復；axe 掃描納入 E2E | ✅ |
+| II. 無障礙 | Dialog、DropdownMenu 用 Reka UI（主題切換 2026-12-24 改為原生 `aria-pressed` 按鈕）；`aria-current`、跳到主要內容、焦點回復；axe 掃描納入 E2E | ✅ |
 | III. 效能 | 主題 inline script 極小；字型由 @nuxt/fonts 處理；Lighthouse CI 失敗即不部署 | ✅（字型對 LCP 的影響需實測，見 R11） |
 | IV. 設計系統 | 只用 `tokens.css`；`data-theme` 切換，不用 `dark:` | ✅ |
 | V. 測試 | 001-AC1～AC8 各一個 Playwright 測試；純函式用 Vitest | ✅ |
@@ -76,7 +76,7 @@ app/
 │   ├── NavLinks.vue
 │   ├── MobileMenu.vue            # Reka UI Dialog
 │   ├── LocaleSwitcher.vue        # Reka UI DropdownMenu
-│   ├── ThemeToggle.vue           # Reka UI Toggle
+│   ├── ThemeToggle.vue           # 原生 <button aria-pressed>
 │   ├── AppFooter.vue
 │   └── ExternalLink.vue          # target=_blank rel=noopener
 ├── composables/

@@ -38,7 +38,7 @@
 ### 深淺色主題
 - FR-11：預設深色；切換後存在 `localStorage`，下次造訪沿用。
 - FR-12：主題在 HTML 輸出前就決定（inline script 設定 `data-theme`），載入時不閃爍。
-- FR-13：切換按鈕用 Reka UI Toggle，有可讀的 `aria-label`。
+- FR-13：切換按鈕用原生 `<button>`，以 `aria-pressed` 表示是否為淺色，有可讀的 `aria-label`。（2026-12-24 由 Reka UI Toggle 改為原生按鈕：只有它讓 Reka UI 進入每頁都要下載的入口 chunk，改掉後每頁 JS 少約 6.7 KB，見 007 T033。）
 
 ### 404
 - FR-14：不存在的網址回傳 404 狀態碼與自訂 404 頁，提供回首頁的連結。

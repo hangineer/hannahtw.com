@@ -21,7 +21,8 @@
       ],
       "numberOfRuns": 1,
       "settings": {
-        "formFactor": "mobile"
+        "formFactor": "mobile",
+        "chromeFlags": "--lang=zh-TW"
       }
     },
     "assert": {

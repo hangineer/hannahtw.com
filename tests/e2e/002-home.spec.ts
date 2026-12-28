@@ -139,7 +139,7 @@ test.describe("002 自我介紹與狀態泡泡", () => {
   })
 })
 
-// ── US2 最新文章（fixtures：中文 4 篇已發布 + 1 篇 draft；英文 2 篇）──
+// ── US2 最新文章（fixtures 見 tests/e2e/004-blog.spec.ts 檔頭；「只有 2 篇」用 /__e2e/home/posts-two）──
 const tags = parse(readFileSync("data/tags.yml", "utf8")) as { id: string; name: { zh: string } }[]
 
 test.describe("002 最新文章", () => {
@@ -177,17 +177,12 @@ test.describe("002 最新文章", () => {
   })
 
   test("002-AC10 只有 2 篇時顯示 2 篇；0 篇時沒有最新文章區塊", async ({ page }) => {
-    expect(fixturePosts("en")).toHaveLength(2)
-    await page.goto("/en")
-    const section = page.getByRole("region", { name: "Latest posts" })
+    await page.goto("/__e2e/home/posts-two")
+    const section = page.locator("section[aria-labelledby=posts-title]")
     await expect(section.getByTestId("post-item")).toHaveCount(2)
-    await expect(section.getByRole("link", { name: "All posts →" })).toHaveAttribute(
+    await expect(section.getByRole("link", { name: "看全部文章 →" })).toHaveAttribute(
       "href",
-      /^\/en\/blog\/?$/,
-    )
-    await expect(section.getByTestId("post-item").first().getByRole("link")).toHaveAttribute(
-      "href",
-      /^\/en\/blog\/[^/]+\/?$/,
+      /^\/blog\/?$/,
     )
 
     await page.goto("/__e2e/home/posts-empty")

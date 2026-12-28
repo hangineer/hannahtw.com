@@ -46,6 +46,13 @@ export function paginate<T>(posts: readonly T[], page: number): { items: T[]; to
   return { items: posts.slice((page - 1) * PER_PAGE, page * PER_PAGE), totalPages }
 }
 
+/**
+ * 另一語系也有第 page 頁就指向同一頁，否則指向列表第一頁。第 1 頁是 /blog。
+ */
+export function alternateListPath(page: number, otherTotalPages: number): string {
+  return page > 1 && page <= otherTotalPages ? `/blog/page/${page}` : "/blog"
+}
+
 /** 含該標籤的全部文章，維持原本順序 */
 export function filterByTag<T extends { tags: readonly string[] }>(
   posts: readonly T[],
