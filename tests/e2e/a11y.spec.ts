@@ -18,6 +18,8 @@ const PAGES = [
   "/en/travel",
   "/resume",
   "/en/resume",
+  "/privacy",
+  "/en/privacy",
   "/not-exist",
 ]
 

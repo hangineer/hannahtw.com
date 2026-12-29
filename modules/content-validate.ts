@@ -8,7 +8,15 @@ import { join, resolve } from "node:path"
 import { defineNuxtModule } from "@nuxt/kit"
 import { parse } from "yaml"
 import type { ZodIssue, ZodTypeAny } from "zod"
-import { PROJECT_SECTIONS, aboutSchema, blogSchema, projectSchema, type Lang } from "../schemas/content"
+import {
+  PRIVACY_SECTIONS,
+  PROJECT_SECTIONS,
+  aboutSchema,
+  blogSchema,
+  privacySchema,
+  projectSchema,
+  type Lang,
+} from "../schemas/content"
 
 const LANGS: Lang[] = ["zh", "en"]
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*\.md$/
@@ -44,7 +52,8 @@ function readMarkdown(root: string, file: string, errors: string[]): Parsed | un
   }
 }
 
-function check(schema: ZodTypeAny, file: string, data: unknown, errors: string[]) {
+/** 用 schema 解析 data：成功回傳解析後的資料；失敗時把錯誤加進 errors、回傳 undefined */
+function parseWithSchema(schema: ZodTypeAny, file: string, data: unknown, errors: string[]) {
   const result = schema.safeParse(data)
   if (!result.success) errors.push(...result.error.issues.map((i) => issueText(file, i)))
   return result.success ? (result.data as Record<string, unknown>) : undefined
@@ -54,7 +63,7 @@ function checkAbout(root: string, lang: Lang, errors: string[]) {
   const file = `content/${lang}/about.md`
   const md = readMarkdown(root, file, errors)
   if (!md) return
-  check(aboutSchema(lang), file, md.data, errors)
+  parseWithSchema(aboutSchema(lang), file, md.data, errors)
 
   const body = md.body.replace(/<!--[\s\S]*?-->/g, "")
   if (/^#{1,6}\s/m.test(body))
@@ -62,6 +71,26 @@ function checkAbout(root: string, lang: Lang, errors: string[]) {
   const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim()).length
   if (paragraphs < 2 || paragraphs > 3)
     errors.push(`${file}：內文要有 2–3 個段落（目前 ${paragraphs} 個）`)
+}
+
+function withDate(data: Record<string, unknown>, key: string): Record<string, unknown> {
+  const raw = { ...data }
+  const v = raw[key]
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const d = new Date(`${v}T00:00:00Z`)
+    if (!Number.isNaN(d.getTime())) raw[key] = d
+  }
+  return raw
+}
+
+function checkPrivacy(root: string, lang: Lang, errors: string[]) {
+  const file = `content/${lang}/privacy.md`
+  const md = readMarkdown(root, file, errors)
+  if (!md) return
+  parseWithSchema(privacySchema(lang), file, withDate(md.data, "updatedAt"), errors)
+  const actual = [...md.body.matchAll(/^##\s+(.+?)\s*#*\s*$/gm)].map((m) => m[1]!)
+  for (const t of PRIVACY_SECTIONS[lang])
+    if (!actual.includes(t)) errors.push(`${file}：缺少「## ${t}」`)
 }
 
 function checkProjects(
@@ -81,7 +110,7 @@ function checkProjects(
     const md = readMarkdown(root, file, errors)
     if (!md) continue
 
-    const data = check(projectSchema(lang), file, md.data, errors) ?? md.data
+    const data = parseWithSchema(projectSchema(lang), file, md.data, errors) ?? md.data
     const category = data.category
     if (Array.isArray(category) && new Set(category).size !== category.length)
       errors.push(`${file} category：類別不可重複`)
@@ -126,9 +155,7 @@ function checkProjectSections(file: string, lang: Lang, body: string, errors: st
 
 /** 去掉 HTML 註解與程式碼區塊，避免裡面的 # 被當成標題 */
 const stripNonProse = (body: string) =>
-  body
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
+  body.replace(/<!--[\s\S]*?-->/g, "").replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "")
 
 /** 列出資料夾裡的 .md 檔（依檔名排序）；資料夾不存在時是空陣列 */
 const markdownFiles = (root: string, dir: string) =>
@@ -147,13 +174,8 @@ function checkBlog(root: string, base: string, lang: Lang, tagIds: Set<string>, 
     const md = readMarkdown(root, file, errors)
     if (!md) continue
 
-    // yaml 套件把 2026-12-15 讀成文字，Nuxt Content 讀成日期；這裡先轉成日期再檢查
-    const raw = { ...md.data }
-    if (typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) {
-      const d = new Date(`${raw.date}T00:00:00Z`)
-      if (!Number.isNaN(d.getTime())) raw.date = d
-    }
-    const data = check(blogSchema(lang), file, raw, errors) ?? raw
+    const raw = withDate(md.data, "date")
+    const data = parseWithSchema(blogSchema(lang), file, raw, errors) ?? raw
     const tags = data.tags
     if (Array.isArray(tags))
       tags.forEach((id, i) => {
@@ -170,7 +192,8 @@ function checkBlog(root: string, base: string, lang: Lang, tagIds: Set<string>, 
     if (data.external) continue
     const body = stripNonProse(md.body)
     if (!body.trim()) errors.push(`${file}：站內文章的內文不可以空白`)
-    else if (/^#\s/m.test(body)) errors.push(`${file}：內文不可以有 H1（H1 是文章標題，內文從 ## 開始）`)
+    else if (/^#\s/m.test(body))
+      errors.push(`${file}：內文不可以有 H1（H1 是文章標題，內文從 ## 開始）`)
   }
 }
 
@@ -212,6 +235,7 @@ export function validateContent(root: string, { fixtures }: { fixtures: boolean 
   const base = fixtures ? "tests/fixtures/content" : "content"
   for (const lang of LANGS) {
     checkAbout(root, lang, errors)
+    checkPrivacy(root, lang, errors)
     checkProjects(root, base, lang, tagIds, errors)
     checkBlog(root, base, lang, tagIds, errors)
   }

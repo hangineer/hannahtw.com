@@ -21,6 +21,7 @@
     <footer>
       <AppFooter />
     </footer>
+    <CookieConsent />
   </div>
 </template>
 

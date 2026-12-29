@@ -35,10 +35,10 @@ cp content/en/privacy.md /tmp/privacy.en.md && sed -i '' '/^## Contact/d' conten
 ## 4. Lighthouse
 
 ```bash
-pnpm generate && pnpm lhci
+E2E_FIXTURES=1 pnpm generate && pnpm lhci
 ```
 
-預期每頁四項 ≥ 95，首頁腳本總量 ≤ 150 KB（含 PostHog）。
+不帶 PostHog 金鑰建置，預期每頁四項 ≥ 95，腳本總量 ≤ 160 KB。PostHog 的 80 KB 上限由 E2E 檢查（憲章 III 5.0.0）。
 
 ## 5. 上線前手動檢查（正式金鑰，`pnpm generate && pnpm preview:cf`）
 

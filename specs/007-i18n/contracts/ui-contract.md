@@ -11,21 +11,22 @@
 ```ts
 type ConsentState = "unset" | "granted" | "denied"
 useConsent(): {
-  state: Readonly<Ref<ConsentState>>   // 007 實作；SSR 時為 "unset"，client 啟動時讀 localStorage
+  consent: Readonly<Ref<ConsentState>> // 007 實作；SSR 時為 "unset"，client 啟動時讀 localStorage
   grant(): void                        // 007 實作；接受，寫 localStorage["hannahtw:consent"] = "granted"
   deny(): void                         // 007 實作；拒絕或撤回，寫 "denied"
-  reopen(): void                       // 008 實作（重新開啟橫幅）
+  isBannerReopened: Readonly<Ref<boolean>> // 008 實作；從頁尾「Cookie 設定」重新打開、還沒選擇時為 true，只存在記憶體
+  reopenBanner(): void                 // 008 實作；把 isBannerReopened 設成 true，重新開啟橫幅
 }
 ```
 
-008 的橫幅「接受」呼叫 `grant()`、「拒絕」呼叫 `deny()`，不自己讀寫 `hannahtw:consent`；PostHog 依 `state` 切換。
+008 的橫幅「接受」呼叫 `grant()`、「拒絕」呼叫 `deny()`，不自己讀寫 `hannahtw:consent`；PostHog 依 `consent` 切換（008 contracts §3、§4）。
 
 ## 3. 語系選單（LocaleSwitcher，001 已有）
 
 - 用 Reka UI DropdownMenu，可只用鍵盤開啟、選擇、按 Esc 關閉（憲章 II）。
 - 觸發按鈕顯示「中」或「EN」，`aria-label` 為「切換語系」（`nav.language`）。
 - 每個選項都有對應語系的 `lang` 屬性（`zh-TW`／`en`），讓螢幕報讀器用正確的語言念。
-- 選項連到另一語系的同一頁（或 §1 的例外頁）；點選時，若 `state === "granted"` 寫入語系 Cookie。
+- 選項連到另一語系的同一頁（或 §1 的例外頁）；點選時，若 `consent === "granted"` 寫入語系 Cookie。
 
 ## 4. 根路徑跳轉
 

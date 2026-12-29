@@ -25,7 +25,7 @@ const { data: otherCount } = await useAsyncData(`blog-count-${other}`, () => {
   return q.count()
 })
 const otherTotal = Math.max(1, Math.ceil((otherCount.value ?? 0) / PER_PAGE))
-useAlternatePath().set({ [other]: alternateListPath(page, otherTotal) })
+useAlternatePath().overrideAlternatePaths({ [other]: alternateListPath(page, otherTotal) })
 
 useHead({ title: () => t("blog.title") })
 </script>

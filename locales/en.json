@@ -165,5 +165,14 @@
     "volunteer": {
       "title": "Volunteering"
     }
+  },
+  "consent": {
+    "label": "Cookie consent",
+    "message": "This site uses PostHog to understand how it is used. Cookies are only set if you accept; if you decline, the site works the same and visits are counted without cookies.",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "privacy": {
+    "updatedAt": "Last updated: {date}"
   }
 }

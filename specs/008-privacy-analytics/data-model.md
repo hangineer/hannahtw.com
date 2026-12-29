@@ -9,9 +9,9 @@
 ## 橫幅開啟狀態（ConsentBanner）
 
 - `useState("consentBannerOpen")`，只存在記憶體，不寫儲存。
-- 橫幅顯示 = 已 hydrate 且（（`state === "unset"` 且沒有開啟 GPC）或 `consentBannerOpen`）。
+- 橫幅顯示 = 已 hydrate 且（（`consent === "unset"` 且沒有開啟 GPC）或 `isBannerReopened`）；判斷寫在 `utils/consent.ts` 的 `shouldShowBanner()`。
 - GPC：`navigator.globalPrivacyControl === true`。只影響橫幅要不要自動出現；PostHog 與語系 Cookie 的行為本來就是「`unset` 等同 `denied`」，不用另外處理（FR-7b）。
-- `reopen()` → `consentBannerOpen = true`；按「接受」或「拒絕」→ `false`。
+- `reopenBanner()` → `isBannerReopened = true`；按「接受」或「拒絕」→ `false`。
 
 ## 各狀態的瀏覽器儲存（StoragePolicy，FR-7a）
 
@@ -26,13 +26,13 @@
 
 | 轉換 | 動作 |
 |---|---|
-| 啟動時 `state !== "granted"` 且 PostHog 記得 `granted` | `clear_opt_in_out_capturing()` + 清除 |
-| 啟動時 `state === "granted"` 且 PostHog 不是 `granted` | `opt_in_capturing({ captureEventName: false })` |
+| 啟動時 `consent !== "granted"` 且 PostHog 記得 `granted` | `clear_opt_in_out_capturing()` + 清除 |
+| 啟動時 `consent === "granted"` 且 PostHog 不是 `granted` | `opt_in_capturing({ captureEventName: false })` |
 | `* → granted` | `opt_in_capturing({ captureEventName: false })` |
 | `granted → denied` | `clear_opt_in_out_capturing()` + 清除 |
 | `unset → denied` | 不做事 |
 
-對應邏輯寫成純函式 `posthogConsentAction(state, posthogStatus)`，回傳 `"opt_in" | "clear" | null`。
+對應邏輯寫成純函式 `posthogConsentAction(consent, posthogStatus)`，回傳 `"opt_in" | "clear" | null`。
 
 ## 分析事件（AnalyticsEvent，FR-10）
 
@@ -54,8 +54,8 @@
 
 | 項目 | 中文 H2 | 英文 H2 |
 |---|---|---|
-| 1 | `## 蒐集哪些資料` | `## What I Collect` |
-| 2 | `## 用途` | `## How I Use It` |
+| 1 | `## 蒐集哪些資料` | `## Information Collected` |
+| 2 | `## 用途` | `## How It's Used` |
 | 3 | `## 保存期間與刪除` | `## Retention and Deletion` |
 | 4 | `## 分析工具與 Cookie` | `## Analytics and Cookies` |
 | 5 | `## 聯絡方式` | `## Contact` |

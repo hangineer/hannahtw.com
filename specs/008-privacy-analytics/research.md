@@ -67,7 +67,8 @@ PostHog 的行為以 posthog-js 1.467.13（2026-12-24）的原始碼與 posthog.
   - `defaults: "2026-08-30"`，固定日期；`capture_pageview: "history_change"` 記錄站內換頁。slim 版沒加 `historyAutocapture` 只會記到第一頁，Vitest 檢查設定有這一項。
   - 沒設定 `NUXT_PUBLIC_POSTHOG_KEY`（本機開發）時完全不載入。
 - **理由**：首頁 JS 上限 150 KB（gzip，lighthouserc 的 `resource-summary:script:size`）；完整版幾乎吃光預算。動態載入不影響 LCP，但 Lighthouse 仍會算進腳本總量。
-- **注意**：實作第一步先量目前首頁的 JS 總量；加上 PostHog 若超過 150 KB，先檢查 slim 版的 tree-shaking（直接解構動態 import 能否 tree-shake 未查證，所以把 import 放在獨立模組裡用靜態 import）。
+- **結果（2026-12-28）**：實際量到 PostHog chunk 73,935 bytes，首頁加上後超過 150 KB 約 72 KB，網站本身只能再減 10～15 KB。Hannah 選擇修改憲章 III（4.0.0）：延遲載入的分析程式不算在 150 KB 內，另設上限 80 KB，由 E2E 測試檢查（R7）。
+- **補充（2026-12-29）**：US3 的啟動 plugin 與事件佇列讓首頁超出 161 bytes。改讓瀏覽器端載入預先編譯的翻譯並拿掉 vue-i18n 的訊息編譯器（tasks T004），首頁降到 151,804 bytes。
 
 ## R6. `track()` 在 PostHog 載入前的事件（FR-10）
 
@@ -76,19 +77,19 @@ PostHog 的行為以 posthog-js 1.467.13（2026-12-24）的原始碼與 posthog.
 
 ## R7. 測試與 Lighthouse 環境的 PostHog
 
-- **決定**：
-  - E2E 建置（`E2E_FIXTURES=1`）設定假金鑰 `phc_e2e` 與 `api_host: "https://e2e-posthog.invalid"`；Playwright 用 `page.route("https://e2e-posthog.invalid/**")` 攔截並回 200，從請求內容檢查事件（008-AC7、AC8）。
-  - 其他既有 E2E 不攔截也不影響功能，但為避免 console 出現網路錯誤，`tests/e2e/helpers.ts` 提供共用的攔截。
-  - Lighthouse 用同一份建置，在 `lighthouserc.json` 加 `blockedUrlPatterns: ["*e2e-posthog.invalid*"]`，照樣載入 PostHog 程式以量到真實的 JS 大小。
-- **理由**：不送資料到真的 PostHog，又能驗證實際送出的內容。
-- **注意**：被擋下的請求會不會讓 Lighthouse「最佳做法」的 console 錯誤扣分未查證；實作時跑 lhci 確認，扣分就改成在 E2E 建置裡把 `api_host` 指到同網域、由 wrangler 回 204 的路徑。
+- **決定**（2026-12-28 依憲章 4.0.0 修改）：
+  - `playwright.config.ts` 的建置指令帶入 `NUXT_PUBLIC_POSTHOG_KEY=phc_e2e`、`NUXT_PUBLIC_POSTHOG_HOST=https://e2e-posthog.invalid`；Playwright 用 `page.route()` 攔截並回 200，從請求內容檢查事件（008-AC7、AC8、AC11、AC12）。
+  - E2E 另有一個測試：建置輸出裡 PostHog 的 chunk ≤ 80 KB（gzip）。
+  - Lighthouse 用不含金鑰的建置（PostHog 完全不載入），量網站本身的 160 KB（憲章 5.0.0）；CI 的 Lighthouse 那一步本來就沒有金鑰。
+- **理由**：不送資料到真的 PostHog，又能驗證實際送出的內容；兩個上限各自量測，互不干擾。
 
 ## R8. Cookie 同意橫幅（FR-3～FR-7）
 
 - **決定**：
   - `app/components/CookieConsent.vue`，放在 `layouts/default.vue` 與 `app/error.vue` 的最後（DOM 順序與畫面位置一致：在最底下）。404 頁不套 layout、自己放頁尾，不放的話在 404 按「Cookie 設定」會沒有反應。
-  - 橫幅顯示時，在頁面底部加上與橫幅同高的 `padding-bottom`（讀橫幅的實際高度），捲到最底時頁尾不被蓋住；只增加頁面底部的空間，不移動畫面上方的內容，不影響 CLS。
-  - 只在 client 顯示：`state` 在伺服器端一律是 `unset`，預先渲染出來會讓已選擇的訪客閃一下橫幅；改成 hydration 後才決定。橫幅固定在畫面底部（`position: fixed`），不推擠版面，不影響 CLS。
+  - 橫幅顯示時，`base.css` 在 `body` 加上比橫幅高的 `padding-bottom`（手機 12rem、桌機 6rem），捲到最底時頁尾不被蓋住。橫幅的樣式也寫在 `base.css`，不用 Tailwind class：class 字串會打包進首頁 JS，用 Tailwind 時首頁超過 150 KB。
+  - 橫幅一律輸出在 HTML 裡，顯示由 `<html data-consent-banner="show">` 與 CSS 控制：head 的 inline script（`CONSENT_INLINE_SCRIPT`，同主題的做法）在繪製前讀 `localStorage` 與 GPC 決定，掛載後由元件依同意狀態同步。已選擇的訪客不會看到閃爍，首次造訪的橫幅也跟頁面一起出現。
+    - 2026-12-28 改：原本是掛載後才插入，Lighthouse 量到橫幅成為手機的 LCP 元素，`/blog`、`/privacy` 效能掉到 92～94。橫幅固定在畫面底部（`position: fixed`），不推擠版面，不影響 CLS。
   - 顯示條件：（`state === "unset"` 且 `navigator.globalPrivacyControl !== true`）或 `reopen()` 打開過。GPC 開啟時視同拒絕（FR-7b），但不寫入 `hannahtw:consent`，訪客之後從頁尾手動接受仍然有效。只看 GPC，不看已被瀏覽器淘汰的 Do Not Track。
   - 用 `role="region"` 加 `aria-label`，不是對話框，不鎖焦點，也不擋住頁面操作。
   - 「接受」「拒絕」同樣的按鈕樣式（FR-4）；選擇後橫幅關閉。

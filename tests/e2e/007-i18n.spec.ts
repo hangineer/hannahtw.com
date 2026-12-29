@@ -83,7 +83,8 @@ test.describe("US1 切換語系與 head", () => {
         ...xml.matchAll(/href="([^"]+)"\s+hreflang="[^"]+"/g),
       ].map((m) => m[1]!)
       expect(urls.length).toBeGreaterThan(0)
-      for (const url of urls) expect(pageExists(new URL(url).pathname), `${file}：${url}`).toBe(true)
+      for (const url of urls)
+        expect(pageExists(new URL(url).pathname), `${file}：${url}`).toBe(true)
     }
   })
 
@@ -115,8 +116,12 @@ test.describe("US2 中英成對", () => {
     const root = mkdtempSync(join(tmpdir(), "i18n-ac3-"))
     const all: Record<string, string> = {
       "data/tags.yml": "- id: vue\n  name: { zh: Vue, en: Vue }\n",
-      "content/zh/about.md": "---\ntitle: t\ndescription: d\nheadline: h\n---\n\n第一段\n\n第二段\n",
+      "content/zh/about.md":
+        "---\ntitle: t\ndescription: d\nheadline: h\n---\n\n第一段\n\n第二段\n",
       "content/en/about.md": "---\ntitle: t\ndescription: d\nheadline: h\n---\n\nOne.\n\nTwo.\n",
+      // 008：隱私權聲明也在檢查範圍內，直接用正式內容
+      "content/zh/privacy.md": readFileSync("content/zh/privacy.md", "utf8"),
+      "content/en/privacy.md": readFileSync("content/en/privacy.md", "utf8"),
       ...files,
     }
     for (const [rel, text] of Object.entries(all)) {

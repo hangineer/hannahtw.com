@@ -20,11 +20,11 @@
 
 ```ts
 useConsent(): {
-  state: Readonly<Ref<ConsentState>>   // 007
+  consent: Readonly<Ref<ConsentState>> // 007
   grant(): void                        // 007
   deny(): void                         // 007
-  reopen(): void                       // 008：打開橫幅（頁尾「Cookie 設定」）
-  bannerOpen: Readonly<Ref<boolean>>   // 008：reopen() 打開過、還沒選擇
+  reopenBanner(): void                 // 008：重新打開橫幅（頁尾「Cookie 設定」）
+  isBannerReopened: Readonly<Ref<boolean>> // 008：reopenBanner() 打開過、還沒選擇
 }
 ```
 
@@ -56,7 +56,7 @@ useAnalytics(): { track(event: string, props?: Record<string, string>): void }
 | `before_send` | `scrubEmails` |
 | `extensionClasses` | `autocapture`、`historyAutocapture` |
 
-環境變數：`NUXT_PUBLIC_POSTHOG_KEY`（空值＝不載入 PostHog）、`NUXT_PUBLIC_POSTHOG_HOST`（`https://us.i.posthog.com` 或 `https://eu.i.posthog.com`，依 PostHog 專案所在區域）。兩者都是公開值，放 GitHub Actions 的 variables。
+環境變數：`NUXT_PUBLIC_POSTHOG_KEY`（空值＝不載入 PostHog）、`NUXT_PUBLIC_POSTHOG_HOST`（預設 `https://us.i.posthog.com`，PostHog 專案建在美國）。兩者都是公開值，放 GitHub Actions 的 variables。
 
 ## 5. Email 連結
 

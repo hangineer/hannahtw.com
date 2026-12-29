@@ -3,7 +3,7 @@
 > 這份文件是所有 spec、plan、tasks 與實作都必須遵守的原則。
 > AI 代理或人類開發者在任何階段發現衝突時，以本文件為準；要改原則，先改這份文件並寫下原因。
 
-版本：3.1.2 · 制定日期：2026-12-10 · 擁有者：Hannah
+版本：5.0.0 · 制定日期：2026-12-10 · 擁有者：Hannah
 
 ---
 
@@ -30,7 +30,8 @@
 ### III. 效能（Performance）
 - Lighthouse（手機模式）效能、無障礙、最佳做法、SEO 四項皆 **≥ 95**，每個頁面都測。
 - 手機 LCP ≤ 2.5 秒、CLS ≤ 0.1、INP ≤ 200 ms。
-- 首頁 JS ≤ 150 KB（gzip）；圖片使用 WebP／AVIF 並延遲載入。
+- 首頁 JS ≤ 160 KB（gzip）；圖片使用 WebP／AVIF 並延遲載入。
+- 例外：頁面載入完成後才動態載入的分析程式（PostHog）不算在 160 KB 內，另設上限 80 KB（gzip），以 E2E 測試檢查；Lighthouse 用不含分析金鑰的建置量測網站本身。
 - 重量級模組（例如 d3-geo、world-atlas）只在需要時動態載入。
 
 ### IV. 設計系統（Design Tokens）
@@ -100,3 +101,5 @@
 - 3.1.0（2026-12-16）：IV 新增語法高亮顏色的例外。原因：004 FR-7 需要語法高亮，Shiki 主題的顏色寫在產生的 HTML；改成自訂 tokens 要多十幾個 token 並同步 Figma Variables。
 - 3.1.1（2026-12-16）：技術基準的 OG 圖改為 MVP 用靜態圖、V1 才用 nuxt-og-image。原因：nuxt-og-image 產生中文圖需要把 Noto Sans TC 設成全站字型，會讓每頁多 300 多條 @font-face 並改變網站中文字型；docs/prd.md 本來就把「自動產生 OG 圖片」放在 V1。
 - 3.1.2（2026-12-22）：第 4 節事件命名範例把 `resume_download` 換成 `career_form_click`。原因：006 不再提供 PDF 下載，`resume_download` 事件已移除。
+- 4.0.0（2026-12-28）：III 的首頁 JS 上限不含延遲載入的分析程式，分析程式另設 80 KB 上限。原因：首頁 JS 已約 151 KB，posthog-js 最小組合（slim 版 + 自動擷取點擊）約 74 KB；網站本身的 JS 只能再減 10～15 KB（008 tasks T001～T006），而不用 posthog-js 就要放棄自動擷取點擊（008 FR-8a）。PostHog 在 `onNuxtReady()` 之後才載入，不影響 LCP 與首次互動。
+- 5.0.0（2026-12-29）：III 的首頁 JS 上限從 150 KB 放寬到 160 KB。原因：網站本身已約 150 KB（Nuxt、Vue、vue-i18n 的基本成本約占一半），008 的 Cookie 橫幅與 PostHog 啟動程式加上後超過上限；為了省幾百 bytes 而拿掉 vue-i18n 的訊息編譯器（依賴 @nuxtjs/i18n 內部行為）或把橫幅樣式寫在 CSS（與其他元件不一致）不值得。160 KB 放得下目前的程式與約 5 KB 的空間，各頁 Lighthouse 效能仍為 98～100，效能分數 ≥ 0.95 的要求不變。

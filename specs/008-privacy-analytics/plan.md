@@ -31,7 +31,7 @@
 
 **專案類型**：網站（單一 Nuxt 專案）
 
-**效能目標**：首頁腳本總量含 PostHog ≤ 150 KB（gzip）；PostHog 不在首次繪製的關鍵路徑；橫幅 `position: fixed`，CLS 不增加。
+**效能目標**：首頁腳本總量（不含 PostHog）≤ 160 KB、PostHog ≤ 80 KB（gzip，憲章 III 5.0.0）；PostHog 不在首次繪製的關鍵路徑；橫幅 `position: fixed`，CLS 不增加。
 
 **限制**：同意前（含未選擇）不寫任何 Cookie 與 PostHog 的瀏覽器儲存（FR-7a、FR-9a）；PostHog 專案需開啟無 Cookie 追蹤。
 
@@ -45,7 +45,7 @@
 |---|---|---|
 | I 規格優先 | ✅ | spec 已 clarify；PostHog 查證後的 FR-8、FR-9 差異已先改 spec |
 | II 無障礙 | ✅ | 橫幅是非強制區塊，只有兩個按鈕與一個連結，不需 Reka UI（R8）；焦點規則見 contracts §1；axe 會掃到橫幅 |
-| III 效能 | ⚠️ 有關卡 | 首頁 JS 已約 151.4 KB（007 T033），加上 slim 版約 76 KB 會超標。Hannah 決定先減少現有 JS（2026-12-28）；tasks Phase 1 的關卡通過才接上 PostHog，達不到再決定（R5） |
+| III 效能 | ✅ 憲章 5.0.0 | 首頁 JS 約 151.4 KB，加上 PostHog（73.9 KB）會超過 150 KB，現有 JS 減不了那麼多（tasks T001～T006）。Hannah 選擇修改憲章：延遲載入的分析程式另計、上限 80 KB；Lighthouse 用不含金鑰的建置量測（R5、R7） |
 | IV 設計系統 | ✅ | 橫幅只用 tokens |
 | V 測試 | ✅ | 每條 AC 有 Playwright 測試；同意對應與 Email 遮蔽有 Vitest |
 | VI 內容與程式分離 | ✅ | 聲明文字在 `content/`；介面文字在 `locales/` |
@@ -94,7 +94,8 @@ tests/
 ├── e2e/helpers.ts                   # PostHog 請求攔截、預設同意狀態
 ├── unit/analytics.test.ts           # 新增
 └── unit/contentValidate.test.ts     # 擴充
-lighthouserc.json                    # 加 /privacy、/en/privacy；blockedUrlPatterns
+lighthouserc.json                    # 加 /privacy、/en/privacy
+playwright.config.ts                 # 建置時帶入假的 PostHog 金鑰與 api_host
 ```
 
 **結構決定**：沿用現有 Nuxt 結構。`CookieConsent.vue` 由 layout 與 `error.vue` 共用（404 不套 layout），又只在 client 顯示，所以獨立成元件；PostHog 設定放 `app/analytics/`（不在 auto-import 目錄），確保只有動態 import 會載入它。

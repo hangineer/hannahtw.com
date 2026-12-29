@@ -14,7 +14,7 @@
       >
         <DropdownMenuItem v-for="l in locales" :key="l.code" as-child>
           <NuxtLink
-            :to="alternate.resolve(l.code, switchLocalePath(l.code))"
+            :to="alternate.alternatePathFor(l.code, switchLocalePath(l.code))"
             :lang="l.language"
             class="block rounded px-3 py-1.5 text-text no-underline data-highlighted:bg-accent-subtle"
             @click="remember(l.code)"
@@ -28,15 +28,15 @@
 </template>
 
 <script setup lang="ts">
-import { localeCookie, type SiteLocale } from "../utils/localeMemory"
+import { buildLocaleCookie, type SiteLocale } from "../utils/localeMemory"
 
 const { t, locale, locales } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 // 分頁在另一語系不存在時，由頁面覆寫目標
 const alternate = useAlternatePath()
-const consent = useConsent()
+const { consent } = useConsent()
 function remember(code: string) {
-  if (consent.state.value === "granted") document.cookie = localeCookie(code as SiteLocale)
+  if (consent.value === "granted") document.cookie = buildLocaleCookie(code as SiteLocale)
 }
 
 const current = computed(() => locales.value.find((l) => l.code === locale.value))

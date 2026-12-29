@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { BLOG_FILTER_SCRIPT, COPY_CODE_SCRIPT, readingMinutes } from "./app/utils/blog"
 import { publicFileExists } from "./modules/content-validate"
 import { THEME_INLINE_SCRIPT } from "./app/utils/theme"
+import { CONSENT_INLINE_SCRIPT } from "./app/utils/consent"
 
 // 設計依據：specs/001-site-shell/plan.md、research.md
 export default defineNuxtConfig({
@@ -30,6 +31,8 @@ export default defineNuxtConfig({
       title: "Hannah Wang",
       script: [
         { innerHTML: THEME_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" },
+        // 008 research R8：繪製前決定要不要顯示 Cookie 同意橫幅
+        { innerHTML: CONSENT_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" },
         // 004 research R3：篩選連結先隱藏列表，避免閃出未篩選的文章
         { innerHTML: BLOG_FILTER_SCRIPT, tagPosition: "head" },
         // 程式碼區塊的「複製」按鈕（內文不 hydrate，用事件委派）
@@ -79,7 +82,10 @@ export default defineNuxtConfig({
     },
   },
 
-  // 004 research R7：sitemap、OG 圖的完整網址需要網站網址
+  runtimeConfig: {
+    public: { posthogKey: "", posthogHost: "https://us.i.posthog.com" },
+  },
+
   site: { url: "https://hannahtw.com", name: "Hannah Wang" },
   sitemap: { exclude: ["/__e2e/**"], zeroRuntime: true },
   // 建置時產生 OG 圖，部署後沒有伺服器端程式

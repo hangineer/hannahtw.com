@@ -429,7 +429,7 @@ export default defineNuxtModule({
     const errors = loaded.flatMap((s) => s.errors)
     if (errors.length) throw new Error(`data/*.yml 格式錯誤：\n- ${errors.join("\n- ")}`)
 
-    const schema = JSON.stringify(resolve(root, "modules/site-data"))
+    const typesModulePath = JSON.stringify(resolve(root, "modules/site-data"))
     for (const s of loaded) {
       const template = addTemplate({
         filename: `site-data/${s.alias}.mjs`,
@@ -444,7 +444,7 @@ export default defineNuxtModule({
         getContents: () =>
           SOURCES.map(
             (s) =>
-              `declare module '#${s.alias}' {\n  const data: import(${schema}).${s.type}\n  export default data\n}\n`,
+              `declare module '#${s.alias}' {\n  const data: import(${typesModulePath}).${s.type}\n  export default data\n}\n`,
           ).join("\n"),
       },
       { nuxt: true, nitro: true, node: true },

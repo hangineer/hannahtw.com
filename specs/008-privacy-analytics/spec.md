@@ -24,8 +24,8 @@
 
 ### 隱私權聲明 `/privacy`（F12）
 - FR-1：中英文各一份，五個項目各是一個 H2（括號內為中文／英文標題），說明：
-  1. 蒐集哪些資料（`蒐集哪些資料`／`What I Collect`）：寫信給我時的 Email 與內容
-  2. 用途（`用途`／`How I Use It`）：只用於回覆來信，不提供給第三方
+  1. 蒐集哪些資料（`蒐集哪些資料`／`Information Collected`）：寫信給我時的 Email 與內容
+  2. 用途（`用途`／`How It's Used`）：只用於回覆來信，不提供給第三方
   3. 保存期間與如何要求刪除（`保存期間與刪除`／`Retention and Deletion`）：來信在回覆後最多保存 1 年，可隨時要求提早刪除；PostHog 分析資料保存 1 年（免費方案）；PostHog Cookie 與語系 Cookie 保存 1 年
   4. 分析工具（`分析工具與 Cookie`／`Analytics and Cookies`）：同意後 PostHog 寫入的 Cookie（`ph_<專案金鑰>_posthog`、`__ph_opt_in_out_<專案金鑰>`）與只在這次瀏覽有效的工作階段儲存（`sessionStorage`）、記錄的資料（頁面瀏覽、點擊、大略地理位置）、如何撤回同意
      以及同意後用來記住語言選擇的語系 Cookie `hannahtw_lang`（保存一年，見 007 FR-7）
@@ -46,7 +46,7 @@
 - FR-6：頁尾「Cookie 設定」可重新開啟橫幅並改變選擇。
 - FR-6a：橫幅加上 `data-print-hide` 屬性，列印時隱藏（006 FR-6 的列印樣式會處理）。
 - FR-7：可只用鍵盤操作。從頁尾「Cookie 設定」打開時焦點移到「接受」；選擇後焦點回到「Cookie 設定」；首次造訪時不搶焦點。
-- FR-7a：同意前（或拒絕後），網站只能在瀏覽器寫入兩項必要設定（`localStorage`）：Cookie 同意選擇、深淺色主題（001 FR-11）。其他 Cookie 與瀏覽器儲存（語系 Cookie、PostHog）一律要同意後才寫入；撤回同意時刪除。
+- FR-7a：同意前（或拒絕後），網站只能在瀏覽器寫入兩項必要設定（`localStorage`）：Cookie 同意選擇、深淺色主題（001 FR-11）。其他 Cookie 與瀏覽器儲存（語系 Cookie、PostHog）一律要同意後才寫入；撤回同意時刪除。Nuxt 路由在 `sessionStorage` 記錄捲動位置的 `vue-router:scroll` 不含個資、只用來回到原本的位置，不在此限。
 - FR-7b：瀏覽器開啟全域隱私控制（`navigator.globalPrivacyControl === true`）且訪客還沒選擇時，視同拒絕：不顯示橫幅、不寫入 `hannahtw:consent`；訪客仍可從頁尾「Cookie 設定」手動接受。
 
 ### 分析（PostHog）
@@ -75,7 +75,7 @@
 - **008-AC5** When 點頁尾「Cookie 設定」，Then 橫幅重新出現並可改變選擇；Given 已同意並記住 EN（007 FR-7），When 改成拒絕，Then 語系 Cookie、PostHog 的 Cookie 與 `sessionStorage` 都被刪除。
 - **008-AC6** 只用鍵盤可完成接受或拒絕。
 - **008-AC7** When 點擊頁尾 Email，Then 送出一次 `email_click`，`source: "footer"`。
-- **008-AC8** Given 首次造訪且尚未選擇，When 瀏覽兩頁並點擊頁尾 Email，Then PostHog 收到頁面瀏覽與 `email_click` 事件，且事件帶無 Cookie 標記（`$cookieless_mode: true`）；瀏覽器中沒有任何 Cookie，`localStorage` 沒有 PostHog 的鍵，`sessionStorage` 是空的。
+- **008-AC8** Given 首次造訪且尚未選擇，When 瀏覽兩頁並點擊頁尾 Email，Then PostHog 收到頁面瀏覽與 `email_click` 事件，且事件帶無 Cookie 標記（`$cookieless_mode: true`）；瀏覽器中沒有任何 Cookie，`localStorage` 與 `sessionStorage` 都沒有 PostHog 的鍵（`sessionStorage` 只可有 FR-7a 的 `vue-router:scroll`）。
 - **008-AC9** When 從瀏覽器列印任一頁，Then Cookie 橫幅不會出現（FR-6a）。
 - **008-AC10** Given 瀏覽器開啟 GPC 且尚未選擇，Then 橫幅不出現、瀏覽器中沒有任何 Cookie；When 點頁尾「Cookie 設定」，Then 橫幅出現並可接受（FR-7b）。
 - **008-AC11** When 按「接受」，Then 出現 `ph_<專案金鑰>_posthog` Cookie，之後送出的事件不再帶無 Cookie 標記（FR-9）。

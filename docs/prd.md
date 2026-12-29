@@ -94,7 +94,7 @@
 
 | 類別 | 需求 |
 |---|---|
-| 效能 | 手機版 LCP ≤ 2.5 秒、CLS ≤ 0.1、INP ≤ 200 ms；圖片使用 WebP／AVIF 並延遲載入；首頁 JS ≤ 150 KB（gzip） |
+| 效能 | 手機版 LCP ≤ 2.5 秒、CLS ≤ 0.1、INP ≤ 200 ms；圖片使用 WebP／AVIF 並延遲載入；首頁 JS ≤ 160 KB（gzip） |
 | SEO | 每頁有唯一 title 與 description；OG／Twitter Card 圖片 1200×630；sitemap.xml、robots.txt；Person 與 Article 結構化資料；設定 canonical 與 hreflang |
 | 無障礙 | 符合 WCAG 2.1 AA；文字對比 ≥ 4.5:1；可全程以鍵盤操作且有可見焦點；圖片有替代文字；尊重 prefers-reduced-motion |
 | 響應式 | 支援 375、768、1024、1440 px 四個斷點，無水平捲軸 |

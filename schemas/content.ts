@@ -76,6 +76,24 @@ export const projectSchema = (lang: Lang) =>
       .min(1, "至少要有一個連結"),
   })
 
+export const PRIVACY_SECTIONS = {
+  zh: ["蒐集哪些資料", "用途", "保存期間與刪除", "分析工具與 Cookie", "聯絡方式"],
+  en: [
+    "Information Collected",
+    "How It's Used",
+    "Retention and Deletion",
+    "Analytics and Cookies",
+    "Contact",
+  ],
+} as const satisfies Record<Lang, readonly string[]>
+
+export const privacySchema = (_lang: Lang) =>
+  z.object({
+    title: text(),
+    // 寫成 2026-12-28；YAML 會把它讀成日期
+    updatedAt: z.date({ required_error: "必填", invalid_type_error: "格式是 YYYY-MM-DD" }),
+  })
+
 export type About = z.infer<ReturnType<typeof aboutSchema>>
 export type Project = z.infer<ReturnType<typeof projectSchema>>
 

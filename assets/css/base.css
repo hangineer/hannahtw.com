@@ -106,6 +106,16 @@ html[data-theme="light"] pre.shiki span {
   color: var(--shiki-light);
 }
 
+html[data-consent-banner="show"] body {
+  padding-bottom: var(--consent-height, 12rem);
+}
+
+@media (min-width: 768px) {
+  html[data-consent-banner="show"] body {
+    padding-bottom: var(--consent-height, 6rem);
+  }
+}
+
 @media print {
   [data-print-hide] {
     display: none !important;

@@ -43,6 +43,28 @@ const project = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+// 008 spec FR-1：隱私權聲明的五個 H2（data-model PrivacyDoc）
+const PRIVACY_ZH = [
+  "蒐集哪些資料",
+  "用途",
+  "保存期間與刪除",
+  "分析工具與 Cookie",
+  "聯絡方式",
+] as const
+const PRIVACY_EN = [
+  "Information Collected",
+  "How It's Used",
+  "Retention and Deletion",
+  "Analytics and Cookies",
+  "Contact",
+] as const
+const PRIVACY_BODY = { zh: sections(PRIVACY_ZH), en: sections(PRIVACY_EN) }
+const privacy = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
+  title: lang === "zh" ? "隱私權聲明" : "Privacy",
+  updatedAt: "2026-12-28",
+  ...extra,
+})
+
 function writeValidSite() {
   write("data/tags.yml", stringify([{ id: "vue", name: { zh: "Vue", en: "Vue" } }]))
   write("public/images/cover.avif", "")
@@ -51,6 +73,8 @@ function writeValidSite() {
   write("content/en/about.md", md(about("en"), "One.\n\nTwo."))
   write("content/zh/projects/demo.md", md(project("zh"), PROJECT_BODY.zh))
   write("content/en/projects/demo.md", md(project("en"), PROJECT_BODY.en))
+  write("content/zh/privacy.md", md(privacy("zh"), PRIVACY_BODY.zh))
+  write("content/en/privacy.md", md(privacy("en"), PRIVACY_BODY.en))
 }
 
 /** 只寫單一語系檔案的測試，排除 007 的中英成對錯誤（成對規則在檔尾另外測） */
@@ -137,7 +161,9 @@ describe("Project（content/*/projects/*.md）", () => {
 
   it("檔名只能用英文小寫、數字與 -", () => {
     write("content/zh/projects/My_Project.md", md(project("zh"), PROJECT_BODY.zh))
-    expect(withoutPairs(run())).toEqual([expect.stringContaining("content/zh/projects/My_Project.md")])
+    expect(withoutPairs(run())).toEqual([
+      expect.stringContaining("content/zh/projects/My_Project.md"),
+    ])
   })
 
   it("Project.title、Project.role、Project.coverAlt 必填", () => {
@@ -206,23 +232,27 @@ describe("Project（content/*/projects/*.md）", () => {
   })
 
   it("005-AC12 缺少段落時指出檔案與缺少的標題", () => {
-    write(
-      "content/zh/projects/demo.md",
-      md(project("zh"), sections(["背景", "我的角色", "成果"])),
-    )
+    write("content/zh/projects/demo.md", md(project("zh"), sections(["背景", "我的角色", "成果"])))
     expect(run()).toEqual([
       expect.stringContaining("content/zh/projects/demo.md：缺少「## 技術挑戰與解法」"),
     ])
   })
 
   it("H2 順序不對或多出其他 H2 時建置失敗", () => {
-    write("content/zh/projects/demo.md", md(project("zh"), sections(["我的角色", "背景", "技術挑戰與解法", "成果"])))
+    write(
+      "content/zh/projects/demo.md",
+      md(project("zh"), sections(["我的角色", "背景", "技術挑戰與解法", "成果"])),
+    )
     write("content/en/projects/demo.md", md(project("en"), sections([...EN_SECTIONS, "Extra"])))
     const errors = run()
     expect(errors).toContainEqual(
-      expect.stringMatching(/content\/zh\/projects\/demo\.md：H2 必須依序是「背景、我的角色、技術挑戰與解法、成果」/),
+      expect.stringMatching(
+        /content\/zh\/projects\/demo\.md：H2 必須依序是「背景、我的角色、技術挑戰與解法、成果」/,
+      ),
     )
-    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/projects\/demo\.md：H2 必須依序是/))
+    expect(errors).toContainEqual(
+      expect.stringMatching(/content\/en\/projects\/demo\.md：H2 必須依序是/),
+    )
   })
 
   it("不可以有 H1；程式碼區塊與 HTML 註解裡的 # 不算；H3 可以", () => {
@@ -230,13 +260,19 @@ describe("Project（content/*/projects/*.md）", () => {
     expect(run()).toEqual([expect.stringContaining("content/zh/projects/demo.md：內文不可以有 H1")])
     write(
       "content/zh/projects/demo.md",
-      md(project("zh"), `${PROJECT_BODY.zh}\n\n### 小節\n\n\`\`\`md\n## 不算\n# 也不算\n\`\`\`\n\n<!-- ## 註解 -->`),
+      md(
+        project("zh"),
+        `${PROJECT_BODY.zh}\n\n### 小節\n\n\`\`\`md\n## 不算\n# 也不算\n\`\`\`\n\n<!-- ## 註解 -->`,
+      ),
     )
     expect(run()).toEqual([])
   })
 
   it("fixtures 模式讀 tests/fixtures/content 的作品", () => {
-    write("tests/fixtures/content/zh/projects/bad.md", md(project("zh", { order: "x" }), PROJECT_BODY.zh))
+    write(
+      "tests/fixtures/content/zh/projects/bad.md",
+      md(project("zh", { order: "x" }), PROJECT_BODY.zh),
+    )
     expect(run()).toEqual([])
     expect(withoutPairs(run(true))).toEqual([
       expect.stringContaining("tests/fixtures/content/zh/projects/bad.md"),
@@ -246,7 +282,10 @@ describe("Project（content/*/projects/*.md）", () => {
 
 it("多個錯誤時全部列出", () => {
   write("content/zh/about.md", md(about("zh", { headline: "" }), "一段。"))
-  write("content/zh/projects/demo.md", md(project("zh", { tech: ["x"], order: "1" }), PROJECT_BODY.zh))
+  write(
+    "content/zh/projects/demo.md",
+    md(project("zh", { tech: ["x"], order: "1" }), PROJECT_BODY.zh),
+  )
   expect(run().length).toBeGreaterThanOrEqual(4)
 })
 
@@ -274,10 +313,15 @@ describe("BlogPost（content/*/blog/*.md）", () => {
 
   it("title、description 必填", () => {
     write("content/zh/blog/hello.md", post().replace("title: 文章\n", ""))
-    write("content/en/blog/hello.md", post("", "Body").replace("description: 摘要\n", "description: '  '\n"))
+    write(
+      "content/en/blog/hello.md",
+      post("", "Body").replace("description: 摘要\n", "description: '  '\n"),
+    )
     const errors = run()
     expect(errors).toContainEqual(expect.stringMatching(/content\/zh\/blog\/hello\.md title：/))
-    expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md description：/))
+    expect(errors).toContainEqual(
+      expect.stringMatching(/content\/en\/blog\/hello\.md description：/),
+    )
   })
 
   it("date 必須是日期", () => {
@@ -305,14 +349,18 @@ describe("BlogPost（content/*/blog/*.md）", () => {
     write("content/en/blog/hello.md", post("cover: images/x.webp\n", "Body"))
     const errors = run()
     expect(errors).toContainEqual(
-      expect.stringMatching(/content\/zh\/blog\/hello\.md cover：找不到 public\/images\/blog\/missing\.jpg/),
+      expect.stringMatching(
+        /content\/zh\/blog\/hello\.md cover：找不到 public\/images\/blog\/missing\.jpg/,
+      ),
     )
     expect(errors).toContainEqual(expect.stringMatching(/content\/en\/blog\/hello\.md cover：/))
   })
 
   it("檔名只能用英文小寫、數字與 -", () => {
     write("content/zh/blog/My Post.md", post())
-    expect(withoutPairs(run())).toEqual([expect.stringMatching(/content\/zh\/blog\/My Post\.md：檔名/)])
+    expect(withoutPairs(run())).toEqual([
+      expect.stringMatching(/content\/zh\/blog\/My Post\.md：檔名/),
+    ])
   })
 
   it("站內文章的內文不可以有 H1，也不可以空白", () => {
@@ -329,7 +377,10 @@ describe("BlogPost（content/*/blog/*.md）", () => {
   })
 
   it("同時有多個錯誤時全部列出", () => {
-    write("content/zh/blog/hello.md", post("external: http://x.com\n").replace("tags: [vue]", "tags: [abc]"))
+    write(
+      "content/zh/blog/hello.md",
+      post("external: http://x.com\n").replace("tags: [vue]", "tags: [abc]"),
+    )
     expect(run()).toHaveLength(2)
   })
 
@@ -345,7 +396,8 @@ describe("BlogPost（content/*/blog/*.md）", () => {
 describe("中英成對（007）", () => {
   const post = (extra: Record<string, unknown> = {}) =>
     md({ title: "文章", description: "說明", date: "2026-12-01", tags: ["vue"], ...extra }, "內容")
-  const pairErrors = () => validateContent(root, { fixtures: false }).filter((e) => e.includes("缺少（"))
+  const pairErrors = () =>
+    validateContent(root, { fixtures: false }).filter((e) => e.includes("缺少（"))
 
   it("兩邊都有時沒有錯誤", () => {
     write("content/zh/blog/a.md", post())
@@ -389,5 +441,42 @@ describe("中英成對（007）", () => {
   it("外部文章不檢查成對", () => {
     write("content/zh/blog/ext.md", post({ external: "https://example.com/post" }))
     expect(pairErrors()).toEqual([])
+  })
+})
+
+describe("隱私權聲明（008 FR-1、data-model PrivacyDoc）", () => {
+  beforeEach(writeValidSite)
+
+  it("五個 H2 都有時沒有錯誤", () => {
+    expect(validateContent(root, { fixtures: false })).toEqual([])
+  })
+
+  it("H2 順序不同也可以", () => {
+    write("content/zh/privacy.md", md(privacy("zh"), sections([...PRIVACY_ZH].reverse())))
+    expect(validateContent(root, { fixtures: false })).toEqual([])
+  })
+
+  it("缺少 H2 時指出檔案與標題", () => {
+    write("content/zh/privacy.md", md(privacy("zh"), sections(PRIVACY_ZH.slice(0, 4))))
+    write("content/en/privacy.md", md(privacy("en"), sections(PRIVACY_EN.slice(1))))
+    expect(validateContent(root, { fixtures: false })).toEqual([
+      "content/zh/privacy.md：缺少「## 聯絡方式」",
+      "content/en/privacy.md：缺少「## Information Collected」",
+    ])
+  })
+
+  it("檔案不存在時報錯", () => {
+    rmSync(join(root, "content/en/privacy.md"))
+    expect(validateContent(root, { fixtures: false })).toContain(
+      "content/en/privacy.md：檔案不存在",
+    )
+  })
+
+  it("updatedAt 缺少或格式錯誤時報錯", () => {
+    write("content/zh/privacy.md", md(privacy("zh", { updatedAt: undefined }), PRIVACY_BODY.zh))
+    write("content/en/privacy.md", md(privacy("en", { updatedAt: "Dec 28" }), PRIVACY_BODY.en))
+    const errors = validateContent(root, { fixtures: false })
+    expect(errors).toContainEqual(expect.stringContaining("content/zh/privacy.md updatedAt"))
+    expect(errors).toContainEqual(expect.stringContaining("content/en/privacy.md updatedAt"))
   })
 })

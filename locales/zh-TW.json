@@ -165,5 +165,14 @@
     "volunteer": {
       "title": "志工經歷"
     }
+  },
+  "consent": {
+    "label": "Cookie 同意",
+    "message": "本網站使用 PostHog 了解使用情況。按「接受」後才會使用 Cookie；選「拒絕」也能正常瀏覽，只會以不使用 Cookie 的方式記錄瀏覽次數。",
+    "accept": "接受",
+    "decline": "拒絕"
+  },
+  "privacy": {
+    "updatedAt": "最後更新：{date}"
   }
 }

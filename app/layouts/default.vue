@@ -10,6 +10,7 @@
     <footer data-print-hide>
       <AppFooter />
     </footer>
+    <CookieConsent />
   </div>
 </template>
 
@@ -31,7 +32,7 @@ const links = computed(() =>
   (head.value.link || []).map((l) => {
     const code = "hreflang" in l && l.hreflang ? hreflangCode(l.hreflang) : undefined
     if (!code || !l.href) return l
-    const href = alternate.resolve(code, "")
+    const href = alternate.alternatePathFor(code, "")
     return href ? { ...l, href: `${siteUrl}${href === "/" ? "" : href}` } : l
   }),
 )

@@ -4,7 +4,7 @@
       :is="isUrl ? ExternalLink : 'a'"
       :href="href"
       :data-service-id="service.id"
-      class="card flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-5 text-text no-underline"
+      class="ph-sensitive card flex w-full flex-col gap-2 rounded-lg border border-border bg-surface p-5 text-text no-underline"
       @click="onClick"
     >
       <svg aria-hidden="true" width="28" height="28" class="text-accent">
@@ -24,6 +24,7 @@
 // - 一般卡片：開啟寫信視窗，主旨是目前語系的卡片名稱（英文版用英文名稱）
 // - 職涯諮詢：在新分頁開 Google 表單
 // 點擊時送出分析事件，記錄是哪張卡片。首頁與關於我頁共用（source 區分是哪一頁）。
+// class="ph-sensitive"：PostHog 自動擷取點擊時不記錄連結網址與文字（寫信卡片的網址含 Email；008 contracts §5）
 import profile from "#profile"
 import type { Service } from "../../modules/site-data"
 import { serviceHref } from "../utils/service"

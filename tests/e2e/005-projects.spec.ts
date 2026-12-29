@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
@@ -16,7 +16,9 @@ const SECTIONS_EN = ["Background", "My Role", "Challenges & Solutions", "Outcome
 const cards = (page: Page) => page.getByTestId("project-list").locator("article")
 /** 卡片名稱連結的網址，依畫面順序 */
 const cardPaths = (page: Page) =>
-  cards(page).locator("h3 a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))
+  cards(page)
+    .locator("h3 a")
+    .evaluateAll((as) => as.map((a) => a.getAttribute("href")))
 
 /** 建一個最小的網站資料夾給 validateContent 檢查（AC9、AC11、AC12 的建置失敗部分） */
 function siteWithProject(
@@ -35,6 +37,11 @@ function siteWithProject(
     writeFileSync(
       join(root, `content/${lang}/about.md`),
       "---\ntitle: t\ndescription: d\nheadline: h\n---\n\n第一段\n\n第二段\n",
+    )
+    // 008：隱私權聲明也在檢查範圍內，直接用正式內容
+    writeFileSync(
+      join(root, `content/${lang}/privacy.md`),
+      readFileSync(`content/${lang}/privacy.md`),
     )
   }
   const valid = {
@@ -185,7 +192,10 @@ test.describe("005 作品詳細頁", () => {
     await expect(nav.locator("a[rel=next]")).toHaveAttribute("href", "/projects/fixture-d")
   })
 
-  test("005-FR5 內文的程式碼區塊可以複製（畫面不 hydrate，用事件委派）", async ({ page, context }) => {
+  test("005-FR5 內文的程式碼區塊可以複製（畫面不 hydrate，用事件委派）", async ({
+    page,
+    context,
+  }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
     await gotoHydrated(page, "/projects/fixture-a")
     const button = page.getByTestId("project-body").locator("button[data-copy-code]")

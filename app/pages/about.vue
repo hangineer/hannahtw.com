@@ -33,6 +33,7 @@
             </li>
             <li>
               <a
+                class="ph-sensitive"
                 :href="buildMailto(profile.email)"
                 @click="track('email_click', { source: 'about' })"
                 >{{ t("about.intro.email") }}</a

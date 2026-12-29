@@ -78,12 +78,12 @@ export default defineNuxtModule({
       getContents: () => `export default ${JSON.stringify(geo)}\n`,
     })
     nuxt.options.alias["#travel-geo"] = template.dst
-    const schema = JSON.stringify(resolve(root, "modules/travel-geo"))
+    const typesModulePath = JSON.stringify(resolve(root, "modules/travel-geo"))
     addTypeTemplate(
       {
         filename: "types/travel-geo.d.ts",
         getContents: () =>
-          `declare module '#travel-geo' {\n  const geo: import(${schema}).TravelGeo\n  export default geo\n}\n`,
+          `declare module '#travel-geo' {\n  const geo: import(${typesModulePath}).TravelGeo\n  export default geo\n}\n`,
       },
       { nuxt: true, nitro: true, node: true },
     )

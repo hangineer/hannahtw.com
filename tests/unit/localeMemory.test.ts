@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest"
 import {
-  CONSENT_KEY,
   LOCALE_COOKIE,
   ROOT_REDIRECT_SCRIPT,
-  clearLocaleCookie,
-  consentChangeAction,
-  localeCookie,
-  readConsent,
+  buildExpiredLocaleCookie,
+  buildLocaleCookie,
+  localeCookieActionOnConsentChange,
   readLocaleCookie,
   rootRedirectTarget,
 } from "../../app/utils/localeMemory"
 
-// specs/007-i18n/data-model.md「RootRedirect」「LocaleCookie」「ConsentState」
+// specs/007-i18n/data-model.md「RootRedirect」「LocaleCookie」
 const CHROME = "Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/140 Safari/537.36"
 const target = (languages: string[], cookie = "", userAgent = CHROME) =>
   rootRedirectTarget({ userAgent, cookie, languages })
@@ -54,14 +52,14 @@ describe("rootRedirectTarget", () => {
 
 describe("語系 Cookie", () => {
   it("名稱、值與屬性", () => {
-    expect(localeCookie("en")).toBe(
+    expect(buildLocaleCookie("en")).toBe(
       "hannahtw_lang=en; Path=/; Max-Age=31536000; SameSite=Lax; Secure",
     )
-    expect(localeCookie("zh-TW")).toMatch(/^hannahtw_lang=zh-TW;/)
+    expect(buildLocaleCookie("zh-TW")).toMatch(/^hannahtw_lang=zh-TW;/)
   })
 
   it("刪除用 Max-Age=0", () => {
-    expect(clearLocaleCookie()).toBe("hannahtw_lang=; Path=/; Max-Age=0; SameSite=Lax; Secure")
+    expect(buildExpiredLocaleCookie()).toBe("hannahtw_lang=; Path=/; Max-Age=0; SameSite=Lax; Secure")
   })
 
   it("讀取：只接受 zh-TW 與 en", () => {
@@ -72,31 +70,14 @@ describe("語系 Cookie", () => {
   })
 })
 
-describe("同意狀態", () => {
-  const storage = (v?: string) => ({ getItem: (k: string) => (k === CONSENT_KEY ? (v ?? null) : null) })
-
-  it("鍵名為 hannahtw:consent", () => expect(CONSENT_KEY).toBe("hannahtw:consent"))
-
-  it("讀取：沒有值或不合法時為 unset", () => {
-    expect(readConsent(storage("granted"))).toBe("granted")
-    expect(readConsent(storage("denied"))).toBe("denied")
-    expect(readConsent(storage())).toBe("unset")
-    expect(readConsent(storage("yes"))).toBe("unset")
-    expect(
-      readConsent({
-        getItem: () => {
-          throw new Error("隱私模式")
-        },
-      }),
-    ).toBe("unset")
-  })
-
-  it("變成 granted 時寫入、變成 denied 時刪除、其他不動作", () => {
-    expect(consentChangeAction("unset", "granted")).toBe("write")
-    expect(consentChangeAction("denied", "granted")).toBe("write")
-    expect(consentChangeAction("granted", "denied")).toBe("clear")
-    expect(consentChangeAction("unset", "denied")).toBe("clear")
-    expect(consentChangeAction("granted", "granted")).toBeNull()
-    expect(consentChangeAction("granted", "unset")).toBeNull()
+describe("同意狀態改變時的語系 Cookie", () => {
+  it("變成 granted 時記住、變成 denied 時忘掉、其他不動作", () => {
+    const action = localeCookieActionOnConsentChange
+    expect(action("unset", "granted")).toBe("remember")
+    expect(action("denied", "granted")).toBe("remember")
+    expect(action("granted", "denied")).toBe("forget")
+    expect(action("unset", "denied")).toBe("forget")
+    expect(action("granted", "granted")).toBeNull()
+    expect(action("granted", "unset")).toBeNull()
   })
 })

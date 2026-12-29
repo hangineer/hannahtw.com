@@ -1,9 +1,9 @@
+import type { ConsentState } from "./consent"
+
 export type SiteLocale = "zh-TW" | "en"
-export type ConsentState = "unset" | "granted" | "denied"
 
 /** 語系 Cookie 名稱（data-model LocaleCookie） */
 export const LOCALE_COOKIE = "hannahtw_lang"
-export const CONSENT_KEY = "hannahtw:consent"
 
 const ONE_YEAR = 60 * 60 * 24 * 365
 
@@ -46,11 +46,11 @@ export const ROOT_REDIRECT_SCRIPT = `(function () {
   } catch (e) {}
 })()`
 
-export function localeCookie(code: SiteLocale): string {
+export function buildLocaleCookie(code: SiteLocale): string {
   return `${LOCALE_COOKIE}=${code}; Path=/; Max-Age=${ONE_YEAR}; SameSite=Lax; Secure`
 }
 
-export function clearLocaleCookie(): string {
+export function buildExpiredLocaleCookie(): string {
   return `${LOCALE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax; Secure`
 }
 
@@ -60,22 +60,13 @@ export function readLocaleCookie(cookie: string): SiteLocale | null {
   return v === "zh-TW" || v === "en" ? v : null
 }
 
-export function readConsent(storage: Pick<Storage, "getItem">): ConsentState {
-  try {
-    const v = storage.getItem(CONSENT_KEY)
-    return v === "granted" || v === "denied" ? v : "unset"
-  } catch {
-    return "unset"
-  }
-}
-
-export function consentChangeAction(
+/** 同意狀態改變時，語系 Cookie 要記住（接受）還是忘掉（拒絕或撤回）；007 FR-7 */
+export function localeCookieActionOnConsentChange(
   prev: ConsentState,
   next: ConsentState,
-): "write" | "clear" | null {
+): "remember" | "forget" | null {
   if (prev === next) return null
-  if (next === "granted") return "write"
-  if (next === "denied") return "clear"
-
+  if (next === "granted") return "remember"
+  if (next === "denied") return "forget"
   return null
 }

@@ -35,7 +35,7 @@
 | Email | `<a href="mailto:hanforwork896@gmail.com">`，點擊呼叫 `track('email_click', { source: 'footer' })` |
 | LinkedIn、GitHub | `target="_blank" rel="noopener"` |
 | 隱私權聲明 | 連到 `/privacy`（英文 `/en/privacy`） |
-| Cookie 設定 | `<button>`，點擊呼叫 `useConsent().reopen()`（008 實作橫幅） |
+| Cookie 設定 | `<button>`，點擊呼叫 `useConsent().reopenBanner()`（008 實作橫幅） |
 | 最後更新日期 | `<time datetime="YYYY-MM-DD">`，依語系格式化；沒有內容來源的頁面不輸出 |
 
 ## 4. 主題
@@ -49,8 +49,8 @@
 |---|---|---|
 | `useTheme()` | `{ theme: Ref<'dark'\|'light'>, toggle(): void }` | 001 |
 | `useMailto()` | `(subject?: string) => string`，產生 `mailto:` 網址，主旨經 `encodeURIComponent` | 001（002 的服務卡片沿用） |
-| `useAnalytics()` | `{ track(event: string, props?: Record<string, string>): void }` | 001 定義介面（不送資料）；008 接上 PostHog 與同意狀態 |
-| `useConsent()` | `{ state, grant(), deny(), reopen(): void }`，完整簽名見 007 contracts §2 | 001 定義 `reopen`（no-op）；007 實作 `state`、`grant`、`deny`；008 實作 `reopen` 與橫幅 |
+| `useAnalytics()` | `{ track(event: string, props?: Record<string, string>): void }` | 001 定義介面（不送資料）；008 接上 PostHog 與同意狀態，見 008 contracts §3 |
+| `useConsent()` | `{ consent, isBannerReopened, grant(), deny(), reopenBanner(): void }`，完整簽名見 007 contracts §2 | 001 定義 `reopenBanner`（no-op）；007 實作 `consent`、`grant`、`deny`；008 實作 `isBannerReopened`、`reopenBanner` 與橫幅 |
 | `useLastUpdated()` | `() => Date \| null`，依目前頁面的 `contentSources` 回傳最新日期 | 001 |
 
 ## 6. 404

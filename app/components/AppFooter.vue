@@ -6,9 +6,8 @@
       aria-labelledby="contact-heading"
     >
       <h2 id="contact-heading" class="text-body font-medium">{{ t("footer.invite") }}</h2>
-      <!-- FR-9：手機第一行 Email，第二行其他連結；桌機同一行 -->
       <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
-        <a :href="mailto()" class="font-mono" @click="track('email_click', { source: 'footer' })">
+        <a :href="mailto()" class="ph-sensitive font-mono" @click="track('email_click', { source: 'footer' })">
           {{ profile.email }}
         </a>
         <div class="flex gap-4">
@@ -31,7 +30,7 @@
       <NuxtLinkLocale to="/privacy" class="text-text-muted">{{
         t("footer.privacy")
       }}</NuxtLinkLocale>
-      <button type="button" class="text-text-muted underline" @click="reopen()">
+      <button type="button" class="text-text-muted underline" @click="reopenBanner()">
         {{ t("footer.cookieSettings") }}
       </button>
       <i18n-t v-if="label && datetime" keypath="footer.lastUpdated" tag="span" scope="global">
@@ -48,7 +47,7 @@ const { t } = useI18n()
 const { profile, pick } = useProfile()
 const mailto = useMailto()
 const { track } = useAnalytics()
-const { reopen } = useConsent()
+const { reopenBanner } = useConsent()
 const { label, datetime } = useLastUpdated()
 
 const year = new Date().getFullYear()
