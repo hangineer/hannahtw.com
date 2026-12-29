@@ -13,6 +13,15 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     locale: "zh-TW",
     trace: "on-first-retry",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: `http://localhost:${PORT}`,
+          localStorage: [{ name: "hannahtw:consent", value: "denied" }],
+        },
+      ],
+    },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
@@ -23,7 +32,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      "E2E_FIXTURES=1 LAST_UPDATED_FIXTURE=tests/fixtures/last-updated.json pnpm generate && pnpm preview:cf",
+      "E2E_FIXTURES=1 LAST_UPDATED_FIXTURE=tests/fixtures/last-updated.json NUXT_PUBLIC_POSTHOG_KEY=phc_e2e NUXT_PUBLIC_POSTHOG_HOST=https://e2e-posthog.invalid pnpm generate && pnpm preview:cf",
     url: `http://localhost:${PORT}`,
     // 每次都重新建置，避免測到沒有套用測試日期的舊版本
     reuseExistingServer: false,

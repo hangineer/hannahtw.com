@@ -17,7 +17,9 @@
         "http://localhost/resume",
         "http://localhost/en/resume",
         "http://localhost/travel",
-        "http://localhost/en/travel"
+        "http://localhost/en/travel",
+        "http://localhost/privacy",
+        "http://localhost/en/privacy"
       ],
       "numberOfRuns": 1,
       "settings": {

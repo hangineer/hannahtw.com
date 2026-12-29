@@ -6,7 +6,7 @@ import { resolve } from "node:path"
 import { defineCollection, defineContentConfig } from "@nuxt/content"
 import { defineSitemapSchema } from "@nuxtjs/sitemap/content"
 import { z } from "zod"
-import { aboutSchema, blogSchema, projectSchema, type Lang } from "./schemas/content"
+import { aboutSchema, blogSchema, privacySchema, projectSchema, type Lang } from "./schemas/content"
 
 const fixtures = process.env.E2E_FIXTURES === "1"
 const fixtureCwd = fixtures ? { cwd: resolve("tests/fixtures/content") } : {}
@@ -36,6 +36,13 @@ const about = (lang: Lang) =>
     schema: aboutSchema(lang),
   })
 
+const privacy = (lang: Lang) =>
+  defineCollection({
+    type: "page",
+    source: `${lang}/privacy.md`,
+    schema: privacySchema(lang),
+  })
+
 // 作品：content/zh/projects/my-project.md → /projects/my-project
 const projects = (lang: Lang) =>
   defineCollection({
@@ -53,5 +60,7 @@ export default defineContentConfig({
     about_en: about("en"),
     projects_zh: projects("zh"),
     projects_en: projects("en"),
+    privacy_zh: privacy("zh"),
+    privacy_en: privacy("en"),
   },
 })
