@@ -22,7 +22,7 @@
 <section aria-labelledby="post-list-title">
   <h2 id="post-list-title" class="sr-only">文章列表</h2>
   <ul data-testid="post-list">
-    <li data-testid="post-item">…</li>          <!-- PostListItem，見 §3 -->
+    <li data-testid="post-item">…</li>
   </ul>
   <p data-testid="post-empty">沒有符合的文章</p> <!-- 篩選結果 0 篇時取代列表 -->
 </section>
@@ -41,6 +41,8 @@
 | 0 篇 | 篩選結果 0 篇（標籤沒有文章或不在 `tags.yml`）：`post-empty`「沒有符合的文章」。沒有任何已發布文章：`post-empty`「還沒有文章」。兩者都不顯示分頁 |
 | 分頁 | 只有 1 頁時不輸出。第 1 頁沒有「上一頁」，最後一頁沒有「下一頁」；第 2 頁的「上一頁」連到 `/blog`（不是 `/blog/page/1`） |
 | 載入篩選連結 | 網址有 `tag` 參數時，`<head>` 的同步 script 在 `<html>` 加 `data-blog-filter`，列表與分頁先隱藏；篩選完成後移除（research R3） |
+| 版面（2026-12-29） | 外框卡片網格：手機 1 欄、640px 起 2 欄、1024px 起 3 欄；標籤列是文字分頁，選中的加強調色底線；卡片由上到下：封面圖（front matter 的 `cover`，沒填用 `/og-default.png`；`alt=""`）、日期 · 閱讀時間、標題（h3，連結蓋住整張卡片）、摘要（最多 3 行）、「外部」標示與標籤。外部文章、草稿的行為同 §3 |
+| 卡片／列表切換（FR-2a） | 兩個 icon 按鈕，滑鼠移上或鍵盤聚焦時顯示同名提示；預設卡片。選擇存在 `useState("blogView")`，不存進瀏覽器。列表用 PostListItem（`description`） |
 | 草稿（只有 `pnpm dev`） | 列出草稿，標題旁加 `data-testid="draft-badge"`「草稿」 |
 
 ## 3. 文章列表項目（PostListItem，002 擴充）
@@ -48,10 +50,10 @@
 | prop | 型別 | 說明 |
 |---|---|---|
 | `post` | `BlogPostSummary` | 見 data-model |
-| `description` | boolean，預設 `false` | 顯示摘要（列表頁用；首頁、關於我不用） |
+| `description` | boolean，預設 `false` | 顯示摘要（列表用） |
 | `headingLevel` | `2 \| 3`，預設 3 | 標題層級 |
 
-- 外部文章：`ExternalLink` 新分頁開原文、`rel="noopener"`、sr-only「在新分頁開啟」、可見的「外部」標示（FR-4）。所有用到 PostListItem 的地方（列表、首頁、關於我、相關文章）行為一致。
+- 外部文章：`ExternalLink` 新分頁開原文、`rel="noopener"`、sr-only「在新分頁開啟」、可見的「外部」標示（FR-4）。首頁、關於我、相關文章（PostListItem）與列表頁的卡片行為一致。
 - 日期用 `<time datetime="YYYY-MM-DD">`，格式同 001 的 `formatLastUpdated`。
 
 ## 4. 文章頁（`/blog/<slug>`）

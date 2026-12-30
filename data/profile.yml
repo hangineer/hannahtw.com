@@ -16,5 +16,5 @@ intro:
 bio:
   zh: 從教育現場走到工程，也喜歡旅行和運動。
   en: From the education field to engineering, I also enjoy traveling and sports.
-# 不含副檔名；public/images/avatar.avif、avatar.webp 目前是佔位圖，待 Hannah 提供正式照片
+# 不含副檔名，網站使用 public/images/avatar.webp
 avatar: /images/avatar

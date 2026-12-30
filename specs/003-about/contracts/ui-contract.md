@@ -28,7 +28,7 @@
 ```html
 <section aria-labelledby="about-intro-title">
   <div>  <!-- md 以上：照片在左、文字在右；手機：照片在上 -->
-    <picture>…</picture>
+    <img />
     <div>
       <h1 id="about-intro-title">Hannah Wang</h1>
       <p>前端工程師，從教育現場走到工程端</p>
@@ -47,7 +47,7 @@
 
 | 項目 | 規格 |
 |---|---|
-| 照片 | `<picture>`：`avatar.avif` 與 `avatar.webp`，`<img width="128" height="128" fetchpriority="high" alt="{name}">`，桌機 160 px |
+| 照片 | `<img src="avatar.webp"`（2026-12-29 改為只用 WebP）`width="128" height="128" fetchpriority="high" alt="{name}">`，桌機 160 px |
 | H1 | `profile.name` |
 | 一句話身分 | about.md `headline`，`<p>` |
 | GitHub、LinkedIn | `profile.social` 依 `type` 找；用 `ExternalLink`。找不到某個 `type` 時該連結不輸出 |

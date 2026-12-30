@@ -1,16 +1,13 @@
 <template>
   <article class="mx-auto max-w-3xl px-4 py-12">
-    <picture>
-      <source :srcset="`${p.cover}.avif`" type="image/avif" />
-      <img
-        :src="`${p.cover}.webp`"
-        :alt="p.coverAlt"
-        width="1280"
-        height="720"
-        fetchpriority="high"
-        class="aspect-video w-full rounded-lg bg-raised object-cover"
-      />
-    </picture>
+    <img
+      :src="`${p.cover}.webp`"
+      :alt="p.coverAlt"
+      width="1280"
+      height="720"
+      fetchpriority="high"
+      class="aspect-video w-full rounded-lg bg-raised object-cover"
+    />
 
     <h1 class="mt-8 text-h1 leading-heading font-bold tracking-heading">{{ p.title }}</h1>
 

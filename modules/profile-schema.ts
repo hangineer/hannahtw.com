@@ -1,6 +1,6 @@
 // 建置時驗證 data/profile.yml，並以 #profile 提供給 app 使用。
 // 規則見 specs/001-site-shell/data-model.md「Profile」「SocialLink」。
-// 首頁另外檢查：介紹文字的字數（手機第一個畫面要放得下）、大頭照的 .avif 和 .webp 兩個檔案都存在。
+// 首頁另外檢查：介紹文字的字數（手機第一個畫面要放得下）、大頭照的 .webp 檔案存在。
 import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
@@ -15,7 +15,7 @@ export type Profile = {
   social: SocialLink[]
   intro: Localized
   bio: Localized
-  /** public/ 底下的路徑，不含副檔名；頁面輸出 .avif 與 .webp */
+  /** public/ 底下的路徑，不含副檔名 */
   avatar: string
 }
 
@@ -45,7 +45,6 @@ function checkLength(errors: string[], field: string, v: Localized, zh: number, 
 
 /**
  * 回傳錯誤訊息清單；空陣列代表通過。
- * 有 publicDir 時另外檢查大頭照的 .avif、.webp 檔案存在。
  */
 export function validateProfile(data: unknown, options: { publicDir?: string } = {}): string[] {
   const errors: string[] = []
@@ -63,10 +62,8 @@ export function validateProfile(data: unknown, options: { publicDir?: string } =
   } else if (/\.[a-z0-9]+$/i.test(p.avatar)) {
     errors.push("avatar：不要寫副檔名（例如 /images/avatar）")
   } else if (options.publicDir) {
-    for (const ext of ["avif", "webp"]) {
-      const rel = `${p.avatar.replace(/^\//, "")}.${ext}`
-      if (!existsSync(resolve(options.publicDir, rel))) errors.push(`avatar：找不到 public/${rel}`)
-    }
+    const rel = `${p.avatar.replace(/^\//, "")}.webp`
+    if (!existsSync(resolve(options.publicDir, rel))) errors.push(`avatar：找不到 public/${rel}`)
   }
 
   if (!Array.isArray(p.social)) {

@@ -50,6 +50,37 @@ test.describe("004 文章列表", () => {
     for (const p of posts.slice(10)) expect(html).toContain(p.title)
   })
 
+  test("004-AC10 切換成列表後換頁仍是列表，重新整理回到卡片", async ({ page }) => {
+    await gotoHydrated(page, "/blog")
+    const toggle = page.getByTestId("view-toggle")
+    const card = toggle.getByRole("button", { name: "卡片" })
+    const list = toggle.getByRole("button", { name: "列表" })
+    await expect(card).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByTestId("post-item").first().locator("img")).toHaveCount(1)
+
+    await list.click()
+    await expect(list).toHaveAttribute("aria-pressed", "true")
+    await expect(card).toHaveAttribute("aria-pressed", "false")
+    await expect(page.getByTestId("post-item")).toHaveCount(10)
+    await expect(page.getByTestId("post-item").first().locator("img")).toHaveCount(0)
+
+    await page.getByTestId("pagination").getByRole("link", { name: "下一頁" }).click()
+    await expect(page).toHaveURL(/\/blog\/page\/2$/)
+    await expect(page.getByTestId("view-toggle").getByRole("button", { name: "列表" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+    await expect(page.getByTestId("post-item")).toHaveCount(2)
+    await expect(page.getByTestId("post-item").first().locator("img")).toHaveCount(0)
+
+    await page.reload()
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true")
+    await expect(page.getByTestId("view-toggle").getByRole("button", { name: "卡片" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    )
+  })
+
   test("004-AC2 點標籤「Vue」後 12 篇同一頁、沒有分頁，重新整理後仍是篩選狀態", async ({
     page,
   }) => {

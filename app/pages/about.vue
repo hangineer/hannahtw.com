@@ -2,17 +2,14 @@
   <div v-if="about">
     <section aria-labelledby="about-intro-title" class="mx-auto max-w-5xl px-4 pt-6 pb-12 md:pt-12">
       <div class="flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
-        <picture class="shrink-0">
-          <source :srcset="`${profile.avatar}.avif`" type="image/avif" />
-          <img
-            :src="`${profile.avatar}.webp`"
-            :alt="t('home.avatarAlt', { name: pick(profile.name) })"
-            width="128"
-            height="128"
-            fetchpriority="high"
-            class="size-32 rounded-full bg-surface lg:size-40"
-          />
-        </picture>
+        <img
+          :src="`${profile.avatar}.webp`"
+          :alt="t('home.avatarAlt', { name: pick(profile.name) })"
+          width="128"
+          height="128"
+          fetchpriority="high"
+          class="size-32 shrink-0 rounded-full bg-surface object-cover lg:size-40"
+        />
 
         <div>
           <h1

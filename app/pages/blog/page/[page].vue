@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-3xl px-4 py-12">
+  <div class="mx-auto max-w-5xl px-4 py-12">
     <h1 class="text-h1 leading-heading font-bold tracking-heading">{{ t("blog.title") }}</h1>
     <BlogIndex :page="page" />
   </div>

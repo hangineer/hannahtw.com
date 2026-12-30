@@ -162,6 +162,8 @@ export default defineNuxtModule({
     )
 
     nuxt.options.nitro.publicAssets ??= []
-    nuxt.options.nitro.publicAssets.push({ dir: outDir, baseURL: "/images", maxAge: 0 })
+    // fallthrough：這個資料夾找不到的檔案（例如頭像）繼續交給 public/images；
+    // 不加的話 pnpm dev 時 /images/ 底下其他檔案都會 404（nitro 對非根目錄的 baseURL 預設不往下找）
+    nuxt.options.nitro.publicAssets.push({ dir: outDir, baseURL: "/images", maxAge: 0, fallthrough: true })
   },
 })

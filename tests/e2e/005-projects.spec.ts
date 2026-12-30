@@ -30,7 +30,6 @@ function siteWithProject(
   mkdirSync(join(root, "data"))
   writeFileSync(join(root, "data/tags.yml"), "- id: vue\n  name: { zh: Vue, en: Vue }\n")
   mkdirSync(join(root, "public/images"), { recursive: true })
-  writeFileSync(join(root, "public/images/c.avif"), "")
   writeFileSync(join(root, "public/images/c.webp"), "")
   for (const lang of ["zh", "en"]) {
     mkdirSync(join(root, `content/${lang}/projects`), { recursive: true })

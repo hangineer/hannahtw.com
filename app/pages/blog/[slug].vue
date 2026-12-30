@@ -47,17 +47,14 @@
         data-testid="author-card"
         class="mt-12 flex items-center gap-4 rounded-lg border border-border bg-surface p-4"
       >
-        <picture class="shrink-0">
-          <source :srcset="`${profile.avatar}.avif`" type="image/avif" />
-          <img
-            :src="`${profile.avatar}.webp`"
-            :alt="pick(profile.name)"
-            width="64"
-            height="64"
-            loading="lazy"
-            class="size-16 rounded-full bg-raised"
-          />
-        </picture>
+        <img
+          :src="`${profile.avatar}.webp`"
+          :alt="pick(profile.name)"
+          width="64"
+          height="64"
+          loading="lazy"
+          class="size-16 shrink-0 rounded-full bg-raised object-cover"
+        />
         <div>
           <NuxtLinkLocale to="/about" class="font-medium text-text">{{
             pick(profile.name)

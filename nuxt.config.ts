@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite"
+import Icons from "unplugin-icons/vite"
 import { BLOG_FILTER_SCRIPT, COPY_CODE_SCRIPT, readingMinutes } from "./app/utils/blog"
 import { publicFileExists } from "./modules/content-validate"
 import { THEME_INLINE_SCRIPT } from "./app/utils/theme"
@@ -45,7 +46,8 @@ export default defineNuxtConfig({
   css: ["~~/assets/css/tokens.css", "~~/assets/css/base.css"],
 
   vite: {
-    plugins: [tailwindcss()],
+    // icon build 時轉成 SVG 元件
+    plugins: [tailwindcss(), Icons({ compiler: "vue3" })],
   },
 
   // Node 24 內建 node:sqlite，不必編譯 better-sqlite3
@@ -92,6 +94,7 @@ export default defineNuxtConfig({
 
   typescript: {
     strict: true,
+    tsConfig: { compilerOptions: { types: ["unplugin-icons/types/vue"] } },
   },
 
   // R7：把 error.vue 預先渲染成 404.html（預設只是空殼）

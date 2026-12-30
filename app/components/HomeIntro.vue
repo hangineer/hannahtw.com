@@ -3,17 +3,14 @@
     <div class="relative pt-13">
       <StatusBubble :items="items" />
       <div data-testid="avatar-ring" class="avatar-ring">
-        <picture>
-          <source :srcset="`${profile.avatar}.avif`" type="image/avif" />
-          <img
-            :src="`${profile.avatar}.webp`"
-            :alt="t('home.avatarAlt', { name: pick(profile.name) })"
-            width="96"
-            height="96"
-            fetchpriority="high"
-            class="size-24 rounded-full bg-surface lg:size-32"
-          />
-        </picture>
+        <img
+          width="96"
+          height="96"
+          fetchpriority="high"
+          class="size-24 rounded-full bg-surface object-cover lg:size-32"
+          :src="`${profile.avatar}.webp`"
+          :alt="t('home.avatarAlt', { name: pick(profile.name) })"
+        />
       </div>
     </div>
 

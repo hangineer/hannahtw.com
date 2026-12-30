@@ -121,10 +121,8 @@ function checkProjects(
           errors.push(`${file} tech[${i}]：${id} 不在 data/tags.yml`)
       })
     const cover = data.cover
-    if (typeof cover === "string" && /^\/[^.]+$/.test(cover))
-      for (const ext of ["avif", "webp"])
-        if (!publicFileExists(root, base, `${cover}.${ext}`))
-          errors.push(`${file} cover：找不到 public${cover}.${ext}`)
+    if (typeof cover === "string" && /^\/[^.]+$/.test(cover) && !publicFileExists(root, base, `${cover}.webp`))
+      errors.push(`${file} cover：找不到 public${cover}.webp`)
 
     checkProjectSections(file, lang, md.body, errors)
   }

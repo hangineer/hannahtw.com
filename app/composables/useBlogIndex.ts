@@ -12,7 +12,7 @@ export async function useBlogIndex() {
   const { data } = await useAsyncData(`blog-index-${lang}`, () => {
     let q = queryCollection(lang === "en" ? "blog_en" : "blog_zh")
     if (!import.meta.dev) q = q.where("draft", "=", false)
-    return q.select("path", "title", "description", "date", "tags", "external", "draft").all()
+    return q.select("path", "title", "description", "date", "tags", "external", "draft", "readingTime", "cover").all()
   })
   const posts = computed<BlogPostSummary[]>(() =>
     [...(data.value ?? [])].sort(

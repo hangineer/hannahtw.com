@@ -3,17 +3,14 @@
     <article
       class="flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface"
     >
-      <picture>
-        <source :srcset="`${project.cover}.avif`" type="image/avif" />
-        <img
-          :src="`${project.cover}.webp`"
-          :alt="project.coverAlt"
-          width="640"
-          height="360"
-          loading="lazy"
-          class="aspect-video w-full bg-raised object-cover"
-        />
-      </picture>
+      <img
+        :src="`${project.cover}.webp`"
+        :alt="project.coverAlt"
+        width="640"
+        height="360"
+        loading="lazy"
+        class="aspect-video w-full bg-raised object-cover"
+      />
       <div class="flex flex-1 flex-col p-5">
         <p
           v-if="categories.length"

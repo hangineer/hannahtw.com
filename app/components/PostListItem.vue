@@ -31,9 +31,8 @@
 </template>
 
 <script setup lang="ts">
-// 文章清單的一筆：標題、日期、標籤。首頁、關於我、文章列表頁共用。
 // 外部文章（例如 iThome 鐵人賽）會標示「外部」，並在新分頁開啟原文。
-// 文章列表頁顯示摘要（description）；pnpm dev 時草稿標示「草稿」（specs/004-blog/contracts §3）。
+// pnpm dev 時草稿標示「草稿」（specs/004-blog/contracts §3）。
 import tagList from "#tags"
 import { formatLastUpdated } from "../utils/lastUpdated"
 
@@ -47,10 +46,17 @@ export type BlogPostSummary = {
   description?: string
   /** 只有 pnpm dev 會出現 true（004 FR-12） */
   draft?: boolean
+  readingTime?: number
+  cover?: string
 }
 
 const props = withDefaults(
-  defineProps<{ post: BlogPostSummary; description?: boolean; headingLevel?: 2 | 3 }>(),
+  defineProps<{
+    post: BlogPostSummary
+    /** 顯示摘要（文章列表頁的「列表」用） */
+    description?: boolean
+    headingLevel?: 2 | 3
+  }>(),
   { description: false, headingLevel: 3 },
 )
 

@@ -18,7 +18,7 @@
 
 | 項目 | 合約 |
 |---|---|
-| 大頭照 | `<picture>`（AVIF、WebP）內的 `<img>`，有 `width`、`height`、`alt`=姓名、`fetchpriority="high"`，**沒有** `loading="lazy"` |
+| 大頭照 | `<img src="{avatar}.webp">`，有 `width`、`height`、`alt`=姓名、`fetchpriority="high"`，**沒有** `loading="lazy"` |
 | 漸層框 | 包住大頭照的元素 `data-testid="avatar-ring"`；泡泡 0 筆時仍存在 |
 | 泡泡 | `<div data-testid="status-bubble" role="group" tabindex="0" aria-label="最近在做的事">`；內含 `<p aria-live="polite" aria-atomic="true">`，文字為 `pickNowItems` 結果的目前一筆；emoji 前綴 `aria-hidden="true"`。0 筆時整個元素不輸出 |
 | 泡泡狀態屬性 | `data-count`＝可顯示筆數、`data-index`＝目前第幾筆（從 0 起）、`data-rotating="true\|false"`（是否啟用自動輪播：已 hydrate、筆數 ≥ 2、沒有減少動態偏好）、`data-paused`（hover／focus 暫停中）、`data-hydrated`（元件已在瀏覽器掛載）。測試用這些屬性判斷狀態，不依賴動畫 |

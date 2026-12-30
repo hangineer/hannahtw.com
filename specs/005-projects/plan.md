@@ -102,7 +102,7 @@ tests/
 ├── unit/contentValidate.test.ts    # 加段落檢查
 ├── e2e/005-projects.spec.ts        # 新：005-AC1～AC14（AC7、AC8、AC10 已刪除）
 ├── fixtures/content/{zh,en}/projects/*.md  # 4 個 H2、類別、tech
-└── fixtures/public/images/fixtures/project-a.{avif,webp,jpg}
+└── fixtures/public/images/fixtures/project-a.{webp,jpg}
 lighthouserc.json                   # 加 /projects/fixture-a、/en/projects
 ```
 

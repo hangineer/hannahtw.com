@@ -30,13 +30,13 @@ H1 作品
 - 新 prop：`linkedTags: ReadonlySet<string>`（預設空集合）；`showCategory: boolean`（預設 `false`，作品列表傳 `true`）。
 - 類別：`showCategory` 時在名稱上方輸出 `<p data-testid="project-category">工作 · 社群</p>`（`projects.category.<id>`，以「 · 」分隔，005-AC1）。
 - 技術標籤：在 `linkedTags` 裡 → `<a href="/blog?tag=<id>">`（`NuxtLinkLocale`）；否則 `<span>`，只有文字。
-- 封面：`<picture>` avif + webp，`alt=coverAlt`，`loading="lazy"`（005-AC4）。
+- 封面：`<img>` webp，`alt=coverAlt`，`loading="lazy"`（005-AC4）。
 - 只有名稱是連到詳細頁的連結（003 的設計）。
 
 ## 4. 詳細頁（`app/pages/projects/[slug].vue` 查資料 + `ProjectDetail` 畫面）
 
 ```
-<picture> 封面（alt=coverAlt，fetchpriority="high"）
+<img> 封面（webp，alt=coverAlt，fetchpriority="high"）
 H1 <title>
 <dl data-testid="project-meta"> 期間 · 角色 · 技術（技術標籤規則同 §3） </dl>
 <div data-testid="project-body"> 內文：H2 背景／我的角色／技術挑戰與解法／成果 </div>

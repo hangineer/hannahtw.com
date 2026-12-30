@@ -70,7 +70,7 @@
 
 - **決定**：
   - `tests/fixtures/content/{zh,en}/projects/` 的 5 個作品改成：內文都有 4 個 H2；類別 A `[work]`、B `[work, community]`、C `[community]`、D `[oss]`、E `[work]`，沒有 `design`；A 的 `tech: [vue, career]`（`career` 沒有測試文章，AC9）。`order`、`period` 維持 003 測試用的值，只把 fixture-e 的 `order` 從 0 改成 6（它不是精選作品，003 的測試不受影響）。順序 A → B → C → D → E，可照 005-AC5 原文測試（A 沒有上一個、B 的前後是 A 與 C）。
-  - 分享圖測試（AC13）需要一張 `.jpg`：新增 `tests/fixtures/public/images/fixtures/project-a.{avif,webp,jpg}`（極小的圖），`modules/e2e-fixtures.ts` 在 E2E 建置時把 `tests/fixtures/public` 加進 `nitro.publicAssets`；content-validate 和 afterParse hook 在 E2E 時也會檢查這個資料夾。作品 A 的 `cover` 改成 `/images/fixtures/project-a`。正式網站不會有這些檔案。
+  - 分享圖測試（AC13）需要一張 `.jpg`：新增 `tests/fixtures/public/images/fixtures/project-a.{webp,jpg}`（極小的圖），`modules/e2e-fixtures.ts` 在 E2E 建置時把 `tests/fixtures/public` 加進 `nitro.publicAssets`；content-validate 和 afterParse hook 在 E2E 時也會檢查這個資料夾。作品 A 的 `cover` 改成 `/images/fixtures/project-a`。正式網站不會有這些檔案。
   - 003 的測試依賴作品 A 的 cover alt「測試封面」與排序，維持不變；003-AC5 的 cover 斷言如有寫死路徑要一起更新。
 - **理由**：讓 AC1、AC5、AC6、AC9、AC13 用同一份資料測完。
 

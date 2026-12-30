@@ -26,7 +26,7 @@ function publicDirWithAvatar(files: string[]) {
 }
 
 describe("validateProfile（002 擴充）", () => {
-  const publicDir = publicDirWithAvatar(["avatar.avif", "avatar.webp"])
+  const publicDir = publicDirWithAvatar(["avatar.webp"])
 
   it("合法資料通過", () => {
     expect(validateProfile(base, { publicDir })).toEqual([])
@@ -66,10 +66,10 @@ describe("validateProfile（002 擴充）", () => {
     )
   })
 
-  it("Profile.avatar 的 .avif 與 .webp 都要存在", () => {
-    const onlyWebp = publicDirWithAvatar(["avatar.webp"])
-    expect(validateProfile(base, { publicDir: onlyWebp })).toContain(
-      "avatar：找不到 public/images/avatar.avif",
+  it("Profile.avatar 的 .webp 要存在", () => {
+    const empty = publicDirWithAvatar([])
+    expect(validateProfile(base, { publicDir: empty })).toContain(
+      "avatar：找不到 public/images/avatar.webp",
     )
   })
 })

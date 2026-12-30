@@ -67,7 +67,6 @@ const privacy = (lang: "zh" | "en", extra: Record<string, unknown> = {}) => ({
 
 function writeValidSite() {
   write("data/tags.yml", stringify([{ id: "vue", name: { zh: "Vue", en: "Vue" } }]))
-  write("public/images/cover.avif", "")
   write("public/images/cover.webp", "")
   write("content/zh/about.md", md(about("zh"), STORY))
   write("content/en/about.md", md(about("en"), "One.\n\nTwo."))
@@ -178,12 +177,12 @@ describe("Project（content/*/projects/*.md）", () => {
     expect(run()).toEqual([expect.stringContaining("demo.md summary")])
   })
 
-  it("Project.cover 不含副檔名，兩種圖檔都要存在", () => {
+  it("Project.cover 不含副檔名，.webp 要存在", () => {
     writeProject({ cover: "/images/cover.webp" })
     expect(run()).toEqual([expect.stringContaining("demo.md cover")])
     writeProject({ cover: "/images/missing" })
     const errors = run()
-    expect(errors.some((e) => e.includes("demo.md cover") && e.includes("missing.avif"))).toBe(true)
+    expect(errors.some((e) => e.includes("demo.md cover") && e.includes("missing.webp"))).toBe(true)
   })
 
   it("Project.category 只能是四個代號、至少一個、不可重複", () => {

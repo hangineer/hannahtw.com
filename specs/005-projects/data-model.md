@@ -8,7 +8,7 @@ front matter 的欄位與檢查沿用 003（`schemas/content.ts` 的 `projectSch
 |---|---|---|---|
 | `title` | string | ✓ | 作品名稱，詳細頁 H1 與 `<title>` |
 | `summary` | string | ✓ | 一句說明（中文 40 字、英文 100 字以內），卡片與 `description` |
-| `cover` | string | ✓ | `/` 開頭、不含副檔名；`public/<cover>.avif` 與 `.webp` 必須存在 |
+| `cover` | string | ✓ | `/` 開頭、不含副檔名；`public/<cover>.webp` 必須存在 |
 | `coverAlt` | string | ✓ | 封面替代文字 |
 | `category` | string[] | ✓ | 至少 1 個、不可重複，只能是 `work`、`oss`、`community`、`design`（FR-2） |
 | `tech` | string[] | ✓ | 每個都要是 `data/tags.yml` 的 `id`（FR-9） |
