@@ -78,9 +78,13 @@ describe("validateServices（Service）", () => {
     expect(validateServices(sixServices())).toEqual([])
   })
 
-  it("必須剛好 6 筆", () => {
-    expect(validateServices(sixServices().slice(0, 5))).toContain(
-      "data/services.yml：必須剛好 6 筆（目前 5 筆）",
+  it("1～9 筆都可以，0 筆或 10 筆不行", () => {
+    expect(validateServices(sixServices().slice(0, 1))).toEqual([])
+    const nine = [...sixServices(), service(7), service(8), service(9)]
+    expect(validateServices(nine)).toEqual([])
+    expect(validateServices([])).toContain("data/services.yml：必須有 1～9 筆（目前 0 筆）")
+    expect(validateServices([...nine, service(10)])).toContain(
+      "data/services.yml：必須有 1～9 筆（目前 10 筆）",
     )
   })
 

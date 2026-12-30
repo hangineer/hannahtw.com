@@ -122,7 +122,7 @@
 |---|---|
 | Profile | H1 用 `name`；照片用 `avatar`；頭部連結用 `social`（`github`、`linkedin`）與 `email`（research R2） |
 | NowItem | 用 `pickNowItems` 挑選（FR-2）；每行加上 `formatNowMonth(updatedAt, locale)` |
-| Service | 6 張卡片，和首頁相同（FR-9） |
+| Service | 和首頁相同（FR-9） |
 | Blog | 用 `useLatestPosts()` 取最新 3 篇（FR-3），規則同 002 FR-9 |
 
 ### 月份格式（`formatNowMonth`，FR-2）

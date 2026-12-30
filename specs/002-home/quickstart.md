@@ -24,7 +24,7 @@ pnpm generate
 | 改法 | 預期錯誤 |
 |---|---|
 | `now.yml` 某筆 `type: watching` | `data/now.yml … type` |
-| `services.yml` 刪掉一張卡片 | `data/services.yml：必須剛好 6 筆` |
+| `services.yml` 刪光卡片或超過 9 張 | `data/services.yml：必須有 1～9 筆` |
 | `services.yml` 職涯諮詢拿掉 `url` | `… url：action 為 url 時必填` |
 | `travel.yml` 加 `code: XX` | `data/travel.yml … code：不是 ISO 3166-1 alpha-2` |
 | `profile.yml` 拿掉 `bio.en` | `data/profile.yml bio：需要 zh 與 en` |

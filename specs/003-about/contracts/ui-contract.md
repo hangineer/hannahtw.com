@@ -15,7 +15,7 @@
 | 5 | `writing-title` | `<h2>` 寫作 | 系列文清單 | `writing` ≥ 1 筆 |
 | 6 | `talks-title` | `<h2>` 內外部演講 | 活動清單 | `talks.yml` ≥ 1 筆 |
 | 7 | `posts-title` | `<h2>` 最新文章 | 同 002 §3 | 目前語系文章 ≥ 1 篇 |
-| 8 | `services-title` | `<h2>` 可以找我聊的事 | 副標 + 6 張 ServiceCard | 永遠輸出 |
+| 8 | `services-title` | `<h2>` 可以找我聊的事 | 副標 + ServiceCard（同 `data/services.yml`） | 永遠輸出 |
 
 - 頁面 head：
   - `<title>`：`關於我 · Hannah Wang`。用 `useHead({ title: about.title })`，「· Hannah Wang」由 layout 的 titleTemplate 加上。

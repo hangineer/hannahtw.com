@@ -66,7 +66,7 @@ export type Talk = {
 }
 
 const NOW_TYPES: NowType[] = ["reading", "travel", "learning"]
-const SERVICE_COUNT = 6
+const SERVICE_MAX = 9
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -138,7 +138,7 @@ export function validateNow(data: unknown): string[] {
   return errors
 }
 
-/** 檢查 data/services.yml：剛好 6 張卡片，id 不重複，表單卡片要有網址 */
+/** 檢查 data/services.yml：1～9 張卡片，id 不重複，表單卡片要有網址 */
 export function validateServices(data: unknown): string[] {
   const file = "data/services.yml"
   const errors: string[] = []
@@ -162,8 +162,8 @@ export function validateServices(data: unknown): string[] {
       errors.push(`${at}.action：只能是 mailto 或 url`)
     }
   })
-  if (list.length !== SERVICE_COUNT)
-    errors.push(`${file}：必須剛好 ${SERVICE_COUNT} 筆（目前 ${list.length} 筆）`)
+  if (list.length < 1 || list.length > SERVICE_MAX)
+    errors.push(`${file}：必須有 1～${SERVICE_MAX} 筆（目前 ${list.length} 筆）`)
   return errors
 }
 

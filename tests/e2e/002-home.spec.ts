@@ -197,11 +197,11 @@ const services = parse(readFileSync("data/services.yml", "utf8")) as ServiceData
 const EMAIL = "hanforwork896@gmail.com"
 
 test.describe("002 提供的服務", () => {
-  test("002-AC6 顯示 6 張卡片，順序與 data/services.yml 相同", async ({ page }, testInfo) => {
+  test("002-AC6 卡片張數與順序同 data/services.yml", async ({ page }, testInfo) => {
     await page.goto("/")
     const section = page.getByRole("region", { name: "提供的服務" })
     const cards = section.getByRole("listitem")
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(services.length)
     await expect(cards.getByRole("heading", { level: 3 })).toHaveText(
       services.map((s) => s.title.zh),
     )
@@ -210,6 +210,8 @@ test.describe("002 提供的服務", () => {
       "#contact",
     )
 
+    // 版面（FR-11）至少要 4 張才看得出「一列 3 張、第 4 張換列」
+    if (services.length < 4) return
     const ys = await Promise.all(
       [0, 1, 2, 3].map(async (i) => (await cards.nth(i).boundingBox())!.y),
     )

@@ -46,18 +46,17 @@
 - FR-9：顯示目前語系最新的文章，最多 3 篇：標題、日期、標籤；右上角「看全部文章 →」連到 `/blog`。不足 3 篇時有幾篇顯示幾篇；0 篇時整個區塊（含標題與「看全部文章」）不輸出。
 
 ### 提供的服務（F09）
-- FR-10：6 張服務卡片（ServiceCard 元件），每張有圖示、名稱、一句說明：
+- FR-10：服務卡片（ServiceCard 元件），1～9 張，每張有圖示、名稱、一句說明：
 
 | 名稱 | 說明 | 點擊行為 |
 |---|---|---|
 | 專題陪跑 | 陪你把個人專題從規劃做到上線 | mailto，主旨「專題陪跑」 |
-| 職涯諮詢 | 若有興趣可以填寫表單 | 外部申請表單（新分頁）：Google 表單，網址見 `data/services.yml` |
+| 職涯諮詢/履歷健檢 | 若有興趣可以填寫表單 | 外部申請表單（新分頁）：Google 表單，網址見 `data/services.yml` |
 | 講者與主持 | 技術分享、研討會議程主持，中英文皆可 | mailto，主旨「講者與主持」 |
-| 網站接案 | 個人網站、活動網站與前端開發 | mailto，主旨「網站接案」 |
-| 讀書會與共學 | 技術書讀書會、共學社群 | mailto，主旨「讀書會與共學」 |
+| 網站接案 | 客製化網站開發 | mailto，主旨「網站接案」 |
 | 各種有趣的合作 | 有想法就來聊聊 | mailto，主旨「各種有趣的合作」 |
 
-- FR-11：桌機一列 3 張（共兩列），平板 2 欄，手機單欄。
+- FR-11：桌機一列 3 張，平板 2 欄，手機單欄；張數不是 3 的倍數時，最後一列不補滿。
 - FR-12：區塊標題列右側「聊聊合作 →」捲動到頁尾 `#contact`。
 - FR-13：點擊卡片時送出 `email_click` 事件（`source: "service_card"`, `topic: 卡片 id`，例如 `project-mentoring`，中英文版相同）；職涯諮詢送出 `career_form_click`。
 - FR-14：卡片資料放在 `data/services.yml`，首頁與關於我頁共用。每張卡片有固定的 `id`；名稱與說明分 `zh`／`en`，依目前語系顯示，mailto 主旨也用目前語系的名稱（例如英文版為英文名稱）。
@@ -68,7 +67,7 @@
 - **002-AC3** Given `data/now.yml` 三個類別各有一筆，When 開啟首頁，Then 狀態泡泡先顯示「在讀」，並每 4 秒依「最近去了 → 在學」換下一筆。
 - **002-AC4** Given 系統開啟「減少動態效果」，Then 泡泡停在第一筆不輪播。
 - **002-AC5** When 修改 `data/now.yml` 並重新部署，Then 泡泡內容更新，不需要改元件。
-- **002-AC6** Given 首頁「提供的服務」，Then 顯示 6 張卡片，順序與上表相同。
+- **002-AC6** Given 首頁「提供的服務」，Then 卡片張數與順序同 `data/services.yml`。
 - **002-AC7** Given 中文版，When 點「講者與主持」，Then 開啟 `mailto:hanforwork896@gmail.com?subject=講者與主持`（主旨經 URL 編碼）。
 - **002-AC8** When 點「職涯諮詢」，Then 在新分頁開啟 `https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform`，連結有 `rel="noopener"`。
 - **002-AC9** Given 目前語系有 3 篇以上文章，Then 最新文章區塊顯示 3 篇，依日期由新到舊。

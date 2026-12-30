@@ -135,7 +135,7 @@ const services =
   readYaml<{ id: string; title: Localized; action: string; url?: string }[]>("data/services.yml")
 
 test.describe("003 可以找我聊的事", () => {
-  test("003-AC4 顯示 6 張卡片，點擊行為同首頁", async ({ page, context }) => {
+  test("003-AC4 卡片同 data/services.yml，點擊行為同首頁", async ({ page, context }) => {
     const events = await collectTrack(page)
     await context.route("https://docs.google.com/**", (route) => route.fulfill({ body: "form" }))
     await gotoHydrated(page, "/about")
@@ -145,7 +145,7 @@ test.describe("003 可以找我聊的事", () => {
     await expect(section.getByText("以下都歡迎寫信聊聊，點卡片就能直接寄信給我。")).toBeVisible()
     await expect(section.getByRole("link", { name: "聊聊合作 →" })).toHaveCount(0)
     const cards = section.getByRole("listitem")
-    await expect(cards).toHaveCount(6)
+    await expect(cards).toHaveCount(services.length)
     await expect(cards.getByRole("heading", { level: 3 })).toHaveText(
       services.map((s) => s.title.zh),
     )

@@ -10,7 +10,7 @@
 |---|---|---|
 | 1 | `<section aria-labelledby="intro-title">`：大頭照、泡泡、`<h1 id="intro-title">`、補充說明、兩個連結 | 永遠輸出 |
 | 2 | `<section aria-labelledby="posts-title">`：`<h2 id="posts-title">`、「看全部文章 →」、文章清單 | 目前語系有文章時才輸出 |
-| 3 | `<section aria-labelledby="services-title">`：`<h2>`、「聊聊合作 →」、6 張卡片 | 永遠輸出 |
+| 3 | `<section aria-labelledby="services-title">`：`<h2>`、「聊聊合作 →」、1～9 張卡片 | 永遠輸出 |
 
 整頁只有一個 `<h1>`；區塊標題都是 `<h2>`，卡片／文章標題是 `<h3>`。
 

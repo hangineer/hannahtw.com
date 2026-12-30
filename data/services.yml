@@ -13,11 +13,11 @@
   action: mailto
 - id: career-consulting
   title:
-    zh: 職涯諮詢
-    en: Career Consulting
+    zh: 職涯諮詢/履歷健檢
+    en: Career & Resume Review
   description:
-    zh: 若有興趣可以填寫表單
-    en: Interested? Fill out the form to get started.
+    zh: 初次提供 30 分鐘的免費諮詢，歡迎填表預約
+    en: Offer a free 30-minute consultation for first-time clients. Please fill out the form to schedule.
   icon: career
   action: url
   url: https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform
@@ -35,18 +35,9 @@
     zh: 網站接案
     en: Web Development
   description:
-    zh: 個人網站、活動網站與前端開發
-    en: Personal sites, event sites, and frontend development.
+    zh: 客製化網站開發
+    en: Custom website development.
   icon: web
-  action: mailto
-- id: study-group
-  title:
-    zh: 讀書會與共學
-    en: Study Groups
-  description:
-    zh: 技術書讀書會、共學社群
-    en: Tech book clubs and learning communities.
-  icon: study-group
   action: mailto
 - id: collaboration
   title:

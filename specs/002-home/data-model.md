@@ -47,7 +47,7 @@
 
 ## Service（`data/services.yml`）
 
-檔案內容是 `Service[]`，**剛好 6 筆**，顯示順序 = 檔案順序（002-AC6）。首頁與 003 共用。
+檔案內容是 `Service[]`，顯示順序 = 檔案順序（002-AC6）。首頁與 003 共用。
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
@@ -63,11 +63,10 @@
 | 順序 | `id` | `title.zh` | `title.en` | `icon` | `action` |
 |---|---|---|---|---|---|
 | 1 | `project-mentoring` | 專題陪跑 | Project Coach | mentoring | mailto |
-| 2 | `career-consulting` | 職涯諮詢 | Career Consulting | career | url（Google 表單，網址見 spec Clarifications） |
+| 2 | `career-consulting` | 職涯諮詢/履歷健檢 | Career & Resume Review | career | url（Google 表單，網址見 spec Clarifications） |
 | 3 | `speaking-hosting` | 講者與主持 | Speaking & Hosting | speaking | mailto |
 | 4 | `web-development` | 網站接案 | Web Development | web | mailto |
-| 5 | `study-group` | 讀書會與共學 | Study Groups | study-group | mailto |
-| 6 | `collaboration` | 各種有趣的合作 | Fun Collaborations | collab | mailto |
+| 5 | `collaboration` | 各種有趣的合作 | Fun Collaborations | collab | mailto |
 
 英文 `title`、`description` 是草稿，上線前由 Hannah 確認。
 

@@ -70,7 +70,7 @@ E2E 對照表：
 |---|---|---|
 | 003-AC1 | `/about`，375 × 667 | 照片與 H1（姓名）在第一個畫面；頭部四個連結；GitHub、LinkedIn 新分頁 + `rel="noopener"`；「經歷 →」連到 `/resume` |
 | 003-AC2 | `/about`、`/en/about` | 三行依序是在讀、最近去了、在學；月份是 `2026 年 12 月`／`Dec 2026` 等 |
-| 003-AC4 | `/about`、`/en/about` | 6 張卡片；mailto 主旨、職涯諮詢新分頁、事件 `source` 都正確 |
+| 003-AC4 | `/about`、`/en/about` | 卡片同 `data/services.yml`；mailto 主旨、職涯諮詢新分頁、事件 `source` 都正確 |
 | 003-AC5 | `/about` | 4 個精選作品只顯示前 3 個，順序依 `order`、再依期間；「看全部作品」連到 `/projects` |
 | 003-AC6 | `/__e2e/about/now-no-learning`、`now-empty` | 只有兩行；沒有區塊 |
 | 003-AC7 | `/__e2e/about/projects-two`、`projects-empty` | 兩張；沒有區塊 |
