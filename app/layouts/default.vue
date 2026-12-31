@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-screen flex-col">
     <a href="#main" class="skip-link" data-print-hide>{{ t("nav.skipToContent") }}</a>
-    <header data-print-hide>
+    <header class="[view-transition-name:site-header]" data-print-hide>
       <AppHeader />
     </header>
     <main id="main" class="flex-1">

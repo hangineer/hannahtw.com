@@ -42,12 +42,12 @@ describe("validateProfile（002 擴充）", () => {
     expect(errors).toContain("bio.en：缺少英文")
   })
 
-  it("Profile.intro：中文 ≤ 30 字、英文 ≤ 80 字元", () => {
-    expect(validateProfile({ ...base, intro: L("字".repeat(31), "a") }, { publicDir })).toContain(
-      "intro.zh：最多 30 字（目前 31）",
+  it("Profile.intro：中文 ≤ 40 字、英文 ≤ 100 字元", () => {
+    expect(validateProfile({ ...base, intro: L("字".repeat(41), "a") }, { publicDir })).toContain(
+      "intro.zh：最多 40 字（目前 41）",
     )
-    expect(validateProfile({ ...base, intro: L("字", "a".repeat(81)) }, { publicDir })).toContain(
-      "intro.en：最多 80 字元（目前 81）",
+    expect(validateProfile({ ...base, intro: L("字", "a".repeat(101)) }, { publicDir })).toContain(
+      "intro.en：最多 100 字元（目前 101）",
     )
   })
 

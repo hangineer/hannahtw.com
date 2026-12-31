@@ -202,13 +202,13 @@ test.describe("003 技術專長、寫作、內外部演講", () => {
     }
   })
 
-  test("003-AC9 寫作依年份新到舊，連結新分頁開啟", async ({ page }) => {
+  test("003-AC9 寫作依檔案順序、不顯示年份，連結新分頁開啟", async ({ page }) => {
     await page.goto("/about")
     const items = page.locator("section[aria-labelledby=writing-title] li")
     await expect(items).toHaveText([
-      /^2026：測試系列 2026（在新分頁開啟），測試完賽$/,
-      /^2025：測試系列 2025（在新分頁開啟），測試佳作$/,
-      /^2024：測試系列 2024（在新分頁開啟）$/,
+      /^測試系列 2025（在新分頁開啟），測試佳作$/,
+      /^測試系列 2026（在新分頁開啟），測試完賽$/,
+      /^測試系列 2024（在新分頁開啟）$/,
     ])
     for (const a of await items.getByRole("link").all()) {
       await expect(a).toHaveAttribute("target", "_blank")
@@ -216,7 +216,7 @@ test.describe("003 技術專長、寫作、內外部演講", () => {
     }
     await expect(items.first().getByRole("link")).toHaveAttribute(
       "href",
-      "https://example.com/2026",
+      "https://example.com/2025",
     )
   })
 
@@ -289,9 +289,9 @@ test.describe("003 工作經歷、社群與證照", () => {
     const items = section.getByTestId("work-item")
     await expect(items).toHaveCount(3)
     await expect(items.locator("h3")).toHaveText([
-      /現職職稱.*現職公司/,
-      /中間職稱.*中間公司/,
-      /最早職稱.*最早公司/,
+      /現職公司.*現職職稱/,
+      /中間公司.*中間職稱/,
+      /最早公司.*最早職稱/,
     ])
     for (let i = 0; i < 3; i++) {
       const count = await items.nth(i).locator("ul > li").count()
@@ -299,6 +299,12 @@ test.describe("003 工作經歷、社群與證照", () => {
       expect(count).toBeLessThanOrEqual(5)
     }
     await expect(items.nth(1).locator("ul > li")).toHaveCount(5)
+
+    // 有 url 的公司名稱連到官網（新分頁），沒有 url 的是純文字
+    const companyLink = items.nth(0).locator("h3 a")
+    await expect(companyLink).toHaveAttribute("href", "https://example.com/current")
+    await expect(companyLink).toHaveAttribute("target", "_blank")
+    await expect(items.nth(1).locator("h3 a")).toHaveCount(0)
 
     // 現職沒有 end：顯示「至今」，而且只有這筆有 data-current
     await expect(items.nth(0)).toContainText("2023/04")
@@ -341,7 +347,9 @@ test.describe("003 工作經歷、社群與證照", () => {
     await expect(volunteer.nth(0)).toContainText("新活動")
     await expect(volunteer.nth(0)).toContainText("新職務")
     await expect(volunteer.nth(1)).toContainText("舊活動")
-    await expect(volunteer.nth(1)).toContainText("舊活動說明")
+    // highlights 每點一行；沒有 highlights 的那筆不輸出清單
+    await expect(volunteer.nth(1).locator("ul > li")).toHaveText(["舊活動說明一", "舊活動說明二"])
+    await expect(volunteer.nth(0).locator("ul")).toHaveCount(0)
 
     const certs = section.getByTestId("certification-list").locator("> li")
     await expect(certs).toHaveCount(2)

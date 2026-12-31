@@ -231,6 +231,9 @@ importers:
       '@iconify-json/material-symbols':
         specifier: ^1.2.103
         version: 1.2.103
+      '@iconify-json/simple-icons':
+        specifier: ^1.2.108
+        version: 1.2.108
       '@lhci/cli':
         specifier: ^0.17.0
         version: 0.17.0(@types/node@26.6.11)(supports-color@10.2.2)
@@ -840,6 +843,9 @@ packages:
 
   '@iconify-json/material-symbols@1.2.103':
     resolution: {integrity: sha512-nRhouSM+NY1KxV6ry2tvn1Tyoo+4V/N077rxOpsS0V09Ml4h1XorbccfWx5B9SQElQLvq6QHYkE1mb039j3gwQ==}
+
+  '@iconify-json/simple-icons@1.2.108':
+    resolution: {integrity: sha512-aZDRhPQgRxPI+8DdTVjWl50D6Ui0utcbqgRpppZT7HH5L8qo3YnGMhAA8T7GIPhRPDQx+zfu+fkFeWvq+VtJtw==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -7704,6 +7710,10 @@ snapshots:
   '@humanwhocodes/retry@0.4.3': {}
 
   '@iconify-json/material-symbols@1.2.103':
+    dependencies:
+      '@iconify/types': 2.0.0
+
+  '@iconify-json/simple-icons@1.2.108':
     dependencies:
       '@iconify/types': 2.0.0
 

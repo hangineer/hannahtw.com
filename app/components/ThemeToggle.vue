@@ -4,7 +4,7 @@
     :aria-pressed="isLight ? 'true' : 'false'"
     :aria-label="isLight ? t('theme.toDark') : t('theme.toLight')"
     class="rounded p-2 text-text-secondary hover:text-text"
-    @click="toggle"
+    @click="toggleTheme"
   >
     <svg
       v-if="!isLight"
@@ -38,6 +38,6 @@
 
 <script setup lang="ts">
 const { t } = useI18n()
-const { theme, toggle } = useTheme()
+const { theme, toggleTheme } = useTheme()
 const isLight = computed(() => theme.value === "light")
 </script>

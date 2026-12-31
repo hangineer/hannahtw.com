@@ -32,7 +32,7 @@
 - FR-7：聯絡區包含一句邀請文字、Email（`mailto:hanforwork896@gmail.com`）、LinkedIn、GitHub。
 - FR-8：頁尾另有版權宣告、隱私權聲明連結、「Cookie 設定」按鈕、最後更新日期。
 - FR-8a：「最後更新日期」是**該頁內容**的更新日期：建置時取該頁對應的 `content/`、`data/` 檔案中最後一次 Git commit 的日期（多個檔案取最新），依語系格式化（中文 `2026/12/11`、英文 `Dec 11, 2026`）。沒有對應內容檔的頁面（例如 404）不顯示這一項。CI 建置時需取得完整 Git 歷史，否則日期會錯。
-- FR-9：手機版頁尾分兩行：第一行 Email，第二行其他連結。
+- FR-9：頁尾的 Email、LinkedIn、GitHub 以 icon 並排呈現（手機與桌機相同），連結名稱寫在 `aria-label`，滑過時以 `title` 顯示。
 - FR-10：點擊 Email 連結時送出 `email_click` 事件，`source: "footer"`（受 008 規範的同意狀態控制）。
 
 ### 深淺色主題

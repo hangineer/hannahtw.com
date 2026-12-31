@@ -36,7 +36,8 @@ for (const theme of ["dark", "light"] as const) {
     expect(visited.slice(2, 6)).toEqual(["關於我", "文章", "作品", "旅行足跡"])
     expect(visited[6]).toContain("切換到 English")
     expect(visited[7]).toMatch(/切換到(淺|深)色/)
-    expect(visited).toContain("hanforwork896@gmail.com")
+    // 頁尾 Email 是 icon，名稱在 aria-label：「寫信給我（hanforwork896@gmail.com）」
+    expect(visited.some((l) => l.includes("hanforwork896@gmail.com"))).toBe(true)
   })
 }
 

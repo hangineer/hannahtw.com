@@ -126,3 +126,34 @@ html[data-consent-banner="show"] body {
 main section[id] {
   scroll-margin-top: calc(var(--spacing) * 4);
 }
+
+/* 換頁動畫（View Transitions API）；header 有自己的 view-transition-name，換頁時固定不動 */
+::view-transition-group(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-old(root) {
+  animation: 0.16s ease-in both page-out;
+}
+::view-transition-new(root) {
+  animation: 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

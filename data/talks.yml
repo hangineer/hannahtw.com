@@ -1,23 +1,20 @@
-# 關於我的「內外部演講」（specs/003-about/data-model.md「Talk」），依日期新到舊顯示
-# links 選填：簡報、活動頁等
-# 待 Hannah 提供：以下為佔位內容
 - date: 2026-07-16
   event:
     zh: 【六角學院】
-    en: 【Hex School】
+    en: 【HexSchool】
   title:
     zh: 程式之外的選修課：一段從聽眾到社群志工的旅程
-    en: Placeholder talk
+    en: "Elective courses beyond programming: A journey from audience to community volunteer"
   links:
     - label:
-        zh: 簡報
-        en: Slides
-      url: https://example.com/
+        zh: 影片
+        en: Video
+      url: https://www.youtube.com/watch?v=K7n2KVCam7o
 
 - date: 2026-03-27
   event:
-    zh: 【星宇航空】
-    en: 【STARLUX Airlines】
+    zh: 【星宇航空股份有限公司】
+    en: 【STARLUX Airlines Co., Ltd.】
   title:
     zh: 如何提高生產力
     en: How to improve productivity
@@ -25,4 +22,4 @@
     - label:
         zh: 簡報
         en: Slides
-      url: https://example.com/
+      url: https://canva.link/0r0bl8y2g6f76zc

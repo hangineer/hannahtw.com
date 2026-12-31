@@ -1,118 +1,130 @@
-# 關於我（003）的工作經歷、寫作、社群志工、證照，格式見 specs/003-about/data-model.md。
-# 也是 001「最後更新日期」的來源之一。年月一律寫成 "YYYY-MM"（加引號）。
-# 待 Hannah 提供：work、certifications、volunteer 目前是佔位內容
 # 工作經歷：沒有 end 代表目前在職；每筆 2～5 點成果，不寫內部系統名稱、架構細節或數據（憲章 VII）
 work:
   - company:
-      zh: 佔位公司 A
-      en: Placeholder Company A
+      zh: 星宇航空股份有限公司
+      en: STARLUX AIRLINES CO., LTD.
+    url: https://www.starlux-airlines.com
     role:
       zh: 前端工程師
       en: Frontend Engineer
-    start: "2023-04"
+    start: "2024-11"
     highlights:
-      - zh: 佔位成果一
-        en: Placeholder highlight one
-      - zh: 佔位成果二
-        en: Placeholder highlight two
+      - zh: 以 Vue 3、TypeScript 開發機坪作業系統，用 30 分鐘為單位的排程表格整合即時航班與派工資訊，減少地勤人員約 40% 人工聯繫時間
+        en: Built an apron management system with Vue 3 and TypeScript, bringing real-time flight status and dispatch info into a 30-minute scheduling grid, cutting ground staff coordination time by ~40%
+      - zh: 與 UI/UX 設計師協作重構並擴充具單元測試的共用元件庫，統一 20+ 個內部系統的介面，列表頁開發從約 3 天縮短到 1 天
+        en: Refactored and extended a unit-tested shared component library with UI/UX designers, standardizing UI across 20+ internal systems and cutting list page development from about 3 days to 1
+      - zh: 協同 DevOps 將元件庫 CI/CD 由 Jenkins 遷至 GitLab CI，以 Docker 與 K8s 自動化 Storybook 建置與部署
+        en: Worked with DevOps to migrate the library's CI/CD from Jenkins to GitLab CI, automating Storybook builds and deploys with Docker Buildx and Kustomize
+      - zh: 制定 Claude Code 目錄結構、治理規範與使用邊界（skill、rule、subagent、機敏資訊過濾 hooks），讓 7 人團隊安全一致導入 AI
+        en: Defined Claude Code directory structure, governance guidelines and usage boundaries (skills, rules, subagents, hooks that strip sensitive data) so a team of 7 engineers adopts AI safely
+      - zh: 帶領新人熟悉專案架構與團隊流程、審查程式碼並設計試用期評核標準，協助其如期通過試用期
+        en: Onboarded a new hire to the project architecture and team workflows, reviewed their code and designed structured probation criteria, helping them pass probation on time
   - company:
-      zh: 佔位公司 B
-      en: Placeholder Company B
+      zh: 六角學院
+      en: HexSchool (Online Programming School)
+    url: https://www.hexschool.com
     role:
-      zh: 工程師
-      en: Engineer
-    start: "2020-07"
-    end: "2023-03"
+      zh: 專題教練(兼職)
+      en: Project Coach (Part-time)
+    start: "2024-07"
     highlights:
-      - zh: 佔位成果一
-        en: Placeholder highlight one
-      - zh: 佔位成果二
-        en: Placeholder highlight two
-  # 以下兩筆是假資料，方便預覽時間軸
+      - zh: 帶領學生在開發前完成規劃文件（需求分析、使用者故事、流程圖、網站地圖、ERD、API 文件），並審核線稿圖，讓團隊以一致的規格分工開發
+        en: Guided students to complete planning docs before coding (requirements, user stories, flowcharts, sitemap, ERD, API docs) and reviewed wireframes, so teams built from a shared spec
+      - zh: 累計引導 15 組、40+ 位學生；導入 MVP 思維，將功能分為優先、次要、最後三級，10 組在發表日前完成核心功能上線（完成率約 7 成）
+        en: Coached 15 teams (40+ students); introduced MVP thinking and MoSCoW prioritization, and 10 teams shipped core features before demo day (about 70% completion)
+      - zh: 自 2024 年起連續 3 年獲學院續聘
+        en: Re-engaged by the academy for 3 consecutive years since 2024
   - company:
-      zh: 晨光科技
-      en: Morning Light Tech
+      zh: 九七科技股份有限公司
+      en: 97 Technology Co., Ltd.
     role:
-      zh: 初階前端工程師
-      en: Junior Frontend Engineer
-    start: "2018-09"
-    end: "2020-06"
+      zh: 前端工程師
+      en: Frontend Engineer
+    start: "2022-10"
+    end: "2024-10"
     highlights:
-      - zh: 用 Vue 2 重寫公司官網，首頁載入時間從 4 秒降到 1.5 秒
-        en: Rebuilt the company website in Vue 2, cutting home page load time from 4s to 1.5s
-      - zh: 建立共用元件庫，讓三個產品線的按鈕與表單樣式一致
-        en: Built a shared component library so buttons and forms matched across three product lines
-      - zh: 導入 ESLint 與 Prettier，減少 code review 來回次數
-        en: Introduced ESLint and Prettier, reducing back-and-forth in code reviews
-  - company:
-      zh: 綠野數位行銷
-      en: Greenfield Digital Marketing
-    role:
-      zh: 網頁設計實習生
-      en: Web Design Intern
-    start: "2017-07"
-    end: "2018-08"
-    highlights:
-      - zh: 製作 20 多個活動頁，每頁從設計到上線約 3 天
-        en: Shipped 20+ campaign landing pages, each from design to launch in about 3 days
-      - zh: 整理 RWD 切版規範，讓新進實習生一週內就能上手
-        en: Wrote responsive layout guidelines so new interns got up to speed within a week
+      - zh: 開發與維護支援 7 種語言與多幣別的自有網站產品，並為客戶專案客製功能
+        en: Developed and maintained an in-house web product supporting 7 languages and multiple currencies, and delivered custom features for client projects
+      - zh: 協助建立共用元件庫，統一 3 個團隊的前端元件規格，並開發會員中心的系統通知頁
+        en: Unified front-end component specs across 3 teams by helping build a shared component library, and built the system notifications page for the member portal
+      - zh: 撰寫 shell script 標準化重複的開發作業，節省約 85% 的環境設定與操作時間
+        en: Wrote shell scripts that standardized repetitive development tasks, cutting setup and operation time by about 85%
 certifications:
   - name:
-      zh: 佔位證照
-      en: Placeholder certificate
+      zh: AI for Generalists 完課證書
+      en: "Certificate of Completion: AI for Generalists"
     issuer:
-      zh: 佔位單位
-      en: Placeholder issuer
-    date: "2024-05"
+      zh: Google
+      en: Google
+    date: "2026-07"
+  - name:
+      zh: Google Cloud 完課證書
+      en: "Certificate of Completion: Google Cloud"
+    issuer:
+      zh: Google
+      en: Google
+    date: "2025-08"
 # 志工經歷：years 可以有多個，畫面會由大到小顯示
 volunteer:
   - name:
-      zh: JSDC
-      en: JSDC
+      zh: JSDC JavaScript 開發者年會
+      en: JSDC (JavaScript Developers Conference)
     role:
-      zh: 佔位職務
-      en: Placeholder role
-    years: [2024]
-  - name:
-      zh: COSCUP
-      en: COSCUP
-    role:
-      zh: 佔位職務
-      en: Placeholder role
-    years: [2024]
-  - name:
-      zh: VConf
-      en: VConf
-    role:
-      zh: 佔位職務
-      en: Placeholder role
-    years: [2023]
-  - name:
-      zh: The Mentorship
-      en: The Mentorship
-    role:
-      zh: 佔位職務
-      en: Placeholder role
+      zh: 行銷組組員
+      en: Marketing Team Member
     years: [2025]
-# 關於我與經歷頁共用的「寫作」（specs/003-about/data-model.md「Writing」），依年份新到舊顯示
-# 待 Hannah 提供：以下為佔位內容
+    highlights:
+      - zh: 規劃講者與 KOL 推薦、技術社群與程式學校互推、早鳥與企業票優惠等宣傳活動
+        en: Planned promo campaigns, including speaker and KOL referrals, cross-promotion with tech communities and coding schools, and early-bird and corporate ticket discounts
+  - name:
+      zh: COSCUP 開源人年會
+      en: COSCUP (Open Source Conference Taiwan)
+    role:
+      zh: 雙語議程主持人（中／英）
+      en: Bilingual Session Host (Mandarin/English)
+    years: [2025]
+    highlights:
+      - zh: 主持 8 場議程，其中 2 場為英文，並在 Threads 宣傳議程
+        en: Hosted 8 sessions, 2 of them in English, and promoted sessions on Threads
+  - name:
+      zh: v-conf Taiwan（Vue.js 年會）
+      en: v-conf Taiwan (Vue.js Conference)
+    role:
+      zh: 行銷組組長
+      en: Marketing Team Lead
+    years: [2026]
+    highlights:
+      - zh: 帶領 3 人行銷團隊籌辦首屆年會
+        en: Led a marketing team of three for the first edition of the conference
+      - zh: 參與宣傳活動規劃與執行，包含講者與 KOL 推薦、社群互推、早鳥票等
+        en: Contributed design assets for the event, including promotional posters
+  - name:
+      zh: The Mentorship 曼陀號
+      en: The Mentorship Program
+    role:
+      zh: 網頁開發
+      en: Web Developer
+    years: [2026]
+    highlights:
+      - zh: 建立技能交換平台初始架構（Next.js 16、Drizzle ORM、Turso）、首頁與 GitHub Actions CI
+        en: Set up the skill exchange platform's initial architecture (Next.js 16, Drizzle ORM, Turso), landing page and GitHub Actions CI
+      - zh: 以 Auth.js 實作 Google 登入，加入白名單驗證與條款同意紀錄（JWT 加密 Cookie）
+        en: Implemented Google sign-in with Auth.js, adding allowlist checks and consent receipts stored in JWT-encrypted cookies
+      - zh: 實作交換列表 API 與無限捲動，以 keyset 分頁、Zod 驗證統一請求處理
+        en: Built the exchange list API and infinite scroll with keyset pagination, unifying request validation with Zod
+      - zh: 維護官網並擴充 Sanity CMS schema，並製作平台使用教學影片
+        en: Maintained the official website, extended its Sanity CMS schema, and produced tutorial videos for the platform
+# 關於我的「寫作」，依檔案順序顯示（不分年份）
 writing:
-  - year: 2026
-    title:
-      zh: 佔位系列文 2026
-      en: Placeholder series 2026
-    url: https://ithelp.ithome.com.tw/
-    note:
-      zh: 佔位說明
-      en: Placeholder note
-  - year: 2025
-    title:
-      zh: 佔位系列文 2025
-      en: Placeholder series 2025
-    url: https://ithelp.ithome.com.tw/
-  - year: 2024
-    title:
-      zh: 佔位系列文 2024
-      en: Placeholder series 2024
-    url: https://ithelp.ithome.com.tw/
+  - title:
+      zh: Medium 上的技術文章、軟性文章
+      en: Medium
+    url: https://medium.com/@hanforworkandlife
+  - title:
+      zh: 2024 IT 鐵人賽 - TypeScript 初學者也能看的學習指南 系列文
+      en: 2024 IT Marathon - A Beginner's Guide to Learning TypeScript Series
+    url: https://ithelp.ithome.com.tw/users/20149362/ironman/7156
+  - title:
+      zh: 2023 IT 鐵人賽 - 來場計概入門課吧Ｘ資訊人該了解的通識素養 系列文
+      en: 2023 IT Marathon - An Introductory on Computer Science X General Knowledge for IT Professionals
+    url: https://ithelp.ithome.com.tw/users/20149362/ironman/6450

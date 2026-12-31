@@ -24,12 +24,16 @@ export default defineNuxtConfig({
     "./modules/e2e-fixtures",
     "./modules/last-updated",
   ],
-
-  // FR-12、research R3：在任何樣式套用前決定主題，避免閃爍。
   // data-theme 不放在 htmlAttrs，否則 hydration 時會被重設成預設值。
   app: {
     head: {
       title: "Hannah Wang",
+      link: [
+        { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+        { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
+      ],
       script: [
         { innerHTML: THEME_INLINE_SCRIPT, tagPosition: "head", tagPriority: "critical" },
         // 008 research R8：繪製前決定要不要顯示 Cookie 同意橫幅
@@ -100,6 +104,8 @@ export default defineNuxtConfig({
   // R7：把 error.vue 預先渲染成 404.html（預設只是空殼）
   experimental: {
     prerenderErrorPages: true,
+    // 換頁時用 View Transitions API 淡出／淡入（不支援的瀏覽器照常換頁；減少動態效果時 Nuxt 會自動跳過）
+    viewTransition: true,
   },
 
   // R6、R6a

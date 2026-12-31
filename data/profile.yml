@@ -9,10 +9,10 @@ social:
   - type: github
     url: https://github.com/hangineer
 intro:
-  zh: 嗨，我是 Hannah，一位喜歡分享的前端工程師。
+  zh: 嗨，我是 Hannah，一位喜歡分享的前端工程師
   en: Hi, I'm Hannah, a frontend engineer who loves to share.
 bio:
-  zh: 軟體工程師|專題教練|產品打造者。
-  en: Software Engineer|Project Coach|Product Builder.
+  zh: Software Engineer | Project Coach | Product Builder
+  en: Software Engineer | Project Coach | Product Builder
 # 不含副檔名，網站使用 public/images/avatar.webp
 avatar: /images/avatar

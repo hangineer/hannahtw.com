@@ -276,24 +276,23 @@ describe("validateSkills（Skill）", () => {
     expect(errors[2]).toContain("[1].label.en")
   })
 
-  it("Skill.items 1～12 個，每個是字串或 { zh, en }，各 ≤ 30 字元", () => {
+  it("Skill.items 1～12 個，每個是字串或 { zh, en }，各 ≤ 40 字元", () => {
     const errors = validateSkills([
       skill({ items: [] }),
       skill({ items: Array.from({ length: 13 }, (_, i) => `T${i}`) }),
-      skill({ items: ["a".repeat(31), L("字".repeat(31), "ok"), 3] }),
+      skill({ items: ["a".repeat(41), L("字".repeat(41), "ok"), 3] }),
     ])
     expect(errors).toEqual([
       "data/skills.yml [0].items：至少 1 個",
       "data/skills.yml [1].items：最多 12 個（目前 13 個）",
-      "data/skills.yml [2].items[0]：最多 30 字元（目前 31）",
-      "data/skills.yml [2].items[1].zh：最多 30 字（目前 31）",
+      "data/skills.yml [2].items[0]：最多 40 字元（目前 41）",
+      "data/skills.yml [2].items[1].zh：最多 40 字（目前 41）",
       "data/skills.yml [2].items[2]：必須是文字或 zh／en",
     ])
   })
 })
 
 const writing = (extra: Record<string, unknown> = {}) => ({
-  year: 2025,
   title: L("系列", "Series"),
   url: "https://ithelp.ithome.com.tw/x",
   ...extra,
@@ -337,16 +336,15 @@ describe("validateResume（Resume、WritingItem）", () => {
     ])
   })
 
-  it("WritingItem.year 是 2000～2100 的整數；WritingItem.url 必須 https://", () => {
+  it("WritingItem.year 已移除，出現時報錯；WritingItem.url 必須 https://", () => {
     const errors = validateResume(
       baseResume({
-        writing: [writing({ year: 1999 }), writing({ year: 2025.5 }), writing({ url: "http://x" })],
+        writing: [writing({ year: 2025 }), writing({ url: "http://x" })],
       }),
     )
     expect(errors).toEqual([
-      "data/resume.yml writing[0].year：必須是 2000～2100 的整數",
-      "data/resume.yml writing[1].year：必須是 2000～2100 的整數",
-      "data/resume.yml writing[2].url：必須以 https:// 開頭",
+      "data/resume.yml writing[0].year：已移除，請刪除（依檔案順序顯示）",
+      "data/resume.yml writing[1].url：必須以 https:// 開頭",
     ])
   })
 
@@ -390,7 +388,7 @@ describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () 
               name: L("COSCUP", "COSCUP"),
               role: L("志工", "Volunteer"),
               years: [2023, 2024],
-              note: L("說明", "Note"),
+              highlights: [L("說明一", "Point one"), L("說明二", "Point two")],
             },
           ],
         }),
@@ -412,6 +410,13 @@ describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () 
       "data/resume.yml work[0].company.zh：缺少中文",
       "data/resume.yml work[0].company.en：缺少英文",
       "data/resume.yml work[0].role.zh：缺少中文",
+    ])
+  })
+
+  it("WorkItem.url 選填，有填時必須是 https://", () => {
+    expect(validateResume(baseResume({ work: [work({ url: "https://example.com" })] }))).toEqual([])
+    expect(validateResume(baseResume({ work: [work({ url: "http://example.com" })] }))).toEqual([
+      "data/resume.yml work[0].url：必須以 https:// 開頭",
     ])
   })
 
@@ -482,7 +487,7 @@ describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () 
     ])
   })
 
-  it("VolunteerItem：years 至少 1 個、2000～2100 的整數、不可重複；note 選填，中文 ≤ 80 字", () => {
+  it("VolunteerItem：years 至少 1 個、2000～2100 的整數、不可重複；highlights 選填 1～5 點，每點中文 ≤ 80 字；note 已停用", () => {
     const v = (extra: Record<string, unknown>) => ({
       name: L("COSCUP", "COSCUP"),
       role: L("志工", "Volunteer"),
@@ -496,8 +501,10 @@ describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () 
             v({ years: [] }),
             v({ years: [1999] }),
             v({ years: [2023, 2023] }),
-            v({ note: L("字".repeat(81), "ok") }),
+            v({ highlights: [L("字".repeat(81), "ok")] }),
             v({ role: undefined }),
+            v({ highlights: [] }),
+            v({ note: L("說明", "Note") }),
           ],
         }),
       ),
@@ -505,9 +512,11 @@ describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () 
       "data/resume.yml volunteer[0].years：至少 1 個",
       "data/resume.yml volunteer[1].years[0]：必須是 2000～2100 的整數",
       "data/resume.yml volunteer[2].years：年份重複（2023）",
-      "data/resume.yml volunteer[3].note.zh：最多 80 字（目前 81）",
+      "data/resume.yml volunteer[3].highlights[0].zh：最多 80 字（目前 81）",
       "data/resume.yml volunteer[4].role.zh：缺少中文",
       "data/resume.yml volunteer[4].role.en：缺少英文",
+      "data/resume.yml volunteer[5].highlights：需要 1～5 點",
+      "data/resume.yml volunteer[6].note：已改用 highlights（清單，每點一行）",
     ])
   })
 })

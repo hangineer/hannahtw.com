@@ -52,8 +52,8 @@
 
     <!-- 工作經歷：時間軸（FR-2、FR-2a、contracts §3） -->
     <section id="experience" aria-labelledby="work-title" class="mx-auto max-w-5xl px-4 py-12">
-      <h2 id="work-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t("about.work.title") }}
+      <h2 id="work-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <a href="#experience">{{ t("about.work.title") }}</a>
       </h2>
       <ol data-testid="work-list" class="mt-6">
         <li
@@ -64,9 +64,13 @@
           class="group grid grid-cols-[1.75rem_minmax(0,1fr)] pb-8 last:pb-0 md:grid-cols-[11rem_2rem_minmax(0,1fr)]"
         >
           <h3
-            class="col-start-2 row-start-1 text-h3 leading-heading font-bold text-text md:col-start-3"
+            class="col-start-2 row-start-1 text-body-lg leading-heading font-bold text-text md:col-start-3"
           >
-            {{ pick(w.role) }}<span aria-hidden="true"> · </span>{{ pick(w.company) }}
+            <ExternalLink v-if="w.url" :href="w.url" class="underline underline-offset-4"
+              >{{ pick(w.company)
+              }}<span class="sr-only">{{ t("common.newTab") }}</span></ExternalLink
+            ><template v-else>{{ pick(w.company) }}</template
+            ><span aria-hidden="true"> · </span>{{ pick(w.role) }}
           </h3>
           <p
             class="col-start-2 row-start-2 font-mono text-small text-text-muted md:col-start-1 md:row-start-1 md:pt-1 md:pr-4 md:text-right"
@@ -101,8 +105,8 @@
     </section>
 
     <section id="skills" aria-labelledby="skills-title" class="mx-auto max-w-5xl px-4 py-12">
-      <h2 id="skills-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t("about.skills.title") }}
+      <h2 id="skills-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <a href="#skills">{{ t("about.skills.title") }}</a>
       </h2>
       <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary">
         <li v-for="(s, i) in skills" :key="i">
@@ -112,15 +116,10 @@
       </ul>
     </section>
 
-    <LazyFeaturedProjects
-      id="projects"
-      hydrate-never
-      :projects="projects"
-      :linked-tags="linkedTags"
-    />
+    <LazyFeaturedProjects hydrate-never :projects="projects" :linked-tags="linkedTags" />
     <section id="talks" aria-labelledby="talks-title" class="mx-auto max-w-5xl px-4 py-12">
-      <h2 id="talks-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t("about.talks.title") }}
+      <h2 id="talks-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <a href="#talks">{{ t("about.talks.title") }}</a>
       </h2>
       <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary">
         <li v-for="(talk, i) in talks" :key="i">
@@ -143,13 +142,12 @@
     </section>
 
     <section id="writing" aria-labelledby="writing-title" class="mx-auto max-w-5xl px-4 py-12">
-      <h2 id="writing-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t("about.writing.title") }}
+      <h2 id="writing-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <a href="#writing">{{ t("about.writing.title") }}</a>
       </h2>
       <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary">
         <li v-for="(w, i) in writing" :key="i">
-          {{ w.year }}{{ colon
-          }}<ExternalLink :href="w.url" class="underline underline-offset-4"
+          <ExternalLink :href="w.url" class="underline underline-offset-4"
             >{{ pick(w.title) }}<span class="sr-only">{{ t("common.newTab") }}</span></ExternalLink
           ><template v-if="w.note">{{ comma }}{{ pick(w.note) }}</template>
         </li>
@@ -158,12 +156,12 @@
 
     <!-- 社群與證照：標題固定，志工、證照各自有資料才輸出小標與清單（FR-7b、contracts §6a） -->
     <section id="community" aria-labelledby="community-title" class="mx-auto max-w-5xl px-4 py-12">
-      <h2 id="community-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t("about.community.title") }}
+      <h2 id="community-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <a href="#community">{{ t("about.community.title") }}</a>
       </h2>
 
       <template v-if="volunteer.length">
-        <h3 class="mt-6 text-h3 leading-heading font-bold text-text">
+        <h3 class="mt-6 text-body-lg leading-heading font-bold text-text">
           {{ t("about.community.volunteer") }}
         </h3>
         <ul
@@ -171,15 +169,18 @@
           class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary"
         >
           <li v-for="(v, i) in volunteer" :key="i">
-            {{ pick(v.name) }}<span aria-hidden="true"> · </span>{{ pick(v.role) }}{{ open
-            }}{{ formatVolunteerYears(v.years, lang) }}{{ close }}
-            <p v-if="v.note" class="mt-1">{{ pick(v.note) }}</p>
+            <strong class="font-bold text-text"
+              >{{ pick(v.name) }}<span aria-hidden="true"> · </span>{{ pick(v.role) }}</strong
+            >{{ open }}{{ formatVolunteerYears(v.years, lang) }}{{ close }}
+            <ul v-if="v.highlights" class="mt-1 list-[circle] space-y-1 pl-5">
+              <li v-for="(h, j) in v.highlights" :key="j">{{ pick(h) }}</li>
+            </ul>
           </li>
         </ul>
       </template>
 
       <template v-if="certifications.length">
-        <h3 class="mt-8 text-h3 leading-heading font-bold text-text">
+        <h3 class="mt-8 text-body-lg leading-heading font-bold text-text">
           {{ t("about.community.certifications") }}
         </h3>
         <ul
@@ -187,7 +188,9 @@
           class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary"
         >
           <li v-for="(c, i) in certifications" :key="i">
-            {{ pick(c.name) }}<span aria-hidden="true"> · </span>{{ pick(c.issuer) }}{{ open
+            <strong class="font-bold text-text"
+              >{{ pick(c.name) }}<span aria-hidden="true"> · </span>{{ pick(c.issuer) }}</strong
+            >{{ open
             }}<time :datetime="c.date" class="font-mono text-small text-text-muted">{{
               formatYearMonth(c.date, lang)
             }}</time
@@ -204,7 +207,7 @@
       </template>
     </section>
     <LazyServicesSection
-      id="services"
+      anchor="services"
       hydrate-on-visible
       source="about"
       title-key="about.services.title"

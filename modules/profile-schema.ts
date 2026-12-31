@@ -53,7 +53,7 @@ export function validateProfile(data: unknown, options: { publicDir?: string } =
   errors.push(...missingLangErrors("name", p.name))
   if (typeof p.email !== "string" || !EMAIL.test(p.email)) errors.push("email：不是合法的 Email")
   if (!isLocalized(p.intro)) errors.push(...missingLangErrors("intro", p.intro))
-  else checkLength(errors, "intro", p.intro, 30, 80)
+  else checkLength(errors, "intro", p.intro, 40, 100)
   if (!isLocalized(p.bio)) errors.push(...missingLangErrors("bio", p.bio))
   else checkLength(errors, "bio", p.bio, 60, 200)
 

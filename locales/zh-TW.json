@@ -24,6 +24,7 @@
     "privacy": "隱私權聲明",
     "cookieSettings": "Cookie 設定",
     "lastUpdated": "最後更新：{date}",
+    "email": "寫信給我（{email}）",
     "social": {
       "linkedin": "LinkedIn（另開新分頁）",
       "github": "GitHub（另開新分頁）"
@@ -83,7 +84,7 @@
     },
     "services": {
       "title": "提供的服務",
-      "subtitle": "點卡片看細節，歡迎聯繫！"
+      "subtitle": "點卡片可查看細節！"
     },
     "work": {
       "title": "工作經歷",

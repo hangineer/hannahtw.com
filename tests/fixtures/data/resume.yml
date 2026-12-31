@@ -1,5 +1,5 @@
 # E2E 專用（E2E_FIXTURES=1）：003-AC3、AC9、AC12、AC15
-# writing 檔案順序故意是 2025、2026、2024，畫面要排成 2026 → 2025 → 2024；2024 那筆沒有 note
+# writing 依檔案順序顯示、不顯示年份；最後一筆沒有 note
 # 003-AC3：檔案順序故意打亂，畫面要排成 現職 → 中間 → 最早；「現職」沒有 end；「中間」剛好 5 點成果
 work:
   - company:
@@ -19,6 +19,7 @@ work:
   - company:
       zh: 現職公司
       en: Current Co
+    url: https://example.com/current
     role:
       zh: 現職職稱
       en: Current Role
@@ -64,9 +65,9 @@ volunteer:
       zh: 舊職務
       en: Old Role
     years: [2021]
-    note:
-      zh: 舊活動說明
-      en: Old event note
+    highlights:
+      - { zh: 舊活動說明一, en: Old event point one }
+      - { zh: 舊活動說明二, en: Old event point two }
   - name:
       zh: 新活動
       en: New Event
@@ -75,24 +76,21 @@ volunteer:
       en: New Role
     years: [2021, 2023, 2024, 2025]
 writing:
-  - year: 2025
-    title:
+  - title:
       zh: 測試系列 2025
       en: Test series 2025
     url: https://example.com/2025
     note:
       zh: 測試佳作
       en: Test award
-  - year: 2026
-    title:
+  - title:
       zh: 測試系列 2026
       en: Test series 2026
     url: https://example.com/2026
     note:
       zh: 測試完賽
       en: Test completed
-  - year: 2024
-    title:
+  - title:
       zh: 測試系列 2024
       en: Test series 2024
     url: https://example.com/2024

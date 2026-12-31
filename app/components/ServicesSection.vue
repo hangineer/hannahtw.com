@@ -1,8 +1,10 @@
 <template>
-  <section aria-labelledby="services-title" class="mx-auto max-w-5xl px-4 py-12">
+  <section :id="anchor" aria-labelledby="services-title" class="mx-auto max-w-5xl px-4 py-12">
     <div class="flex items-baseline justify-between gap-4">
-      <h2 id="services-title" class="text-h2 leading-heading font-bold tracking-heading">
-        {{ t(titleKey) }}
+      <h2 id="services-title" class="text-h3 leading-heading font-bold tracking-heading">
+        <component :is="anchor ? 'a' : 'span'" :href="anchor ? `#${anchor}` : undefined">{{
+          t(titleKey)
+        }}</component>
       </h2>
       <a v-if="contactLink" href="#contact" class="shrink-0 text-small">{{
         t("home.services.contact")
@@ -40,8 +42,14 @@ withDefaults(
     titleKey?: string
     subtitleKey?: string
     contactLink?: boolean
+    anchor?: string
   }>(),
-  { titleKey: "home.services.title", subtitleKey: undefined, contactLink: true },
+  {
+    titleKey: "home.services.title",
+    subtitleKey: undefined,
+    contactLink: true,
+    anchor: undefined,
+  },
 )
 const { t } = useI18n()
 const { services } = useServices()

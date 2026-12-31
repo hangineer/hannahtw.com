@@ -5,7 +5,7 @@
     <svg aria-hidden="true" width="28" height="28" class="text-accent">
       <use :href="`/icons/services.svg#${service.icon}`" />
     </svg>
-    <h3 :id="titleId" class="text-h3 leading-heading font-medium">
+    <h3 :id="titleId" class="text-h4 leading-heading font-medium">
       {{ pick(service.title) }}
     </h3>
     <p :id="descId" class="text-small text-text-secondary">{{ pick(service.description) }}</p>

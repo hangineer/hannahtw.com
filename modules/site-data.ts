@@ -41,17 +41,23 @@ export type Tag = { id: string; name: Localized }
 
 // specs/003-about/data-model.md：Skill、Resume／WritingItem、Talk
 export type Skill = { label: Localized; items: (string | Localized)[] }
-export type WritingItem = { year: number; title: Localized; url: string; note?: Localized }
+export type WritingItem = { title: Localized; url: string; note?: Localized }
 
 export type WorkItem = {
   company: Localized
+  url?: string
   role: Localized
   start: string
   end?: string
   highlights: Localized[]
 }
 export type CertificationItem = { name: Localized; issuer: Localized; date: string; url?: string }
-export type VolunteerItem = { name: Localized; role: Localized; years: number[]; note?: Localized }
+export type VolunteerItem = {
+  name: Localized
+  role: Localized
+  years: number[]
+  highlights?: Localized[]
+}
 
 export type Resume = {
   work: WorkItem[]
@@ -290,15 +296,15 @@ function checkSkillGroup(errors: string[], at: string, s: Obj | undefined) {
   items.forEach((item: unknown, j: number) => checkSkillItem(errors, `${at}.items[${j}]`, item))
 }
 
-/** 一個技術名稱：中英相同時寫字串，不同時寫 { zh, en }；每個語系各 ≤ 30 字元 */
+/** 一個技術名稱：中英相同時寫字串，不同時寫 { zh, en }；每個語系各 ≤ 40 字元 */
 function checkSkillItem(errors: string[], at: string, item: unknown) {
   if (item && typeof item === "object") {
-    checkLocalized(errors, at, item, { zh: 30, en: 30 })
+    checkLocalized(errors, at, item, { zh: 40, en: 40 })
     return
   }
   if (typeof item !== "string") errors.push(`${at}：必須是文字或 zh／en`)
   else if (item === "") errors.push(`${at}：不可空白`)
-  else if (len(item) > 30) errors.push(`${at}：最多 30 字元（目前 ${len(item)}）`)
+  else if (len(item) > 40) errors.push(`${at}：最多 40 字元（目前 ${len(item)}）`)
 }
 
 /** 檢查年月欄位，不合法時加一則錯誤 */
@@ -327,10 +333,11 @@ function checkOptionalLocalized(
   if (v !== undefined) checkLocalized(errors, at, v, max)
 }
 
-/** 工作經歷一筆：公司、職稱、起訖年月（end 選填、不可早於 start）、2～5 點成果 */
+/** 工作經歷一筆：公司（url 選填）、職稱、起訖年月（end 選填、不可早於 start）、2～5 點成果 */
 function checkWork(errors: string[], at: string, w: Obj) {
   checkLocalized(errors, `${at}.company`, w?.company, { zh: 30, en: 60 })
   checkLocalized(errors, `${at}.role`, w?.role, { zh: 30, en: 60 })
+  if (w?.url !== undefined) checkHttps(errors, `${at}.url`, w.url)
   checkYearMonth(errors, `${at}.start`, w?.start)
   if (w?.end !== undefined) {
     checkYearMonth(errors, `${at}.end`, w.end)
@@ -346,7 +353,7 @@ function checkWork(errors: string[], at: string, w: Obj) {
 }
 
 function checkWriting(errors: string[], at: string, w: Obj) {
-  if (!isYear(w?.year)) errors.push(`${at}.year：必須是 2000～2100 的整數`)
+  if (w?.year !== undefined) errors.push(`${at}.year：已移除，請刪除（依檔案順序顯示）`)
   checkLocalized(errors, `${at}.title`, w?.title, { zh: 40, en: 100 })
   checkHttps(errors, `${at}.url`, w?.url)
   checkOptionalLocalized(errors, `${at}.note`, w?.note, { zh: 40, en: 100 })
@@ -360,7 +367,7 @@ function checkCertification(errors: string[], at: string, c: Obj) {
 }
 
 function checkVolunteer(errors: string[], at: string, v: Obj) {
-  checkLocalized(errors, `${at}.name`, v?.name, { zh: 30, en: 80 })
+  checkLocalized(errors, `${at}.name`, v?.name, { zh: 40, en: 40 })
   checkLocalized(errors, `${at}.role`, v?.role, { zh: 30, en: 80 })
   const years = v?.years
   if (!Array.isArray(years) || years.length === 0) errors.push(`${at}.years：至少 1 個`)
@@ -372,7 +379,16 @@ function checkVolunteer(errors: string[], at: string, v: Obj) {
       else seen.add(y)
     })
   }
-  checkOptionalLocalized(errors, `${at}.note`, v?.note, { zh: 80, en: 200 })
+  if (v?.note !== undefined) errors.push(`${at}.note：已改用 highlights（清單，每點一行）`)
+  const highlights = v?.highlights
+  if (highlights === undefined) return
+  if (!Array.isArray(highlights) || highlights.length < 1 || highlights.length > 5) {
+    errors.push(`${at}.highlights：需要 1～5 點`)
+    return
+  }
+  highlights.forEach((x: unknown, j: number) =>
+    checkLocalized(errors, `${at}.highlights[${j}]`, x, { zh: 80, en: 200 }),
+  )
 }
 
 export function validateResume(data: unknown): string[] {
