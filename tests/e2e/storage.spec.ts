@@ -20,8 +20,7 @@ test("切換主題與語系、瀏覽數頁後，沒有 Cookie，localStorage 只
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light", { timeout: 500 })
   }).toPass()
 
-  await page.getByRole("button", { name: "切換語系" }).click()
-  await page.getByRole("menuitem", { name: "English" }).click()
+  await page.getByRole("link", { name: "切換到 English" }).click()
   await expect(page).toHaveURL(/\/en$/)
 
   await page.goto("/en/blog")
@@ -51,8 +50,7 @@ test("008-AC4 選擇拒絕並瀏覽數頁、切換主題與語系後，沒有 Co
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light", { timeout: 500 })
   }).toPass()
 
-  await page.getByRole("button", { name: "切換語系" }).click()
-  await page.getByRole("menuitem", { name: "English" }).click()
+  await page.getByRole("link", { name: "切換到 English" }).click()
   await expect(page).toHaveURL(/\/en$/)
 
   await page.goto("/en/blog")

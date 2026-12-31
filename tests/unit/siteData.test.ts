@@ -16,6 +16,7 @@ const service = (i: number, extra: Record<string, unknown> = {}) => ({
   id: `service-${i}`,
   title: L(`服務${i}`, `Service ${i}`),
   description: L("說明", "Description"),
+  details: [L("細項一", "Detail one"), L("細項二", "Detail two")],
   icon: "mentoring",
   action: "mailto",
   ...extra,
@@ -128,6 +129,58 @@ describe("validateServices（Service）", () => {
     c[1] = service(2, { url: "https://example.com" })
     expect(validateServices(c)[0]).toContain("[1].url：action 為 mailto 時不可填")
   })
+
+  // 2026-12-30 服務視窗：data-model.md Service.details、Service.proofs、Proof.text、Proof.url
+  const d = (n: number) => Array.from({ length: n }, (_, i) => L(`細項${i}`, `Detail ${i}`))
+  const proof = (extra: Record<string, unknown> = {}) => ({ text: L("實績", "Proof"), ...extra })
+
+  it("Service.details 需要 2～5 點", () => {
+    expect(validateServices([service(1, { details: d(5) })])).toEqual([])
+    expect(validateServices([service(1, { details: d(1) })])).toContain(
+      "data/services.yml [0].details：需要 2～5 點（目前 1 點）",
+    )
+    expect(validateServices([service(1, { details: d(6) })])).toContain(
+      "data/services.yml [0].details：需要 2～5 點（目前 6 點）",
+    )
+    expect(validateServices([service(1, { details: undefined })])).toContain(
+      "data/services.yml [0].details：需要 2～5 點（目前 0 點）",
+    )
+  })
+
+  it("Service.details 每點中文 ≤ 60 字、英文 ≤ 150 字元，兩個語系都要有", () => {
+    const long = [L("字".repeat(61), "ok"), L("ok", "a".repeat(151))]
+    const errors = validateServices([service(1, { details: long })])
+    expect(errors).toContain("data/services.yml [0].details[0].zh：最多 60 字（目前 61）")
+    expect(errors).toContain("data/services.yml [0].details[1].en：最多 150 字元（目前 151）")
+    expect(
+      validateServices([service(1, { details: [L("a", "b"), { zh: "只有中文" }] })])[0],
+    ).toContain("data/services.yml [0].details[1].en")
+  })
+
+  it("Service.proofs 選填、0～5 點", () => {
+    expect(validateServices([service(1)])).toEqual([])
+    expect(validateServices([service(1, { proofs: [] })])).toEqual([])
+    const five = Array.from({ length: 5 }, () => proof())
+    expect(validateServices([service(1, { proofs: five })])).toEqual([])
+    expect(validateServices([service(1, { proofs: [...five, proof()] })])).toContain(
+      "data/services.yml [0].proofs：最多 5 點（目前 6 點）",
+    )
+  })
+
+  it("Proof.text 需要 zh 與 en、有字數上限；Proof.url 選填，要 https://", () => {
+    expect(
+      validateServices([service(1, { proofs: [proof({ url: "https://example.com" })] })]),
+    ).toEqual([])
+    expect(
+      validateServices([service(1, { proofs: [proof({ text: { zh: "只有中文" } })] })])[0],
+    ).toContain("data/services.yml [0].proofs[0].text.en")
+    expect(
+      validateServices([service(1, { proofs: [proof({ text: L("字".repeat(61), "ok") })] })]),
+    ).toContain("data/services.yml [0].proofs[0].text.zh：最多 60 字（目前 61）")
+    expect(
+      validateServices([service(1, { proofs: [proof({ url: "http://example.com" })] })]),
+    ).toContain("data/services.yml [0].proofs[0].url：必須以 https:// 開頭")
+  })
 })
 
 describe("validateTravel（TravelPlace）", () => {
@@ -202,16 +255,14 @@ const skill = (extra: Record<string, unknown> = {}) => ({
 })
 
 describe("validateSkills（Skill）", () => {
-  it("3～6 筆合法資料通過", () => {
-    expect(validateSkills([skill(), skill(), skill()])).toEqual([])
-    expect(validateSkills(Array.from({ length: 6 }, () => skill()))).toEqual([])
+  it("1 筆以上合法資料通過，沒有上限", () => {
+    expect(validateSkills([skill()])).toEqual([])
+    expect(validateSkills(Array.from({ length: 10 }, () => skill()))).toEqual([])
   })
 
-  it("少於 3 筆或多於 6 筆時失敗（003-AC8）", () => {
-    expect(validateSkills([skill(), skill()])).toEqual([
-      "data/skills.yml：必須有 3～6 筆（目前 2 筆）",
-    ])
-    expect(validateSkills(Array.from({ length: 7 }, () => skill()))[0]).toContain("目前 7 筆")
+  it("0 筆或沒有檔案時失敗（003-AC8）", () => {
+    expect(validateSkills([])).toEqual(["data/skills.yml：至少要有 1 筆"])
+    expect(validateSkills(undefined)).toEqual(["data/skills.yml：至少要有 1 筆"])
   })
 
   it("Skill.label 需要 zh 與 en，中文 ≤ 20 字、英文 ≤ 40 字元", () => {
@@ -248,7 +299,7 @@ const writing = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
-// specs/006-resume/data-model.md：title、work 必填，其他欄位選填
+// specs/003-about/data-model.md：work 必填，其他欄位選填；years、title 已移除
 const work = (extra: Record<string, unknown> = {}) => ({
   company: L("某公司", "Some Company"),
   role: L("前端工程師", "Frontend Engineer"),
@@ -257,26 +308,26 @@ const work = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 const baseResume = (extra: Record<string, unknown> = {}) => ({
-  years: 6,
-  title: L("前端工程師", "Frontend Engineer"),
   work: [work()],
   ...extra,
 })
 
 describe("validateResume（Resume、WritingItem）", () => {
   it("合法資料通過；沒有 writing 等於 0 筆；不認得的欄位不報錯", () => {
-    expect(validateResume(baseResume({ writing: [writing({ note: L("佳作", "Award") })] }))).toEqual(
-      [],
-    )
-    expect(validateResume(baseResume({ years: 0 }))).toEqual([])
+    expect(
+      validateResume(baseResume({ writing: [writing({ note: L("佳作", "Award") })] })),
+    ).toEqual([])
     expect(validateResume(baseResume({ other: [{ company: "x" }] }))).toEqual([])
   })
 
-  it("Resume.years 必須是非負整數", () => {
-    expect(validateResume(baseResume({ years: -1 }))).toEqual([
-      "data/resume.yml years：必須是 0 以上的整數",
+  // 003 research R18：006 的總年資、期望職位已移除，留著就報錯提醒刪除
+  it("Resume.years、Resume.title 已移除，出現時報錯", () => {
+    expect(validateResume(baseResume({ years: 6 }))).toEqual([
+      "data/resume.yml years：已移除，請刪除這個欄位",
     ])
-    expect(validateResume(baseResume({ years: undefined }))[0]).toContain("years")
+    expect(validateResume(baseResume({ title: L("前端工程師", "Frontend Engineer") }))).toEqual([
+      "data/resume.yml title：已移除，請刪除這個欄位",
+    ])
     expect(validateResume([])[0]).toBe("data/resume.yml：必須是物件")
   })
 
@@ -310,7 +361,7 @@ describe("validateResume（Resume、WritingItem）", () => {
       }),
     )
     expect(errors).toEqual([
-"data/resume.yml writing[0].title.zh：缺少中文",
+      "data/resume.yml writing[0].title.zh：缺少中文",
       "data/resume.yml writing[0].title.en：缺少英文",
       "data/resume.yml writing[1].title.zh：最多 40 字（目前 41）",
       "data/resume.yml writing[2].note.en：最多 100 字元（目前 101）",
@@ -318,7 +369,7 @@ describe("validateResume（Resume、WritingItem）", () => {
   })
 })
 
-describe("validateResume（006：title、WorkItem、CertificationItem、VolunteerItem）", () => {
+describe("validateResume（WorkItem、CertificationItem、VolunteerItem）", () => {
   it("certifications、volunteer 省略時合法；完整資料合法", () => {
     expect(validateResume(baseResume())).toEqual([])
     expect(
@@ -327,32 +378,38 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
           work: [work({ end: "2024-01" })],
           certifications: [
             { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05" },
-            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05", url: "https://x" },
+            {
+              name: L("證照", "Cert"),
+              issuer: L("單位", "Issuer"),
+              date: "2024-05",
+              url: "https://x",
+            },
           ],
-          volunteer: [{ name: L("COSCUP", "COSCUP"), role: L("志工", "Volunteer"), years: [2023, 2024], note: L("說明", "Note") }],
+          volunteer: [
+            {
+              name: L("COSCUP", "COSCUP"),
+              role: L("志工", "Volunteer"),
+              years: [2023, 2024],
+              note: L("說明", "Note"),
+            },
+          ],
         }),
       ),
     ).toEqual([])
   })
 
-  it("Resume.title 必填，中文 ≤ 30 字、英文 ≤ 60 字元", () => {
-    expect(validateResume(baseResume({ title: undefined }))).toEqual([
-"data/resume.yml title.zh：缺少中文",
-      "data/resume.yml title.en：缺少英文",
-    ])
-    expect(validateResume(baseResume({ title: L("字".repeat(31), "ok") }))).toEqual([
-      "data/resume.yml title.zh：最多 30 字（目前 31）",
-    ])
-  })
-
   it("Resume.work 至少 1 筆", () => {
     expect(validateResume(baseResume({ work: [] }))).toEqual(["data/resume.yml work：至少 1 筆"])
-    expect(validateResume(baseResume({ work: undefined }))).toEqual(["data/resume.yml work：至少 1 筆"])
+    expect(validateResume(baseResume({ work: undefined }))).toEqual([
+      "data/resume.yml work：至少 1 筆",
+    ])
   })
 
   it("WorkItem.company、WorkItem.role 必填", () => {
-    expect(validateResume(baseResume({ work: [work({ company: undefined, role: L("", "x") })] }))).toEqual([
-"data/resume.yml work[0].company.zh：缺少中文",
+    expect(
+      validateResume(baseResume({ work: [work({ company: undefined, role: L("", "x") })] })),
+    ).toEqual([
+      "data/resume.yml work[0].company.zh：缺少中文",
       "data/resume.yml work[0].company.en：缺少英文",
       "data/resume.yml work[0].role.zh：缺少中文",
     ])
@@ -405,12 +462,17 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
           certifications: [
             { issuer: L("單位", "Issuer"), date: "2024-05" },
             { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-00" },
-            { name: L("證照", "Cert"), issuer: L("單位", "Issuer"), date: "2024-05", url: "http://x" },
+            {
+              name: L("證照", "Cert"),
+              issuer: L("單位", "Issuer"),
+              date: "2024-05",
+              url: "http://x",
+            },
           ],
         }),
       ),
     ).toEqual([
-"data/resume.yml certifications[0].name.zh：缺少中文",
+      "data/resume.yml certifications[0].name.zh：缺少中文",
       "data/resume.yml certifications[0].name.en：缺少英文",
       "data/resume.yml certifications[1].date：2024-00 不是有效的 YYYY-MM",
       "data/resume.yml certifications[2].url：必須以 https:// 開頭",
@@ -444,7 +506,7 @@ describe("validateResume（006：title、WorkItem、CertificationItem、Voluntee
       "data/resume.yml volunteer[1].years[0]：必須是 2000～2100 的整數",
       "data/resume.yml volunteer[2].years：年份重複（2023）",
       "data/resume.yml volunteer[3].note.zh：最多 80 字（目前 81）",
-"data/resume.yml volunteer[4].role.zh：缺少中文",
+      "data/resume.yml volunteer[4].role.zh：缺少中文",
       "data/resume.yml volunteer[4].role.en：缺少英文",
     ])
   })

@@ -132,7 +132,8 @@ test.describe("009 入口", () => {
     await gotoHydrated(page, "/travel")
     if (testInfo.project.name === "mobile") {
       await page.getByRole("button", { name: "開啟選單" }).click()
-      const link = page.getByRole("dialog").getByRole("link").last()
+      const link = page.getByRole("dialog").getByRole("navigation").getByRole("link").last()
+
       await expect(link).toHaveText("旅行足跡")
       await expect(link).toHaveAttribute("href", "/travel")
       await expect(link).toHaveAttribute("aria-current", "page")

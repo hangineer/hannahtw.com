@@ -19,9 +19,10 @@ const pageExists = (path: string) => {
 }
 
 async function switchTo(page: Page, name: "English" | "中文") {
-  // 按鈕名稱依目前語系：「中，切換語系」或「EN, change language」
-  await page.getByRole("button", { name: /切換語系|change language/ }).click()
-  await page.getByRole("menuitem", { name }).click()
+  // 語系開關：名稱依目前語系是「切換到 English」或「Switch to 中文」
+  await page
+    .getByRole("link", { name: name === "English" ? "切換到 English" : "Switch to 中文" })
+    .click()
 }
 
 const hreflang = (page: Page, lang: string) =>
@@ -32,10 +33,10 @@ test.describe("US1 切換語系與 head", () => {
   // mobile 專案的視窗是 375 px；語系與 head 和視窗大小無關，只跑 desktop
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 768, "語系與 head 和視窗大小無關")
 
-  test("007-AC1 在 /resume 切換成 EN，停在 /en/resume 且 lang=en", async ({ page }) => {
-    await gotoHydrated(page, "/resume")
+  test("007-AC1 在 /about 切換成 EN，停在 /en/about 且 lang=en", async ({ page }) => {
+    await gotoHydrated(page, "/about")
     await switchTo(page, "English")
-    await expect(page).toHaveURL(/\/en\/resume\/?$/)
+    await expect(page).toHaveURL(/\/en\/about\/?$/)
     await expect(page.locator("html")).toHaveAttribute("lang", "en")
   })
 
@@ -46,7 +47,6 @@ test.describe("US1 切換語系與 head", () => {
     "/blog/post-d",
     "/blog/page/2",
     "/projects/fixture-a",
-    "/resume",
     "/travel",
   ]
   for (const zh of PAGES) {
@@ -165,8 +165,6 @@ test.describe("US2 中英成對", () => {
   test("007-AC3c resume.yml 的 work[0].role 只有 zh 時，列出 work[0].role.en", () => {
     const L = (zh: string, en: string) => ({ zh, en })
     const errors = validateResume({
-      years: 1,
-      title: L("前端工程師", "Frontend Engineer"),
       work: [
         {
           company: L("公司", "Company"),

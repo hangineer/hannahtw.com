@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
-// 006 FR-6：列印一律用淺色。tokens.css 的 @media print 區塊必須和 [data-theme="light"] 完全相同，
+// 列印一律用淺色（原 006 FR-6，003 research R17 保留為全站列印規則）。tokens.css 的 @media print 區塊必須和 [data-theme="light"] 完全相同，
 // 這裡比對兩邊的變數，避免只改了其中一邊。
 const css = readFileSync("assets/css/tokens.css", "utf8")
 

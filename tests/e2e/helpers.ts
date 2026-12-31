@@ -48,6 +48,26 @@ export async function collectTrack(page: Page) {
 }
 
 /**
+ * 點服務卡片，等服務視窗出現、開啟動畫播完後回傳視窗（specs/002-home tasks T076）。
+ * 有給 url 時先開頁（gotoHydrated）；沒給就在目前頁面點，事件紀錄才不會因為重新開頁被清掉。
+ * 服務區塊是 hydrate-on-visible（research R11）：先把卡片捲進畫面讓它開始 hydrate，
+ * hydrate 完成前的點擊不會被重送，所以視窗沒出現就再點一次。
+ */
+export async function openServiceDialog(page: Page, id: string, url?: string) {
+  if (url) await gotoHydrated(page, url)
+  const card = page.locator(`[data-service-id="${id}"]`)
+  const dialog = page.getByTestId("service-dialog")
+  await card.scrollIntoViewIfNeeded()
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await card.click()
+    await expect(dialog).toBeVisible({ timeout: 1000 })
+  }).toPass()
+  await expect(dialog).toHaveAttribute("data-service-id", id)
+  await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  return dialog
+}
+
+/**
  * 開頁並等 Vue hydration 完成（點擊事件的 track() 要 hydration 後才會掛上）。
  * <html data-hydrated="true"> 由測試專用的 plugin（app/e2e/hydrated.client.ts）加上。
  */

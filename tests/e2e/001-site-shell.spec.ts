@@ -9,7 +9,7 @@ test.describe("001 導覽列", () => {
     await page.goto("/blog")
     const nav = page.getByRole("navigation", { name: "主要導覽" })
     const links = nav.getByRole("link")
-    await expect(links).toHaveText(["關於我", "文章", "作品", "經歷", "旅行足跡"])
+    await expect(links).toHaveText(["關於我", "文章", "作品", "旅行足跡"])
 
     const blog = nav.getByRole("link", { name: "文章" })
     await expect(blog).toHaveAttribute("aria-current", "page")
@@ -34,7 +34,8 @@ test.describe("001 導覽列", () => {
     await button.click()
     const dialog = page.getByRole("dialog")
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole("link", { name: "經歷" })).toBeVisible()
+    await expect(dialog.getByRole("link", { name: "作品" })).toBeVisible()
+    await expect(dialog.getByRole("link", { name: "經歷" })).toHaveCount(0)
     await expect(dialog.getByRole("link", { name: "旅行足跡" })).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(dialog).toBeHidden()
@@ -53,7 +54,7 @@ test.describe("001 導覽列", () => {
 })
 
 test.describe("001 頁尾聯絡區", () => {
-  for (const path of ["/", "/blog/post-d", "/en/resume"]) {
+  for (const path of ["/", "/blog/post-d", "/en/about"]) {
     test(`001-AC3 頁尾有聯絡區，包含 Email、LinkedIn、GitHub（${path}）`, async ({ page }) => {
       await page.goto(path)
       const contact = page.locator("#contact")
@@ -84,7 +85,7 @@ test.describe("001 頁尾聯絡區", () => {
 
   // 建置時以 tests/fixtures/last-updated.json 取代 git 查詢（playwright.config.ts）
   test("001-AC8 頁尾顯示該頁內容的最後更新日期，404 頁沒有", async ({ page }) => {
-    await page.goto("/resume")
+    await page.goto("/travel")
     await expect(page.locator("footer time")).toHaveText(/2026\/12\/01/)
     await expect(page.locator("footer time")).toHaveAttribute("datetime", "2026-12-01")
 

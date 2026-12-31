@@ -141,10 +141,12 @@ describe("About（content/*/about.md）", () => {
     expect(run()).toEqual([])
   })
 
-  it("內文要有 2–3 個段落（HTML 註解不算）", () => {
+  it("內文要有 2–4 個段落（HTML 註解不算）", () => {
     write("content/zh/about.md", md(about("zh"), "<!-- 註解 -->\n\n只有一段。"))
-    expect(run()).toEqual([expect.stringContaining("content/zh/about.md：內文要有 2–3 個段落")])
+    expect(run()).toEqual([expect.stringContaining("content/zh/about.md：內文要有 2–4 個段落")])
     write("content/zh/about.md", md(about("zh"), "一。\n\n二。\n\n三。\n\n四。"))
+    expect(run()).toEqual([])
+    write("content/zh/about.md", md(about("zh"), "一。\n\n二。\n\n三。\n\n四。\n\n五。"))
     expect(run()).toHaveLength(1)
   })
 

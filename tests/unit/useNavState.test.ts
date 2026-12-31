@@ -7,7 +7,7 @@ const states = (path: string) =>
 
 describe("navStateFor", () => {
   it("首頁不標示任何連結", () => {
-    const none = { about: null, blog: null, projects: null, resume: null, travel: null }
+    const none = { about: null, blog: null, projects: null, travel: null }
     expect(states("/")).toEqual(none)
     expect(states("/en")).toEqual(none)
   })
@@ -15,7 +15,7 @@ describe("navStateFor", () => {
   it("列表頁本身為 page", () => {
     expect(states("/blog").blog).toBe("page")
     expect(states("/en/blog").blog).toBe("page")
-    expect(states("/resume").resume).toBe("page")
+    expect(states("/about").about).toBe("page")
     expect(states("/travel").travel).toBe("page")
     expect(states("/en/travel").travel).toBe("page")
   })
@@ -27,7 +27,7 @@ describe("navStateFor", () => {
   })
 
   it("其他連結不受影響", () => {
-    expect(states("/blog/sample")).toMatchObject({ about: null, projects: null, resume: null })
+    expect(states("/blog/sample")).toMatchObject({ about: null, projects: null, travel: null })
   })
 
   it("不會把前綴相同的路徑誤判成同一區塊", () => {
@@ -38,7 +38,7 @@ describe("navStateFor", () => {
     expect(navStateFor("/blog/", "/blog")).toBe("page")
   })
 
-  it("連結順序固定為關於我、文章、作品、經歷、旅行足跡", () => {
-    expect(NAV_LINKS.map((l) => l.key)).toEqual(["about", "blog", "projects", "resume", "travel"])
+  it("連結順序固定為關於我、文章、作品、旅行足跡", () => {
+    expect(NAV_LINKS.map((l) => l.key)).toEqual(["about", "blog", "projects", "travel"])
   })
 })

@@ -18,7 +18,9 @@ const titleOf = (slug: string) =>
 /** sitemap index 底下所有子 sitemap 的網址 */
 async function sitemapUrls(page: Page): Promise<string> {
   const index = await (await page.request.get("/sitemap_index.xml")).text()
-  const children = [...index.matchAll(/<loc>https:\/\/hannahtw\.com([^<]+)<\/loc>/g)].map((m) => m[1]!)
+  const children = [...index.matchAll(/<loc>https:\/\/hannahtw\.com([^<]+)<\/loc>/g)].map(
+    (m) => m[1]!,
+  )
   expect(children.length).toBeGreaterThan(0)
   const bodies = await Promise.all(children.map(async (c) => (await page.request.get(c)).text()))
   return bodies.join("\n")
@@ -34,15 +36,17 @@ test.describe("004 文章列表", () => {
       posts.slice(0, 10).map((p) => new RegExp(p.title)),
     )
     const pager = page.getByTestId("pagination")
-    await expect(pager.getByRole("link", { name: "下一頁" })).toHaveAttribute("href", "/blog/page/2")
+    await expect(pager.getByRole("link", { name: "下一頁" })).toHaveAttribute(
+      "href",
+      "/blog/page/2",
+    )
     await expect(pager.getByRole("link", { name: "上一頁" })).toHaveCount(0)
 
     await page.goto("/blog/page/2")
     await expect(page.getByTestId("post-item")).toHaveCount(2)
-    await expect(page.getByTestId("pagination").getByRole("link", { name: "上一頁" })).toHaveAttribute(
-      "href",
-      "/blog",
-    )
+    await expect(
+      page.getByTestId("pagination").getByRole("link", { name: "上一頁" }),
+    ).toHaveAttribute("href", "/blog")
 
     expect(existsSync(`${OUT}/blog/page/2/index.html`)).toBe(true)
     expect(existsSync(`${OUT}/blog/page/1`)).toBe(false)
@@ -66,19 +70,17 @@ test.describe("004 文章列表", () => {
 
     await page.getByTestId("pagination").getByRole("link", { name: "下一頁" }).click()
     await expect(page).toHaveURL(/\/blog\/page\/2$/)
-    await expect(page.getByTestId("view-toggle").getByRole("button", { name: "列表" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
+    await expect(
+      page.getByTestId("view-toggle").getByRole("button", { name: "列表" }),
+    ).toHaveAttribute("aria-pressed", "true")
     await expect(page.getByTestId("post-item")).toHaveCount(2)
     await expect(page.getByTestId("post-item").first().locator("img")).toHaveCount(0)
 
     await page.reload()
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true")
-    await expect(page.getByTestId("view-toggle").getByRole("button", { name: "卡片" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    )
+    await expect(
+      page.getByTestId("view-toggle").getByRole("button", { name: "卡片" }),
+    ).toHaveAttribute("aria-pressed", "true")
   })
 
   test("004-AC2 點標籤「Vue」後 12 篇同一頁、沒有分頁，重新整理後仍是篩選狀態", async ({
@@ -107,9 +109,10 @@ test.describe("004 文章列表", () => {
       "全部",
       ...tags.map((t) => t.name.zh),
     ])
-    await expect(
-      page.getByTestId("tag-bar").getByRole("link", { name: "全部" }),
-    ).toHaveAttribute("aria-current", "true")
+    await expect(page.getByTestId("tag-bar").getByRole("link", { name: "全部" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    )
 
     for (const tag of ["career", "abc"]) {
       await gotoHydrated(page, `/blog?tag=${tag}`)

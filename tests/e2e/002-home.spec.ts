@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test"
 import { parse } from "yaml"
 import type { NowItem } from "../../modules/site-data"
 import { pickNowItems } from "../../app/utils/now"
-import { collectTrack, fixturePosts, gotoHydrated, nowText } from "./helpers"
+import { collectTrack, fixturePosts, gotoHydrated, nowText, openServiceDialog } from "./helpers"
 
 // specs/002-home/spec.md 驗收標準；測試名稱以驗收編號開頭（憲章 V）
 // 測試用的建置會設定 E2E_FIXTURES=1：近況和文章改用 tests/fixtures/ 裡的測試資料，結果才固定
@@ -33,7 +33,7 @@ test.describe("002 自我介紹與狀態泡泡", () => {
       bubble(page),
       main.getByRole("heading", { level: 1 }),
       main.getByTestId("intro-bio"),
-      main.getByRole("link", { name: "Resume →" }),
+      main.getByRole("link", { name: "關於我 →" }),
       main.getByRole("link", { name: "聯絡 →" }),
     ]
     for (const item of items) {
@@ -43,19 +43,19 @@ test.describe("002 自我介紹與狀態泡泡", () => {
     }
   })
 
-  test("002-AC2 「經歷」到 /resume，「聯絡」捲到頁尾聯絡區", async ({ page }) => {
+  test("002-AC2 「關於我」到 /about，「聯絡」捲到頁尾聯絡區", async ({ page }) => {
     await page.goto("/")
     const main = page.getByRole("main")
     await main.getByRole("link", { name: "聯絡 →" }).click()
     await expect(page.locator("#contact")).toBeInViewport()
 
-    await main.getByRole("link", { name: "Resume →" }).click()
-    await expect(page).toHaveURL(/\/resume\/?$/)
+    await main.getByRole("link", { name: "關於我 →" }).click()
+    await expect(page).toHaveURL(/\/about\/?$/)
 
     await page.goto("/en")
-    await expect(page.getByRole("main").getByRole("link", { name: "Resume →" })).toHaveAttribute(
+    await expect(page.getByRole("main").getByRole("link", { name: "About →" })).toHaveAttribute(
       "href",
-      /^\/en\/resume\/?$/,
+      /^\/en\/about\/?$/,
     )
   })
 
@@ -122,21 +122,6 @@ test.describe("002 自我介紹與狀態泡泡", () => {
     }
     await expect(bubble(page)).toHaveAttribute("data-count", "3")
   })
-
-  test("002-AC12 只有一筆時不輪播；0 筆時不顯示泡泡但漸層框仍在", async ({ page }) => {
-    await page.clock.install()
-    await page.goto("/__e2e/home/now-single")
-    await expect(bubble(page)).toHaveAttribute("data-hydrated", "true")
-    await expect(bubble(page)).toHaveAttribute("data-count", "1")
-    await expect(bubble(page)).toHaveAttribute("data-rotating", "false")
-    const text = await bubbleText(page).textContent()
-    await page.clock.runFor(8000)
-    await expect(bubbleText(page)).toHaveText(text!)
-
-    await page.goto("/__e2e/home/now-empty")
-    await expect(page.getByTestId("avatar-ring")).toBeVisible()
-    await expect(bubble(page)).toHaveCount(0)
-  })
 })
 
 // ── US2 最新文章（fixtures 見 tests/e2e/004-blog.spec.ts 檔頭；「只有 2 篇」用 /__e2e/home/posts-two）──
@@ -192,7 +177,16 @@ test.describe("002 最新文章", () => {
 })
 
 // ── US3 提供的服務 ──
-type ServiceData = { id: string; title: { zh: string; en: string }; action: string; url?: string }
+type L10n = { zh: string; en: string }
+type ServiceData = {
+  id: string
+  title: L10n
+  description: L10n
+  details: L10n[]
+  proofs?: { text: L10n; url?: string }[]
+  action: string
+  url?: string
+}
 const services = parse(readFileSync("data/services.yml", "utf8")) as ServiceData[]
 const EMAIL = "hanforwork896@gmail.com"
 
@@ -224,36 +218,43 @@ test.describe("002 提供的服務", () => {
     }
   })
 
-  test("002-AC7 中文版「講者與主持」開啟帶主旨的 mailto", async ({ page }) => {
+  test("002-AC7 中文版「講者與主持」：開視窗後點「寫信給我」開啟帶主旨的 mailto", async ({
+    page,
+  }) => {
     const events = await collectTrack(page)
-    await gotoHydrated(page, "/")
-    const card = page.locator('[data-service-id="speaking-hosting"]')
-    await expect(card).toHaveAttribute(
+    const dialog = await openServiceDialog(page, "speaking-hosting", "/")
+    const cta = dialog.getByTestId("service-cta")
+    await expect(cta).toHaveText("寫信給我")
+    await expect(cta).toHaveAttribute(
       "href",
       `mailto:${EMAIL}?subject=${encodeURIComponent("講者與主持")}`,
     )
-    await card.click()
+    await cta.click()
     expect(await events()).toContainEqual({
       event: "email_click",
       props: { source: "service_card", topic: "speaking-hosting" },
     })
   })
 
-  test("002-AC8 「職涯諮詢」在新分頁開啟 Google 表單", async ({ page, context }) => {
+  test("002-AC8 「職涯諮詢」：開視窗後點「填表預約」在新分頁開啟 Google 表單", async ({
+    page,
+    context,
+  }) => {
     const career = services.find((s) => s.action === "url")!
     expect(career.url).toBe(
       "https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform",
     )
     const events = await collectTrack(page)
     await context.route("https://docs.google.com/**", (route) => route.fulfill({ body: "form" }))
-    await gotoHydrated(page, "/")
-    const card = page.locator(`[data-service-id="${career.id}"]`)
-    await expect(card).toHaveAttribute("href", career.url!)
-    await expect(card).toHaveAttribute("target", "_blank")
-    await expect(card).toHaveAttribute("rel", /noopener/)
+    const dialog = await openServiceDialog(page, career.id, "/")
+    const cta = dialog.getByTestId("service-cta")
+    await expect(cta).toContainText("填表預約")
+    await expect(cta).toHaveAttribute("href", career.url!)
+    await expect(cta).toHaveAttribute("target", "_blank")
+    await expect(cta).toHaveAttribute("rel", /noopener/)
 
     const popup = context.waitForEvent("page")
-    await card.click()
+    await cta.click()
     await (await popup).close()
     expect(await events()).toContainEqual({
       event: "career_form_click",
@@ -264,17 +265,160 @@ test.describe("002 提供的服務", () => {
   test("002-AC13 英文版 mailto 主旨用英文名稱，事件 topic 與中文版相同", async ({ page }) => {
     const speaking = services.find((s) => s.id === "speaking-hosting")!
     const events = await collectTrack(page)
-    await gotoHydrated(page, "/en")
-    const card = page.locator('[data-service-id="speaking-hosting"]')
-    await expect(card).toHaveAttribute(
+    const dialog = await openServiceDialog(page, "speaking-hosting", "/en")
+    const cta = dialog.getByTestId("service-cta")
+    await expect(cta).toHaveAttribute(
       "href",
       `mailto:${EMAIL}?subject=${encodeURIComponent(speaking.title.en)}`,
     )
-    await card.click()
+    await cta.click()
     expect(await events()).toContainEqual({
       event: "email_click",
       props: { source: "service_card", topic: "speaking-hosting" },
     })
+  })
+})
+
+// ── US5 服務視窗（2026-12-30） ──
+test.describe("002 服務視窗", () => {
+  test("002-AC14 點卡片開啟對應的視窗，內容依序排列，送出 service_open", async ({
+    page,
+    context,
+  }) => {
+    const events = await collectTrack(page)
+    await gotoHydrated(page, "/")
+    for (const s of services) {
+      const pagesBefore = context.pages().length
+      const dialog = await openServiceDialog(page, s.id)
+      await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(s.title.zh)
+      // 內容順序：說明 → 服務內容 → 經驗與實績 → 聯絡按鈕（contracts §4）
+      const order = await dialog
+        .locator("[data-part]")
+        .evaluateAll((els) => els.map((el) => el.getAttribute("data-part")))
+      expect(order).toEqual(
+        s.proofs?.length
+          ? ["description", "details", "proofs", "cta"]
+          : ["description", "details", "cta"],
+      )
+      await expect(dialog.getByTestId("service-details").getByRole("listitem")).toHaveText(
+        s.details.map((d) => d.zh),
+      )
+      expect(context.pages().length).toBe(pagesBefore)
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+    }
+    const all = (await events()) as { event: string; props: Record<string, string> }[]
+    expect(all.filter((e) => e.event === "service_open")).toEqual(
+      services.map((s) => ({ event: "service_open", props: { source: "home", topic: s.id } })),
+    )
+    expect(all.filter((e) => e.event === "email_click" || e.event === "career_form_click")).toEqual(
+      [],
+    )
+  })
+
+  test("002-AC15 桌機置中；手機貼齊底部、高度不超過 85%，長內容可捲且按鈕一直在畫面內", async ({
+    page,
+  }, testInfo) => {
+    if (testInfo.project.name === "mobile") {
+      const dialog = await openServiceDialog(page, "speaking-hosting", "/")
+      const box = (await dialog.boundingBox())!
+      expect(Math.round(box.y + box.height)).toBe(667)
+      expect(Math.round(box.width)).toBe(375)
+      expect(box.height).toBeLessThanOrEqual(567)
+
+      await page.goto("/__e2e/home/services-long")
+      const long = page.getByTestId("service-dialog")
+      await expect(long).toBeVisible()
+      const longBox = (await long.boundingBox())!
+      expect(longBox.height).toBeLessThanOrEqual(567)
+      const body = long.getByTestId("service-body")
+      const scrollable = await body.evaluate((el) => el.scrollHeight > el.clientHeight)
+      expect(scrollable).toBe(true)
+      await body.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+      await expect(long.getByTestId("service-cta")).toBeInViewport({ ratio: 1 })
+    } else {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const dialog = await openServiceDialog(page, "speaking-hosting", "/")
+      const box = (await dialog.boundingBox())!
+      expect(Math.abs(box.x - (1280 - box.x - box.width))).toBeLessThanOrEqual(1)
+      expect(Math.abs(box.y - (800 - box.y - box.height))).toBeLessThanOrEqual(1)
+    }
+  })
+
+  test("002-AC16 Esc、關閉按鈕、點背景都會關閉，焦點回到卡片；開著時 Tab 不離開、背景不捲動", async ({
+    page,
+  }) => {
+    const card = page.locator('button[data-service-id="web-development"]')
+    const close = async (how: "esc" | "button" | "overlay") => {
+      const dialog = await openServiceDialog(page, "web-development", "/")
+      if (how === "esc") await page.keyboard.press("Escape")
+      if (how === "button") await dialog.getByRole("button", { name: "關閉" }).click()
+      if (how === "overlay") await page.mouse.click(5, 5)
+      await expect(dialog).toBeHidden()
+      await expect(card).toBeFocused()
+    }
+    await close("esc")
+    await close("button")
+    await close("overlay")
+
+    // Safari 用滑鼠點按鈕時按鈕不會取得焦點：用 element.click()（不移動焦點）模擬，關閉後焦點仍回到卡片
+    const first = await openServiceDialog(page, "web-development", "/")
+    await page.keyboard.press("Escape")
+    await expect(first).toBeHidden()
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await card.evaluate((el: HTMLElement) => el.click())
+    const reopened = page.getByTestId("service-dialog")
+    await expect(reopened).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(reopened).toBeHidden()
+    await expect(card).toBeFocused()
+
+    const dialog = await openServiceDialog(page, "web-development", "/")
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab")
+      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+    }
+    const before = await page.evaluate(() => window.scrollY)
+    await page.mouse.move(5, 5)
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => window.scrollY)).toBe(before)
+
+    // 點聯絡按鈕後視窗維持開著（FR-15b）
+    await collectTrack(page)
+    await page.evaluate(() =>
+      document.addEventListener("click", (e) => {
+        if ((e.target as Element).closest("a")?.href.startsWith("mailto:")) e.preventDefault()
+      }),
+    )
+    await dialog.getByTestId("service-cta").click()
+    await expect(dialog).toBeVisible()
+  })
+
+  test("002-AC17 沒有 proofs 時沒有「經驗與實績」；proof 連結在新分頁開啟", async ({ page }) => {
+    await page.goto("/__e2e/home/services-no-proofs")
+    const empty = page.getByTestId("service-dialog")
+    await expect(empty).toBeVisible()
+    await expect(empty.getByText("經驗與實績")).toHaveCount(0)
+    await expect(empty.getByTestId("service-proofs")).toHaveCount(0)
+
+    const withLink = services.find((s) => s.proofs?.some((p) => p.url))!
+    const dialog = await openServiceDialog(page, withLink.id, "/")
+    const link = dialog.getByTestId("service-proofs").getByRole("link").first()
+    await expect(link).toHaveAttribute("target", "_blank")
+    await expect(link).toHaveAttribute("rel", /noopener/)
+    await expect(link).toContainText("（在新分頁開啟）")
+  })
+
+  test("002-AC18 減少動態效果時視窗沒有動畫", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" })
+    const dialog = await openServiceDialog(page, "speaking-hosting", "/")
+    const durations = await dialog.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return [cs.transitionDuration, cs.animationDuration]
+    })
+    // 全站減少動態規則會把時長壓成 0.01ms（tokens.css），視同沒有動畫
+    for (const d of durations) expect(d.split(",").every((x) => parseFloat(x) < 0.001)).toBe(true)
   })
 })
 

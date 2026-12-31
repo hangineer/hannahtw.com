@@ -93,8 +93,7 @@ test.describe("Cookie 同意橫幅", () => {
     await presetConsent(page, "granted")
     await gotoHydrated(page, "/")
     await expect(banner(page)).toBeHidden()
-    await page.getByRole("button", { name: "切換語系" }).click()
-    await page.getByRole("menuitem", { name: "English" }).click()
+    await page.getByRole("link", { name: "切換到 English" }).click()
     await expect(page).toHaveURL(/\/en$/)
     await expect
       .poll(async () => (await context.cookies()).map((c) => c.name))
@@ -174,9 +173,7 @@ test.describe("Cookie 同意橫幅", () => {
     const bar = banner(page, "Cookie consent")
     await expect(bar).toBeVisible()
     // 估計值是 12rem；橫幅要比它高，這個測試才有意義
-    await expect
-      .poll(async () => (await bar.boundingBox())!.height)
-      .toBeGreaterThan(12 * 32)
+    await expect.poll(async () => (await bar.boundingBox())!.height).toBeGreaterThan(12 * 32)
     await expect
       .poll(async () => {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))

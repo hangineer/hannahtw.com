@@ -1,11 +1,6 @@
-# E2E 專用（E2E_FIXTURES=1）：003-AC9、006
+# E2E 專用（E2E_FIXTURES=1）：003-AC3、AC9、AC12、AC15
 # writing 檔案順序故意是 2025、2026、2024，畫面要排成 2026 → 2025 → 2024；2024 那筆沒有 note
-# 006-AC5：years 6
-years: 6
-title:
-  zh: 測試職位
-  en: Test Position
-# 006-AC1：檔案順序故意打亂，畫面要排成 現職 → 中間 → 最早；「現職」沒有 end；「中間」剛好 5 點成果
+# 003-AC3：檔案順序故意打亂，畫面要排成 現職 → 中間 → 最早；「現職」沒有 end；「中間」剛好 5 點成果
 work:
   - company:
       zh: 中間公司
@@ -42,7 +37,7 @@ work:
     highlights:
       - { zh: 最早一, en: Earliest one }
       - { zh: 最早二, en: Earliest two }
-# 006-FR5：檔案順序是舊、新，畫面要排成 新 → 舊；「新證照」有驗證連結
+# 003-AC12：檔案順序是舊、新，畫面要排成 新 → 舊；「新證照」有驗證連結
 certifications:
   - name:
       zh: 舊證照
@@ -59,7 +54,8 @@ certifications:
       en: New Issuer
     date: "2024-11"
     url: https://example.com/cert
-# 006-FR5a：檔案順序是舊、新，畫面要排成 新 → 舊；「新活動」的 years 檔案裡是由小到大，畫面要顯示 2024、2023
+# 003-AC12：檔案順序是舊、新，畫面要排成 新 → 舊
+# 003-AC15：「新活動」的 years 有斷開的年份，畫面要顯示「2023–2025、2021」
 volunteer:
   - name:
       zh: 舊活動
@@ -77,7 +73,7 @@ volunteer:
     role:
       zh: 新職務
       en: New Role
-    years: [2023, 2024]
+    years: [2021, 2023, 2024, 2025]
 writing:
   - year: 2025
     title:
