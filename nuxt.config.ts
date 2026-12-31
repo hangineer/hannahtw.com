@@ -89,7 +89,7 @@ export default defineNuxtConfig({
   },
 
   site: { url: "https://hannahtw.com", name: "Hannah Wang" },
-  sitemap: { exclude: ["/__e2e/**"], zeroRuntime: true },
+  sitemap: { exclude: ["/__e2e/**", "/en/__e2e/**"], zeroRuntime: true },
   // 建置時產生 OG 圖，部署後沒有伺服器端程式
 
   typescript: {

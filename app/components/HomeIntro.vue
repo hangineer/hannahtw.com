@@ -25,14 +25,14 @@
     </p>
 
     <p class="mt-4 flex gap-6">
-      <NuxtLinkLocale to="/resume">{{ t("home.intro.resume") }}</NuxtLinkLocale>
+      <NuxtLinkLocale to="/about">{{ t("home.intro.about") }}</NuxtLinkLocale>
       <a href="#contact">{{ t("home.intro.contact") }}</a>
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
-// 首頁：大頭照（含漸層框與狀態泡泡）、一句介紹、補充說明、「經歷」「聯絡」連結。
+// 首頁：大頭照（含漸層框與狀態泡泡）、一句介紹、補充說明、「關於我」「聯絡」連結。
 import type { NowItem } from "../../modules/site-data"
 
 defineProps<{ items: NowItem[] }>()

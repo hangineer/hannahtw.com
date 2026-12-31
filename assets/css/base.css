@@ -121,3 +121,8 @@ html[data-consent-banner="show"] body {
     display: none !important;
   }
 }
+
+/* 003 FR-11：用 /about#<id> 跳到區塊時，標題上方留一點空間，不貼齊視窗頂端 */
+main section[id] {
+  scroll-margin-top: calc(var(--spacing) * 4);
+}

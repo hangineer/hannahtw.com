@@ -1,6 +1,5 @@
 import type { CertificationItem, VolunteerItem, WorkItem } from "../../modules/site-data"
 
-// 經歷頁的排序與顯示（specs/006-resume/research.md R3）
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -29,7 +28,19 @@ export function sortVolunteer<T extends Pick<VolunteerItem, "years">>(items: rea
   return [...items].sort((a, b) => Math.max(...b.years) - Math.max(...a.years))
 }
 
-/** 志工參與年份：由大到小（近到遠），中文用「、」、英文用「, 」 */
+/**
+ * 志工參與年份：連續的年份合併成「最小–最大」，各段由新到舊，中文用「、」、英文用「, 」。
+ * 例：[2021, 2023, 2024, 2025] → 2023–2025、2021（specs/003-about data-model「年份顯示」）
+ */
 export function formatVolunteerYears(years: readonly number[], lang: "zh" | "en"): string {
-  return [...years].sort((a, b) => b - a).join(lang === "en" ? ", " : "、")
+  const sorted = [...years].sort((a, b) => b - a)
+  const ranges: [number, number][] = []
+  for (const y of sorted) {
+    const last = ranges.at(-1)
+    if (last && last[0] - 1 === y) last[0] = y
+    else ranges.push([y, y])
+  }
+  return ranges
+    .map(([from, to]) => (from === to ? `${from}` : `${from}–${to}`))
+    .join(lang === "en" ? ", " : "、")
 }

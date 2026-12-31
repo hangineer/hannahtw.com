@@ -69,8 +69,8 @@ function checkAbout(root: string, lang: Lang, errors: string[]) {
   if (/^#{1,6}\s/m.test(body))
     errors.push(`${file}：內文不可以有標題（H1 是姓名，區塊標題由頁面輸出）`)
   const paragraphs = body.split(/\n\s*\n/).filter((p) => p.trim()).length
-  if (paragraphs < 2 || paragraphs > 3)
-    errors.push(`${file}：內文要有 2–3 個段落（目前 ${paragraphs} 個）`)
+  if (paragraphs < 2 || paragraphs > 4)
+    errors.push(`${file}：內文要有 2–4 個段落（目前 ${paragraphs} 個）`)
 }
 
 function withDate(data: Record<string, unknown>, key: string): Record<string, unknown> {

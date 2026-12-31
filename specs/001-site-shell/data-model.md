@@ -42,7 +42,6 @@
 | `about` | `/about` | `nav.about` |
 | `blog` | `/blog` | `nav.blog` |
 | `projects` | `/projects` | `nav.projects` |
-| `resume` | `/resume` | `nav.resume` |
 | `travel` | `/travel` | `nav.travel` |
 
 **狀態**（R4）：對每個連結算出 `'page' | 'section' | null`：
@@ -72,7 +71,7 @@
 
 | 鍵 | 用途 |
 |---|---|
-| `nav.about`、`nav.blog`、`nav.projects`、`nav.resume`、`nav.travel` | 導覽連結 |
+| `nav.about`、`nav.blog`、`nav.projects`、`nav.travel` | 導覽連結 |
 | `site.description` | 預設 meta description（各頁可覆寫） |
 | `nav.main` | `<nav>` 的 `aria-label` |
 | `nav.skipToContent` | 「跳到主要內容」連結 |

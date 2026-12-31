@@ -1,12 +1,11 @@
 // data-model.md「導覽連結」：順序與數量由 FR-2 規定，屬於規格常數，不放資料檔
-export type NavKey = "about" | "blog" | "projects" | "resume" | "travel"
+export type NavKey = "about" | "blog" | "projects" | "travel"
 export type NavState = "page" | "section" | null
 
 export const NAV_LINKS: ReadonlyArray<{ key: NavKey; path: string; labelKey: string }> = [
   { key: "about", path: "/about", labelKey: "nav.about" },
   { key: "blog", path: "/blog", labelKey: "nav.blog" },
   { key: "projects", path: "/projects", labelKey: "nav.projects" },
-  { key: "resume", path: "/resume", labelKey: "nav.resume" },
   { key: "travel", path: "/travel", labelKey: "nav.travel" },
 ]
 

@@ -26,11 +26,11 @@
 |---|---|---|---|
 | `title` | string | ✔ | 頁面 `<title>`，例如「關於我」 |
 | `description` | string | ✔ | meta description。中文 ≤ 80 字、英文 ≤ 160 字元 |
-| `headline` | string | ✔ | 頭部 H1 下方的一句話身分（FR-1），例如「前端工程師，從教育現場走到工程端」。中文 ≤ 30 字、英文 ≤ 80 字元 |
+| `headline` | string | ✔ | 頭部 H1 下方的一句話身分（FR-1），例如「軟體工程師，從教育現場走到工程端」。職稱只顯示在關於我頭部。中文 ≤ 30 字、英文 ≤ 80 字元 |
 
 ### 內文
 
-- 第一人稱故事（FR-1），**2–3 個段落**。
+- 第一人稱故事（FR-1a），**2–4 個段落**：以自己的故事為主，可以帶到代表性的成果；完整清單放 `resume.yml` 的 `work`、`volunteer`（內容規範，建置不檢查）。
 - 不可以有標題（`#`～`######`）：H1 是姓名，各區塊的 H2 由頁面輸出。
 - 可以有連結、粗體等行內格式。
 
@@ -72,7 +72,7 @@
 
 ## Skill（`data/skills.yml`）
 
-檔案內容是 `Skill[]`，**3～6 筆**，顯示順序就是檔案順序（FR-11、003-AC8）。
+檔案內容是 `Skill[]`，**至少 1 筆、不設上限**，顯示順序就是檔案順序（FR-11、003-AC8）。
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
@@ -81,14 +81,57 @@
 
 顯示時 `items` 以「、」（英文 `, `）連接。
 
-## Writing（`data/resume.yml` 的 `writing`，與 006 共用）
+## Resume（`data/resume.yml`，2026-12-30 由 006 併入）
 
-`resume.yml` 的頂層欄位由 006 定義；003 只驗證下列兩個，**其他欄位不報錯**，留給 006 擴充。
+檔名沿用 `resume.yml`，只由 003 使用。由 site-data 模組的 `validateResume()` 在建置時檢查。
+
+| 欄位 | 型別 | 必填 | 規則 | 用途 |
+|---|---|---|---|---|
+| `work` | `WorkItem[]` | ✔ | 至少 1 筆 | FR-2 |
+| `writing` | `WritingItem[]` | | 沒有這個欄位等於 0 筆 | FR-6 |
+| `volunteer` | `VolunteerItem[]` | | 沒有這個欄位等於 0 筆 | FR-7 |
+| `certifications` | `CertificationItem[]` | | 沒有這個欄位等於 0 筆 | FR-7a |
+
+- **移除** `years`、`title`（006 的總年資、期望職位）。檔案裡還有這兩個欄位時建置失敗，訊息提示刪除，避免留下沒人用的資料。
+- 年月欄位（`start`、`end`、`date`）一律是加引號的 `"YYYY-MM"` 字串，不是字串的值（例如 `2023`）會報錯。
+
+**WorkItem**（FR-2）：
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
-| `years` | number | ✔ | 非負整數（006 FR-1，003 不顯示） |
-| `writing` | `WritingItem[]` | | 沒有這個欄位等於 0 筆 |
+| `company` | Localized | ✔ | 公司或組織。中文 ≤ 30 字、英文 ≤ 60 字元 |
+| `role` | Localized | ✔ | 中文 ≤ 30 字、英文 ≤ 60 字元 |
+| `start` | string | ✔ | `YYYY-MM` |
+| `end` | string | | `YYYY-MM`，不可早於 `start`；不填代表目前在職 |
+| `highlights` | `Localized[]` | ✔ | 2～5 點；每點中文 ≤ 80 字、英文 ≤ 200 字元 |
+
+排序（`sortWork`）：`start` 新到舊；`start` 相同時沒有 `end` 的排前面。
+
+**VolunteerItem**（FR-7）：
+
+| 欄位 | 型別 | 必填 | 規則 |
+|---|---|---|---|
+| `name` | Localized | ✔ | 活動或組織，例如 COSCUP；中文 ≤ 30 字、英文 ≤ 80 字元 |
+| `role` | Localized | ✔ | 擔任職務；中文 ≤ 30 字、英文 ≤ 80 字元 |
+| `years` | `number[]` | ✔ | 至少 1 個，每個 2000～2100 的整數，不可重複 |
+| `note` | Localized | | 1 點說明；中文 ≤ 80 字、英文 ≤ 200 字元 |
+
+排序（`sortVolunteer`）：`max(years)` 新到舊。
+
+**年份顯示**（`formatVolunteerYears(years, lang)`，FR-7、003-AC15）：先由大到小排序，連續的年份合併成一段；一段只有 1 年時寫年份，2 年以上寫「最小–最大」（en dash，前後不空格）；各段由新到舊，用「、」（英文 `, `）連接。例：`[2021, 2023, 2024, 2025]` → `2023–2025、2021`。
+
+**CertificationItem**（FR-7a）：
+
+| 欄位 | 型別 | 必填 | 規則 |
+|---|---|---|---|
+| `name` | Localized | ✔ | 中文 ≤ 40 字、英文 ≤ 100 字元 |
+| `issuer` | Localized | ✔ | 中文 ≤ 30 字、英文 ≤ 80 字元 |
+| `date` | string | ✔ | `YYYY-MM`（取得年月） |
+| `url` | string | | `https://` 開頭（驗證連結） |
+
+排序（`sortCertifications`）：`date` 新到舊。
+
+**年月顯示**（`formatYearMonth(ym, lang)`）：中文 `2023/04`、英文 `Apr 2023`；`<time datetime>` 用原本的 `YYYY-MM`。
 
 **WritingItem**：
 
@@ -99,9 +142,9 @@
 | `url` | string | ✔ | `https://` 開頭 |
 | `note` | Localized | | 補充說明，例如「Modern Web 組佳作」。中文 ≤ 40 字、英文 ≤ 100 字元 |
 
-**排序（`sortWriting`）**：`year` 由新到舊；同一年維持檔案順序。0 筆時區塊不輸出（003-AC9）。
+**排序（`sortWriting`）**：`year` 由新到舊；同一年維持檔案順序。
 
-## Talk（`data/talks.yml`，與 006 共用）
+## Talk（`data/talks.yml`）
 
 檔案內容是 `Talk[]`，可以是空陣列。
 
@@ -112,7 +155,7 @@
 | `title` | Localized | ✔ | 題目。中文 ≤ 60 字、英文 ≤ 150 字元 |
 | `links` | `{ label: Localized, url: string }[]` | | 每個 `url` 是 `https://` 開頭；`label` 例如「簡報」／「Slides」，中文 ≤ 10 字、英文 ≤ 24 字元 |
 
-**排序（`sortTalks`）**：`date` 由新到舊；同一天維持檔案順序。0 筆時區塊不輸出（003-AC10）。
+**排序（`sortTalks`）**：`date` 由新到舊；同一天維持檔案順序。
 
 **日期顯示**：用 001 的 `formatLastUpdated`（中文 `2026/06/29`、英文 `Jun 29, 2026`）；`<time datetime>` 直接用原本的 `YYYY-MM-DD` 字串。`formatLastUpdated` 以台北時區格式化，`YYYY-MM-DD` 會被當成 UTC 午夜（台北早上 8 點），所以顯示的日期不會偏移。
 
@@ -121,30 +164,25 @@
 | 資料 | 003 怎麼用 |
 |---|---|
 | Profile | H1 用 `name`；照片用 `avatar`；頭部連結用 `social`（`github`、`linkedin`）與 `email`（research R2） |
-| NowItem | 用 `pickNowItems` 挑選（FR-2）；每行加上 `formatNowMonth(updatedAt, locale)` |
-| Service | 和首頁相同（FR-9） |
-| Blog | 用 `useLatestPosts()` 取最新 3 篇（FR-3），規則同 002 FR-9 |
+| Service | 和首頁相同，含服務視窗（FR-8） |
 
-### 月份格式（`formatNowMonth`，FR-2）
-
-| 語系 | 輸出 | 規則 |
-|---|---|---|
-| zh-TW | `2026 年 12 月` | 自己組字串：年、月之間有空格，月份不補 0 |
-| en | `Dec 2026` | `Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' })` |
-
-- 一律以 UTC 解讀日期（research R3）。
-- `<time datetime>` 的值是 `YYYY-MM`。
+2026-12-30 起不再使用 NowItem、Blog（「最近在做的事」「最新文章」區塊移除），`formatNowMonth` 刪除。
 
 ## 介面文案（locales）
 
 | 鍵 | 用途 |
 |---|---|
-| `now.reading`、`now.travel`、`now.learning`、`now.label` | 首頁泡泡與關於我共用 |
-| `home.intro.resume` | 「經歷 →」，沿用 |
 | `about.intro.email` | 「Email」 |
-| `about.now.title` | 「最近在做的事」／「What I'm up to」 |
+| `about.work.title` | 「工作經歷」／「Work experience」（原 `resume.work.title`） |
+| `about.work.present` | 「至今」／「Present」（原 `resume.present`） |
 | `about.skills.title` | 「專業技術」／「Skills」 |
 | `about.projects.title`、`about.projects.all` | 「精選作品」「看全部作品 →」／「Featured projects」「All projects →」 |
-| `about.writing.title` | 「寫作」／「Writing」 |
 | `about.talks.title` | 「內外部演講」／「Talks & sharing」 |
-| `about.services.title`、`about.services.subtitle` | 「可以找我聊的事」與 FR-8 的副標 |
+| `about.writing.title` | 「寫作」／「Writing」 |
+| `about.community.title` | 「社群與證照」／「Community & certifications」 |
+| `about.community.volunteer` | 「社群志工」／「Community」（H3 小標） |
+| `about.community.certifications` | 「證照」／「Certifications」（H3 小標） |
+| `about.community.verify` | 「驗證」／「Verify」（原 `resume.certifications.verify`） |
+| `about.services.title`、`about.services.subtitle` | 「提供的服務」與 FR-8 的副標 |
+
+**刪除**：`about.now.title`、`resume.*`（006 的所有鍵）、`nav.resume`、`home.intro.resume`。

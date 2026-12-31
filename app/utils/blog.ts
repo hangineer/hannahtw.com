@@ -78,9 +78,7 @@ export function pickRelated<T extends Relatable>(
     .map((p) => ({ p, score: shared(p) }))
     .sort(
       (a, b) =>
-        b.score - a.score ||
-        b.p.date.localeCompare(a.p.date) ||
-        a.p.path.localeCompare(b.p.path),
+        b.score - a.score || b.p.date.localeCompare(a.p.date) || a.p.path.localeCompare(b.p.path),
     )
     .slice(0, count)
     .map(({ p }) => p)

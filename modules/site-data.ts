@@ -1,7 +1,5 @@
 // 建置時讀取並檢查 data/ 底下的近況、服務卡片、旅行足跡、標籤、興趣卡片五個檔案。
 // 資料寫錯（例如少填英文、日期格式不對）就讓建置失敗，並指出是哪個檔案的第幾筆、哪個欄位，
-// 免得錯誤的內容被部署上線。檢查通過後，元件用 import now from "#now" 這種方式取得資料。
-// 跑 E2E 測試時（E2E_FIXTURES=1），有 fixture 的來源改讀 tests/fixtures/data/ 底下的測試資料。
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { addTemplate, addTypeTemplate, defineNuxtModule } from "@nuxt/kit"
@@ -22,10 +20,15 @@ export const SERVICE_ICONS = [
   "collab",
 ] as const
 export type ServiceIcon = (typeof SERVICE_ICONS)[number]
+export type Proof = { text: Localized; url?: string }
 export type Service = {
   id: string
   title: Localized
   description: Localized
+  /** 服務視窗的「服務內容」，2～5 點（specs/002-home/data-model.md Service.details） */
+  details: Localized[]
+  /** 服務視窗的「經驗與實績」，0～5 點（Service.proofs） */
+  proofs?: Proof[]
   icon: ServiceIcon
   action: "mailto" | "url"
   url?: string
@@ -51,8 +54,6 @@ export type CertificationItem = { name: Localized; issuer: Localized; date: stri
 export type VolunteerItem = { name: Localized; role: Localized; years: number[]; note?: Localized }
 
 export type Resume = {
-  years: number
-  title: Localized
   work: WorkItem[]
   writing?: WritingItem[]
   certifications?: CertificationItem[]
@@ -89,7 +90,7 @@ function isDate(v: unknown): boolean {
   )
 }
 
-/** YYYY-MM，月份 01～12（006 的起訖年月、取得年月） */
+/** YYYY-MM，月份 01～12（003 工作經歷的起訖年月、證照的取得年月） */
 function isYearMonth(v: unknown): v is string {
   return typeof v === "string" && YEAR_MONTH.test(v)
 }
@@ -145,26 +146,59 @@ export function validateServices(data: unknown): string[] {
   const list = asList(file, data, errors)
   if (!list) return errors
   const seen = new Set<unknown>()
-  list.forEach((s, i) => {
-    const at = `${file} [${i}]`
-    checkUniqueId(errors, `${at}.id`, s?.id, seen)
-    checkLocalized(errors, `${at}.title`, s?.title)
-    checkLocalized(errors, `${at}.description`, s?.description)
-    if (!SERVICE_ICONS.includes(s?.icon as ServiceIcon))
-      errors.push(`${at}.icon：只能是 ${SERVICE_ICONS.join("、")}`)
-    if (s?.action === "url") {
-      if (s.url === undefined) errors.push(`${at}.url：action 為 url 時必填`)
-      else if (typeof s.url !== "string" || !s.url.startsWith("https://"))
-        errors.push(`${at}.url：必須以 https:// 開頭`)
-    } else if (s?.action === "mailto") {
-      if (s.url !== undefined) errors.push(`${at}.url：action 為 mailto 時不可填`)
-    } else {
-      errors.push(`${at}.action：只能是 mailto 或 url`)
-    }
-  })
+  list.forEach((s, i) => checkService(errors, `${file} [${i}]`, s, seen))
   if (list.length < 1 || list.length > SERVICE_MAX)
     errors.push(`${file}：必須有 1～${SERVICE_MAX} 筆（目前 ${list.length} 筆）`)
   return errors
+}
+
+function checkService(errors: string[], at: string, s: Obj | undefined, seen: Set<unknown>) {
+  checkUniqueId(errors, `${at}.id`, s?.id, seen)
+  checkLocalized(errors, `${at}.title`, s?.title)
+  checkLocalized(errors, `${at}.description`, s?.description)
+  checkServiceDetails(errors, at, s?.details)
+  checkServiceProofs(errors, at, s?.proofs)
+  if (!SERVICE_ICONS.includes(s?.icon as ServiceIcon))
+    errors.push(`${at}.icon：只能是 ${SERVICE_ICONS.join("、")}`)
+  checkServiceAction(errors, at, s?.action, s?.url)
+}
+
+/** details：2～5 點，每點中英文都要有 */
+function checkServiceDetails(errors: string[], at: string, value: unknown) {
+  const details = Array.isArray(value) ? value : []
+  if (details.length < 2 || details.length > 5)
+    errors.push(`${at}.details：需要 2～5 點（目前 ${details.length} 點）`)
+  details.forEach((x: unknown, j: number) =>
+    checkLocalized(errors, `${at}.details[${j}]`, x, { zh: 60, en: 150 }),
+  )
+}
+
+/** proofs：選填；有填就是最多 5 點的清單，網址選填但要 https */
+function checkServiceProofs(errors: string[], at: string, value: unknown) {
+  if (value === undefined) return
+  if (!Array.isArray(value)) {
+    errors.push(`${at}.proofs：必須是清單`)
+    return
+  }
+  if (value.length > 5) errors.push(`${at}.proofs：最多 5 點（目前 ${value.length} 點）`)
+  ;(value as Obj[]).forEach((p, j) => {
+    checkLocalized(errors, `${at}.proofs[${j}].text`, p?.text, { zh: 60, en: 150 })
+    if (p?.url !== undefined) checkHttps(errors, `${at}.proofs[${j}].url`, p.url)
+  })
+}
+
+/** action：mailto 不可填 url；url 一定要有 https 網址 */
+function checkServiceAction(errors: string[], at: string, action: unknown, url: unknown) {
+  if (action === "mailto") {
+    if (url !== undefined) errors.push(`${at}.url：action 為 mailto 時不可填`)
+    return
+  }
+  if (action !== "url") {
+    errors.push(`${at}.action：只能是 mailto 或 url`)
+    return
+  }
+  if (url === undefined) errors.push(`${at}.url：action 為 url 時必填`)
+  else checkHttps(errors, `${at}.url`, url)
 }
 
 /** 檢查 data/travel.yml：國家代碼要是真的（例如 JP、HK）且在洲別對照表裡，每個國家至少一個城市 */
@@ -175,31 +209,43 @@ export function validateTravel(data: unknown): string[] {
   const seen = new Set<unknown>()
   list?.forEach((p, i) => {
     const at = `${file} [${i}]`
-    const code = p?.code
-    if (typeof code !== "string" || !/^[A-Z]{2}$/.test(code) || !countries.isValid(code))
-      errors.push(`${at}.code：不是 ISO 3166-1 alpha-2 大寫代碼（${String(code)}）`)
-    else if (seen.has(code)) errors.push(`${at}.code：重複（${code}）`)
-    // 009 FR-3a：旅行足跡頁依洲分組
-    else if (!CONTINENT[code])
-      errors.push(`${at}.code：${code} 不在洲別對照表，請在 modules/travel-geo.ts 補上`)
-    seen.add(code)
-
-    if (!Array.isArray(p?.cities) || p.cities.length === 0)
-      errors.push(`${at}.cities：至少要有一個城市`)
-    else
-      p.cities.forEach((c: unknown, j: number) => checkLocalized(errors, `${at}.cities[${j}]`, c))
-
-    if (p?.links !== undefined) {
-      if (!Array.isArray(p.links)) errors.push(`${at}.links：必須是清單`)
-      else
-        (p.links as Obj[]).forEach((l, j) => {
-          checkLocalized(errors, `${at}.links[${j}].label`, l?.label)
-          if (typeof l?.url !== "string" || !l.url.startsWith("https://"))
-            errors.push(`${at}.links[${j}].url：必須以 https:// 開頭`)
-        })
-    }
+    checkTravelCode(errors, `${at}.code`, p?.code, seen)
+    checkTravelCities(errors, `${at}.cities`, p?.cities)
+    checkTravelLinks(errors, `${at}.links`, p?.links)
   })
   return errors
+}
+
+/** 國家代碼：ISO 3166-1 alpha-2 大寫、不重複、在洲別對照表裡（009 FR-3a：旅行足跡頁依洲分組） */
+function checkTravelCode(errors: string[], at: string, code: unknown, seen: Set<unknown>) {
+  if (typeof code !== "string" || !/^[A-Z]{2}$/.test(code) || !countries.isValid(code))
+    errors.push(`${at}：不是 ISO 3166-1 alpha-2 大寫代碼（${String(code)}）`)
+  else if (seen.has(code)) errors.push(`${at}：重複（${code}）`)
+  else if (!CONTINENT[code])
+    errors.push(`${at}：${code} 不在洲別對照表，請在 modules/travel-geo.ts 補上`)
+  seen.add(code)
+}
+
+/** 城市：至少一個，每個都要有中英文 */
+function checkTravelCities(errors: string[], at: string, cities: unknown) {
+  if (!Array.isArray(cities) || cities.length === 0) {
+    errors.push(`${at}：至少要有一個城市`)
+    return
+  }
+  cities.forEach((c: unknown, j: number) => checkLocalized(errors, `${at}[${j}]`, c))
+}
+
+/** 連結：選填；有填就是清單，每筆要有中英文標籤與 https 網址 */
+function checkTravelLinks(errors: string[], at: string, links: unknown) {
+  if (links === undefined) return
+  if (!Array.isArray(links)) {
+    errors.push(`${at}：必須是清單`)
+    return
+  }
+  ;(links as Obj[]).forEach((l, j) => {
+    checkLocalized(errors, `${at}[${j}].label`, l?.label)
+    checkHttps(errors, `${at}[${j}].url`, l?.url)
+  })
 }
 
 /** 檢查 data/tags.yml：id 不重複、有中英文名稱。「文章用了不存在的標籤」的檢查在 004 文章功能做 */
@@ -221,34 +267,38 @@ function checkHttps(errors: string[], at: string, url: unknown) {
     errors.push(`${at}：必須以 https:// 開頭`)
 }
 
-/** 檢查 data/skills.yml：3～6 項，每項是粗體類別 + 1～12 個技術名稱（003 FR-11） */
+/** 檢查 data/skills.yml：至少 1 項，每項是粗體類別 + 1～12 個技術名稱（003 FR-3） */
 export function validateSkills(data: unknown): string[] {
   const file = "data/skills.yml"
   const errors: string[] = []
   const list = asList(file, data ?? [], errors)
   if (!list) return errors
-  list.forEach((s, i) => {
-    const at = `${file} [${i}]`
-    checkLocalized(errors, `${at}.label`, s?.label, { zh: 20, en: 40 })
-    const items = s?.items
-    if (!Array.isArray(items) || items.length === 0) {
-      errors.push(`${at}.items：至少 1 個`)
-      return
-    }
-    if (items.length > 12) errors.push(`${at}.items：最多 12 個（目前 ${items.length} 個）`)
-    items.forEach((item: unknown, j: number) => {
-      // 中英相同時寫字串，不同時寫 { zh, en }；每個語系各 ≤ 30 字元
-      if (typeof item === "string") {
-        if (item === "") errors.push(`${at}.items[${j}]：不可空白`)
-        else if (len(item) > 30) errors.push(`${at}.items[${j}]：最多 30 字元（目前 ${len(item)}）`)
-      } else if (item && typeof item === "object") {
-        checkLocalized(errors, `${at}.items[${j}]`, item, { zh: 30, en: 30 })
-      } else errors.push(`${at}.items[${j}]：必須是文字或 zh／en`)
-    })
-  })
-  if (list.length < 3 || list.length > 6)
-    errors.push(`${file}：必須有 3～6 筆（目前 ${list.length} 筆）`)
+  list.forEach((s, i) => checkSkillGroup(errors, `${file} [${i}]`, s))
+  if (list.length === 0) errors.push(`${file}：至少要有 1 筆`)
   return errors
+}
+
+/** 一個技能類別：中英文標籤 + 1～12 個技術名稱 */
+function checkSkillGroup(errors: string[], at: string, s: Obj | undefined) {
+  checkLocalized(errors, `${at}.label`, s?.label, { zh: 20, en: 40 })
+  const items = s?.items
+  if (!Array.isArray(items) || items.length === 0) {
+    errors.push(`${at}.items：至少 1 個`)
+    return
+  }
+  if (items.length > 12) errors.push(`${at}.items：最多 12 個（目前 ${items.length} 個）`)
+  items.forEach((item: unknown, j: number) => checkSkillItem(errors, `${at}.items[${j}]`, item))
+}
+
+/** 一個技術名稱：中英相同時寫字串，不同時寫 { zh, en }；每個語系各 ≤ 30 字元 */
+function checkSkillItem(errors: string[], at: string, item: unknown) {
+  if (item && typeof item === "object") {
+    checkLocalized(errors, at, item, { zh: 30, en: 30 })
+    return
+  }
+  if (typeof item !== "string") errors.push(`${at}：必須是文字或 zh／en`)
+  else if (item === "") errors.push(`${at}：不可空白`)
+  else if (len(item) > 30) errors.push(`${at}：最多 30 字元（目前 ${len(item)}）`)
 }
 
 /** 檢查年月欄位，不合法時加一則錯誤 */
@@ -331,9 +381,9 @@ export function validateResume(data: unknown): string[] {
   const r = data as Obj
   const errors: string[] = []
 
-  if (!Number.isInteger(r.years) || (r.years as number) < 0)
-    errors.push(`${file} years：必須是 0 以上的整數`)
-  checkLocalized(errors, `${file} title`, r.title, { zh: 30, en: 60 })
+  // 006 的總年資、期望職位已移除（specs/003-about research R18）
+  for (const key of ["years", "title"])
+    if (key in r) errors.push(`${file} ${key}：已移除，請刪除這個欄位`)
 
   if (!Array.isArray(r.work) || r.work.length === 0) errors.push(`${file} work：至少 1 筆`)
   else (r.work as Obj[]).forEach((w, i) => checkWork(errors, `${file} work[${i}]`, w))

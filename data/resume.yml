@@ -1,10 +1,6 @@
-# 經歷頁（006）與關於我（003，只用 writing）的資料，格式見 specs/006-resume/data-model.md。
+# 關於我（003）的工作經歷、寫作、社群志工、證照，格式見 specs/003-about/data-model.md。
 # 也是 001「最後更新日期」的來源之一。年月一律寫成 "YYYY-MM"（加引號）。
-# 待 Hannah 提供：years、title、work、certifications、volunteer 目前是佔位內容
-years: 0
-title:
-  zh: 前端工程師
-  en: Frontend Engineer
+# 待 Hannah 提供：work、certifications、volunteer 目前是佔位內容
 # 工作經歷：沒有 end 代表目前在職；每筆 2～5 點成果，不寫內部系統名稱、架構細節或數據（憲章 VII）
 work:
   - company:

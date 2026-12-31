@@ -1,5 +1,7 @@
 # 驗證指南：006 經歷
 
+> **已被 003 取代（2026-12-30）**，見 [006 spec](spec.md) 開頭說明。
+
 證明經歷頁做完、可以上線的步驟。介面細節見 [contracts/ui-contract.md](contracts/ui-contract.md)，資料格式見 [data-model.md](data-model.md)。
 
 ## 前置條件

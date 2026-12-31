@@ -25,7 +25,7 @@
 | `text` | Localized | ✔ | 只寫內容本身，例如書名「原子習慣」；前綴（「讀《…》」）由 locales 加上。中文 ≤ 20 字、英文 ≤ 48 字元（泡泡最多兩行） |
 | `updatedAt` | string | ✔ | `YYYY-MM-DD`，必須是合法日期 |
 
-### 選取規則（`pickNowItems`，FR-6、FR-6a；003 FR-2 共用）
+### 選取規則（`pickNowItems`，FR-6、FR-6a）
 
 1. 依 `type` 分組，每組取 `updatedAt` 最新的一筆；日期相同時取檔案中較前面的那筆。
 2. 依 `reading → travel → learning` 排序；沒有資料的類別跳過。
@@ -47,16 +47,27 @@
 
 ## Service（`data/services.yml`）
 
-檔案內容是 `Service[]`，顯示順序 = 檔案順序（002-AC6）。首頁與 003 共用。
+檔案內容是 `Service[]`，顯示順序 = 檔案順序（002-AC6）。首頁與 003 共用；卡片用 `title`、`description`、`icon`，服務視窗再加上 `details`、`proofs`（FR-15a）。
 
 | 欄位 | 型別 | 必填 | 規則 |
 |---|---|---|---|
 | `id` | string | ✔ | 小寫英文與 `-`，不可重複；用在 `email_click.topic`，中英文相同 |
 | `title` | Localized | ✔ | 卡片名稱；mailto 主旨用目前語系的值 |
-| `description` | Localized | ✔ | 一句說明 |
+| `description` | Localized | ✔ | 一句說明；卡片與視窗共用 |
+| `details` | `Localized[]` | ✔ | **新增**。視窗的「服務內容」，2～5 點；每點中文 ≤ 60 字、英文 ≤ 150 字元 |
+| `proofs` | `Proof[]` | | **新增**。視窗的「經驗與實績」，0～5 點；沒有這個欄位等於 0 點 |
 | `icon` | `'mentoring' \| 'career' \| 'speaking' \| 'web' \| 'study-group' \| 'collab'` | ✔ | 對應 `public/icons/services.svg` 裡的 `<symbol id>` |
 | `action` | `'mailto' \| 'url'` | ✔ | |
 | `url` | string | `action: url` 時必填 | `https://` 開頭；`action: mailto` 時不可填 |
+
+**Proof**：
+
+| 欄位 | 型別 | 必填 | 規則 |
+|---|---|---|---|
+| `text` | Localized | ✔ | 例如「2022 年起擔任六角學院專題教練，帶過 40 多位學生」。中文 ≤ 60 字、英文 ≤ 150 字元 |
+| `url` | string | | `https://` 開頭；有值時文字變成連結（新分頁） |
+
+`proofs` 是手寫的精選實績，不自動從 `talks.yml`、`resume.yml` 帶入；同一件事可以同時出現在關於我的經歷和這裡。
 
 ### 上線資料
 
@@ -68,7 +79,7 @@
 | 4 | `web-development` | 網站接案 | Web Development | web | mailto |
 | 5 | `collaboration` | 各種有趣的合作 | Fun Collaborations | collab | mailto |
 
-英文 `title`、`description` 是草稿，上線前由 Hannah 確認。
+英文 `title`、`description` 是草稿，上線前由 Hannah 確認。`details`、`proofs` 待 Hannah 提供，在那之前用佔位內容（每張 2 點 details、1 點 proof）。
 
 ## TravelPlace（`data/travel.yml`）
 
@@ -120,7 +131,7 @@
 
 | 鍵 | 用途 |
 |---|---|
-| `home.intro.resume`、`home.intro.contact` | 「Resume →」「聯絡 →」 |
+| `home.intro.about`、`home.intro.contact` | 「關於我 →」「聯絡 →」（`home.intro.resume` 2026-12-30 刪除） |
 | `home.avatarAlt` | 大頭照替代文字（帶入姓名） |
 | `now.reading`、`now.travel`、`now.learning` | 泡泡文案（見上） |
 | `now.label` | 泡泡的 `aria-label`（「最近在做的事」） |
@@ -128,3 +139,6 @@
 | `post.external` | 「外部」標示（004 共用） |
 | `home.services.title`、`home.services.contact` | 「提供的服務」「聊聊合作 →」 |
 | `common.newTab` | 「（在新分頁開啟）」螢幕閱讀器文字 |
+| `services.dialog.details`、`services.dialog.proofs` | 視窗小標「服務內容」「經驗與實績」／「What's included」「Experience」 |
+| `services.dialog.email`、`services.dialog.form` | 聯絡按鈕「寫信給我」「填表預約」／「Email me」「Book a call」 |
+| `services.dialog.close` | 關閉按鈕的 `aria-label`「關閉」／「Close」 |

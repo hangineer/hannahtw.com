@@ -36,7 +36,7 @@
 
 ### Cookie 同意橫幅
 - FR-3：自製元件 `CookieConsent.vue`，首次造訪時出現在畫面底部。
-  - 所有頁面都會出現，包括 404、`/privacy`、`/resume`（列印時隱藏，FR-6a）。
+  - 所有頁面都會出現，包括 404、`/privacy`（列印時隱藏，FR-6a）。
   - 是一般的頁面區塊，不是對話框：不鎖焦點、不擋住頁面操作。
   - 顯示時頁面底部留出與橫幅同高的空間，捲到最底時頁尾不被蓋住。
   - 文字放 `locales/*.json`、跟著頁面語系；內容說明：用 PostHog 分析、接受後才使用 Cookie、拒絕不影響瀏覽，並附隱私權聲明連結。
@@ -44,7 +44,7 @@
 - FR-5：選擇存在 `localStorage`（鍵 `hannahtw:consent`，值 `granted`／`denied`，不記錄時間、不會過期）；之後不再出現，直到在「Cookie 設定」（FR-6）改變或清除瀏覽器資料；已選擇的訪客在任何時候（包含頁面載入過程中）都不會看到橫幅。橫幅的「接受」「拒絕」分別呼叫 `useConsent().grant()`、`deny()` 寫入，不自己讀寫這個鍵（007 contracts §2）。
 - FR-5a：`localStorage` 無法使用（例如瀏覽器封鎖儲存）時，選擇只在記憶體中有效（站內換頁仍保留）；重新整理或重新開啟網站後橫幅再出現，PostHog 照「未選擇」處理（無 Cookie）。
 - FR-6：頁尾「Cookie 設定」可重新開啟橫幅並改變選擇。
-- FR-6a：橫幅加上 `data-print-hide` 屬性，列印時隱藏（006 FR-6 的列印樣式會處理）。
+- FR-6a：橫幅加上 `data-print-hide` 屬性，列印時隱藏（`base.css` 的全站列印規則處理，見 003 research R17）。
 - FR-7：可只用鍵盤操作。從頁尾「Cookie 設定」打開時焦點移到「接受」；選擇後焦點回到「Cookie 設定」；首次造訪時不搶焦點。
 - FR-7a：同意前（或拒絕後），網站只能在瀏覽器寫入兩項必要設定（`localStorage`）：Cookie 同意選擇、深淺色主題（001 FR-11）。其他 Cookie 與瀏覽器儲存（語系 Cookie、PostHog）一律要同意後才寫入；撤回同意時刪除。Nuxt 路由在 `sessionStorage` 記錄捲動位置的 `vue-router:scroll` 不含個資、只用來回到原本的位置，不在此限。
 - FR-7b：瀏覽器開啟全域隱私控制（`navigator.globalPrivacyControl === true`）且訪客還沒選擇時，視同拒絕：不顯示橫幅、不寫入 `hannahtw:consent`；訪客仍可從頁尾「Cookie 設定」手動接受。
@@ -58,10 +58,11 @@
 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
-| `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
-| `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
+| `email_click` | 點擊頁尾、服務視窗的「寫信給我」或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
+| `service_open` | 點服務卡片、開啟服務視窗（002 FR-13） | `source`（home、about）、`topic`（卡片 `id`） |
+| `career_form_click` | 點擊職涯諮詢視窗的「填表預約」 | `source`（home、about） |
 
-頁尾以外的觸發點（服務卡片、關於我頭部的 `email_click`、`career_form_click`）由 002、003 的驗收標準涵蓋。
+頁尾以外的觸發點（`service_open`、服務視窗與關於我頭部的 `email_click`、`career_form_click`）由 002、003 的驗收標準涵蓋。
 
 - FR-10a：PostHog 載入完成前發生的事件先保留，載入後再送出；PostHog 載入失敗或被擋（例如廣告封鎖擴充功能）時，網站功能照常運作，`track()` 不報錯、不重試。
 - FR-11：首頁跳出率由 PostHog 網站分析計算，不另設事件。

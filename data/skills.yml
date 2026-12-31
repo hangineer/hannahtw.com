@@ -1,6 +1,5 @@
 # 關於我的「技術專長」（specs/003-about/data-model.md「Skill」）
-# 3～6 項，依檔案順序顯示。items 中英相同時寫字串；不同時寫 { zh, en }
-# 待 Hannah 提供：以下為佔位內容
+# 至少 1 項，依檔案順序顯示。items 中英相同時寫字串；不同時寫 { zh, en }
 - label:
     zh: Vue / Nuxt
     en: Vue / Nuxt

@@ -1,6 +1,7 @@
 # 服務卡片（specs/002-home/data-model.md「Service」），首頁與關於我共用
 # 必須剛好 6 筆，顯示順序 = 檔案順序；id 用在分析事件，不要改
 # action: mailto 的主旨用目前語系的 title
+# details（服務內容，2～5 點）、proofs（經驗與實績，0～5 點）：待 Hannah 提供，目前是佔位內容
 
 - id: project-mentoring
   title:
@@ -9,6 +10,15 @@
   description:
     zh: 陪你把個人專題從規劃做到上線
     en: I'll walk with you from planning your side project to shipping it.
+  details:
+    - zh: 佔位：一起釐清專題的目標與範圍
+      en: "Placeholder: clarify your project's goals and scope together"
+    - zh: 佔位：定期檢視進度與程式碼
+      en: "Placeholder: regular progress and code reviews"
+  proofs:
+    - text:
+        zh: 2022 年起擔任六角學院專題教練，帶過 40 多位學生
+        en: Project coach at Hex School since 2022, mentoring 40+ students
   icon: mentoring
   action: mailto
 - id: career-consulting
@@ -16,8 +26,17 @@
     zh: 職涯諮詢/履歷健檢
     en: Career & Resume Review
   description:
-    zh: 初次提供 30 分鐘的免費諮詢，歡迎填表預約
+    zh: 初次提供 20 分鐘的免費諮詢，歡迎填表預約
     en: Offer a free 30-minute consultation for first-time clients. Please fill out the form to schedule.
+  details:
+    - zh: 佔位：履歷與作品集健檢
+      en: "Placeholder: resume and portfolio review"
+    - zh: 佔位：轉職方向與面試準備
+      en: "Placeholder: career change direction and interview prep"
+  proofs:
+    - text:
+        zh: 從兒童美語老師轉職成軟體工程師
+        en: Switched careers from children's English teacher to software engineer
   icon: career
   action: url
   url: https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform
@@ -28,6 +47,16 @@
   description:
     zh: 技術分享、研討會議程主持，中英文皆可
     en: Tech talks and conference hosting, in Mandarin or English.
+  details:
+    - zh: 佔位：技術分享與讀書會講者
+      en: "Placeholder: tech talks and study group sessions"
+    - zh: 佔位：研討會議程主持（中文、英文）
+      en: "Placeholder: conference session hosting in Mandarin or English"
+  proofs:
+    - text:
+        zh: COSCUP 議程主持（中文、英文）
+        en: Session host at COSCUP (Mandarin and English)
+      url: https://coscup.org/
   icon: speaking
   action: mailto
 - id: web-development
@@ -37,6 +66,15 @@
   description:
     zh: 客製化網站開發
     en: Custom website development.
+  details:
+    - zh: 佔位：需求訪談與規劃
+      en: "Placeholder: requirements interview and planning"
+    - zh: 佔位：網站開發與上線
+      en: "Placeholder: development and launch"
+  proofs:
+    - text:
+        zh: 佔位：實績待補
+        en: "Placeholder: to be added"
   icon: web
   action: mailto
 - id: collaboration
@@ -46,5 +84,14 @@
   description:
     zh: 有想法就來聊聊
     en: Got an idea? Let's talk.
+  details:
+    - zh: 佔位：社群活動與合作企劃
+      en: "Placeholder: community events and collaborations"
+    - zh: 佔位：其他有趣的想法
+      en: "Placeholder: any other fun ideas"
+  proofs:
+    - text:
+        zh: VueConf 行銷組長、The MentorShip 曼陀號網頁開發
+        en: Marketing lead at VueConf, web developer at The MentorShip
   icon: collab
   action: mailto

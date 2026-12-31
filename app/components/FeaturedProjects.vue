@@ -1,9 +1,5 @@
 <template>
-  <section
-    v-if="projects.length"
-    aria-labelledby="projects-title"
-    class="mx-auto max-w-5xl px-4 py-12"
-  >
+  <section aria-labelledby="projects-title" class="mx-auto max-w-5xl px-4 py-12">
     <div class="flex items-baseline justify-between gap-4">
       <h2 id="projects-title" class="text-h2 leading-heading font-bold tracking-heading">
         {{ t("about.projects.title") }}

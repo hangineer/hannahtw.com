@@ -2,7 +2,7 @@
 
 ## 1. 網址與 head
 
-- 中文無前綴、英文 `/en` 前綴；同一頁兩個語系只差前綴（`/resume` ↔ `/en/resume`、`/blog/<slug>` ↔ `/en/blog/<slug>`）。
+- 中文無前綴、英文 `/en` 前綴；同一頁兩個語系只差前綴（`/about` ↔ `/en/about`、`/blog/<slug>` ↔ `/en/blog/<slug>`）。
 - 每頁（404 除外）輸出：`<html lang="zh-TW|en">`、兩個語系的 `<link rel="alternate" hreflang>`、`hreflang="x-default"`（指向中文）、`<link rel="canonical">`，皆為 `https://hannahtw.com` 開頭的完整網址（001 contracts §1）。
 - 例外：`/blog/page/N` 在另一語系沒有第 N 頁時，另一語系的 hreflang 指向該語系的 `/blog`（research R6）。
 
@@ -21,12 +21,12 @@ useConsent(): {
 
 008 的橫幅「接受」呼叫 `grant()`、「拒絕」呼叫 `deny()`，不自己讀寫 `hannahtw:consent`；PostHog 依 `consent` 切換（008 contracts §3、§4）。
 
-## 3. 語系選單（LocaleSwitcher，001 已有）
+## 3. 語系開關（LocaleSwitcher）
 
-- 用 Reka UI DropdownMenu，可只用鍵盤開啟、選擇、按 Esc 關閉（憲章 II）。
-- 觸發按鈕顯示「中」或「EN」，`aria-label` 為「切換語系」（`nav.language`）。
-- 每個選項都有對應語系的 `lang` 屬性（`zh-TW`／`en`），讓螢幕報讀器用正確的語言念。
-- 選項連到另一語系的同一頁（或 §1 的例外頁）；點選時，若 `consent === "granted"` 寫入語系 Cookie。
+- 外觀像開關：圓角膠囊裡並排「中」「EN」兩格，目前語系那格用 accent 底色亮起；顏色只用 tokens。
+- 整個開關是一個連結（`<a>`），點一下就到另一語系的同一頁（或 §1 的例外頁）；可用 Tab 聚焦、Enter 切換（憲章 II）。
+- 連結名稱是畫面上的「中」「EN」加上 sr-only 的 `nav.language`（「切換到 English」／「Switch to 中文」），不用 `aria-label`，讓名稱包含看得到的文字（WCAG 2.5.3）。連結加 `hreflang`（`zh-TW`／`en`）。
+- 點選時，若 `consent === "granted"` 寫入語系 Cookie（FR-7）。
 
 ## 4. 根路徑跳轉
 

@@ -9,10 +9,9 @@
     "about": "About",
     "blog": "Blog",
     "projects": "Projects",
-    "resume": "Resume",
     "menu": "Open menu",
     "close": "Close menu",
-    "language": "{current}, change language",
+    "language": "Switch to {target}",
     "travel": "Travel"
   },
   "theme": {
@@ -40,7 +39,7 @@
   },
   "home": {
     "intro": {
-      "resume": "Resume →",
+      "about": "About →",
       "contact": "Contact →"
     },
     "avatarAlt": "{name}",
@@ -69,9 +68,6 @@
     "intro": {
       "email": "Email"
     },
-    "now": {
-      "title": "What I'm up to"
-    },
     "skills": {
       "title": "Skills"
     },
@@ -87,7 +83,17 @@
     },
     "services": {
       "title": "Things we can talk about",
-      "subtitle": "Feel free to write to me about any of these. Click a card to send me an email."
+      "subtitle": "Click a card for details. Feel free to reach out!"
+    },
+    "work": {
+      "title": "Work experience",
+      "present": "Present"
+    },
+    "community": {
+      "title": "Community & certifications",
+      "volunteer": "Community",
+      "certifications": "Certifications",
+      "verify": "Verify"
     }
   },
   "travel": {
@@ -153,22 +159,6 @@
     "prev": "Previous",
     "next": "Next"
   },
-  "resume": {
-    "title": "Resume",
-    "description": "My work experience, writing, talks, certifications and volunteering.",
-    "years": "{n} year of experience | {n} years of experience",
-    "present": "Present",
-    "work": {
-      "title": "Work experience"
-    },
-    "certifications": {
-      "title": "Certifications",
-      "verify": "Verify"
-    },
-    "volunteer": {
-      "title": "Volunteering"
-    }
-  },
   "consent": {
     "label": "Cookie consent",
     "message": "This site uses PostHog to understand how it is used. Cookies are only set if you accept; if you decline, the site works the same and visits are counted without cookies.",
@@ -177,5 +167,14 @@
   },
   "privacy": {
     "updatedAt": "Last updated: {date}"
+  },
+  "services": {
+    "dialog": {
+      "details": "What's included",
+      "proofs": "Experience",
+      "email": "Email me",
+      "form": "Book a call",
+      "close": "Close"
+    }
   }
 }

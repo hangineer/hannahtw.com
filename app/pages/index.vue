@@ -2,7 +2,7 @@
   <div>
     <HomeIntro :items="nowItems" />
     <LatestPosts :posts="posts" />
-    <ServicesSection source="home" />
+    <LazyServicesSection hydrate-on-visible source="home" />
   </div>
 </template>
 

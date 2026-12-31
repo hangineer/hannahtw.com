@@ -7,14 +7,21 @@ import { resolve } from "node:path"
 import { addPlugin, defineNuxtModule, extendPages } from "@nuxt/kit"
 
 export const E2E_VARIANTS = {
-  home: ["now-single", "now-empty", "posts-empty", "posts-two"],
-  about: [
-    "now-no-learning",
+  home: [
+    "now-single",
     "now-empty",
+    "posts-empty",
+    "posts-two",
+    "services-no-proofs",
+    "services-long",
+  ],
+  about: [
     "projects-two",
     "projects-empty",
     "writing-empty",
     "talks-empty",
+    "community-volunteer-only",
+    "community-empty",
   ],
   travel: ["empty", "multi"],
   projects: ["empty"],

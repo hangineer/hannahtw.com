@@ -190,19 +190,6 @@ description: "Task list for 001 全站框架"
 - 測試 → composables → 元件 → 放進 layout
 - 標 [P] 的任務檔案不同，可平行
 
-## Parallel Example
-
-```text
-# Setup：T001～T003 依序完成後，下列可同時進行
-T004 字型 · T005 ESLint · T006 wrangler · T007 Vitest · T008 Playwright · T009 Lighthouse · T010 CI
-
-# Foundational：T011、T012、T014～T018 可同時進行；T013 在 T012 之後；T019 → T020
-
-# US1：先同時寫 T021、T022、T023；再同時做 T024～T027；最後 T028
-# US2：先同時寫 T029～T032；再 T033 → T034 → T035 → T036
-# US3：先同時寫 T037、T038；T039、T040 可同時；最後 T041
-```
-
 ## Implementation Strategy
 
 ### MVP First（只做 US1）

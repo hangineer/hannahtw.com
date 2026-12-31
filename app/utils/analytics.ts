@@ -65,7 +65,7 @@ export function posthogOptions({ host }: { host: string }) {
 /**
  * 撤回同意時刪除 PostHog 的 Cookie（ph_、__ph_ 開頭）與 sessionStorage 的 ph_ 鍵（data-model StoragePolicy）
  * 瀏覽器封鎖儲存時，讀寫會丟 SecurityError；這時本來就沒有東西可刪（spec FR-10a）
-*/
+ */
 export function clearPostHogStorage() {
   const EXPIRED = "expires=Thu, 01 Jan 1970 00:00:00 GMT"
   try {

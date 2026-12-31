@@ -1,5 +1,7 @@
 # 實作計畫：006 經歷
 
+> **已被 003 取代（2026-12-30）**，見 [006 spec](spec.md) 開頭說明。
+
 **Branch**: `006-resume` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 **Input**：`specs/006-resume/spec.md`

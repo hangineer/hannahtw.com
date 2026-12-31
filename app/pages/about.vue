@@ -36,9 +36,6 @@
                 >{{ t("about.intro.email") }}</a
               >
             </li>
-            <li>
-              <NuxtLinkLocale to="/resume">{{ t("home.intro.resume") }}</NuxtLinkLocale>
-            </li>
           </ul>
         </div>
       </div>
@@ -53,9 +50,57 @@
       />
     </section>
 
-    <NowList :items="nowItems" />
+    <!-- 工作經歷：時間軸（FR-2、FR-2a、contracts §3） -->
+    <section id="experience" aria-labelledby="work-title" class="mx-auto max-w-5xl px-4 py-12">
+      <h2 id="work-title" class="text-h2 leading-heading font-bold tracking-heading">
+        {{ t("about.work.title") }}
+      </h2>
+      <ol data-testid="work-list" class="mt-6">
+        <li
+          v-for="(w, i) in work"
+          :key="i"
+          data-testid="work-item"
+          :data-current="w.end ? undefined : 'true'"
+          class="group grid grid-cols-[1.75rem_minmax(0,1fr)] pb-8 last:pb-0 md:grid-cols-[11rem_2rem_minmax(0,1fr)]"
+        >
+          <h3
+            class="col-start-2 row-start-1 text-h3 leading-heading font-bold text-text md:col-start-3"
+          >
+            {{ pick(w.role) }}<span aria-hidden="true"> · </span>{{ pick(w.company) }}
+          </h3>
+          <p
+            class="col-start-2 row-start-2 font-mono text-small text-text-muted md:col-start-1 md:row-start-1 md:pt-1 md:pr-4 md:text-right"
+          >
+            <time :datetime="w.start">{{ formatYearMonth(w.start, lang) }}</time>
+            –
+            <time v-if="w.end" :datetime="w.end">{{ formatYearMonth(w.end, lang) }}</time>
+            <template v-else>{{ t("about.work.present") }}</template>
+          </p>
+          <ul
+            class="col-start-2 row-start-3 mt-2 list-disc space-y-1 pl-5 text-text-secondary md:col-start-3 md:row-start-2"
+          >
+            <li v-for="(h, j) in w.highlights" :key="j">{{ pick(h) }}</li>
+          </ul>
+          <span
+            aria-hidden="true"
+            class="relative col-start-1 row-span-3 row-start-1 md:col-start-2 md:row-span-2"
+          >
+            <!-- 直線：最後一筆不畫 -->
+            <span
+              data-timeline-line
+              class="absolute top-2 -bottom-10 left-1.75 border-l-2 border-border group-last:hidden md:left-3.75"
+            />
+            <!-- 圓點 -->
+            <span
+              class="absolute top-1.5 left-0 size-4 rounded-full bg-bg md:left-2"
+              :class="w.end ? 'border-2 border-border' : 'border-8 border-accent'"
+            />
+          </span>
+        </li>
+      </ol>
+    </section>
 
-    <section aria-labelledby="skills-title" class="mx-auto max-w-5xl px-4 py-12">
+    <section id="skills" aria-labelledby="skills-title" class="mx-auto max-w-5xl px-4 py-12">
       <h2 id="skills-title" class="text-h2 leading-heading font-bold tracking-heading">
         {{ t("about.skills.title") }}
       </h2>
@@ -67,11 +112,100 @@
       </ul>
     </section>
 
-    <LazyFeaturedProjects hydrate-never :projects="projects" :linked-tags="linkedTags" />
-    <WritingList :items="writing" />
-    <TalkList :items="talks" />
-    <LatestPosts :posts="posts" />
-    <ServicesSection
+    <LazyFeaturedProjects
+      id="projects"
+      hydrate-never
+      :projects="projects"
+      :linked-tags="linkedTags"
+    />
+    <section id="talks" aria-labelledby="talks-title" class="mx-auto max-w-5xl px-4 py-12">
+      <h2 id="talks-title" class="text-h2 leading-heading font-bold tracking-heading">
+        {{ t("about.talks.title") }}
+      </h2>
+      <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary">
+        <li v-for="(talk, i) in talks" :key="i">
+          <time :datetime="talk.date" class="font-mono text-small text-text-muted">{{
+            talkDate(talk.date)
+          }}</time>
+          {{ pick(talk.event) }}{{ colon }}{{ pick(talk.title)
+          }}<template v-if="talk.links?.length"
+            >{{ open
+            }}<template v-for="(link, j) in talk.links" :key="j"
+              ><template v-if="j > 0">{{ sep }}</template
+              ><ExternalLink :href="link.url" class="underline underline-offset-4"
+                >{{ pick(link.label)
+                }}<span class="sr-only">{{ t("common.newTab") }}</span></ExternalLink
+              ></template
+            >{{ close }}</template
+          >
+        </li>
+      </ul>
+    </section>
+
+    <section id="writing" aria-labelledby="writing-title" class="mx-auto max-w-5xl px-4 py-12">
+      <h2 id="writing-title" class="text-h2 leading-heading font-bold tracking-heading">
+        {{ t("about.writing.title") }}
+      </h2>
+      <ul class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary">
+        <li v-for="(w, i) in writing" :key="i">
+          {{ w.year }}{{ colon
+          }}<ExternalLink :href="w.url" class="underline underline-offset-4"
+            >{{ pick(w.title) }}<span class="sr-only">{{ t("common.newTab") }}</span></ExternalLink
+          ><template v-if="w.note">{{ comma }}{{ pick(w.note) }}</template>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 社群與證照：標題固定，志工、證照各自有資料才輸出小標與清單（FR-7b、contracts §6a） -->
+    <section id="community" aria-labelledby="community-title" class="mx-auto max-w-5xl px-4 py-12">
+      <h2 id="community-title" class="text-h2 leading-heading font-bold tracking-heading">
+        {{ t("about.community.title") }}
+      </h2>
+
+      <template v-if="volunteer.length">
+        <h3 class="mt-6 text-h3 leading-heading font-bold text-text">
+          {{ t("about.community.volunteer") }}
+        </h3>
+        <ul
+          data-testid="volunteer-list"
+          class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary"
+        >
+          <li v-for="(v, i) in volunteer" :key="i">
+            {{ pick(v.name) }}<span aria-hidden="true"> · </span>{{ pick(v.role) }}{{ open
+            }}{{ formatVolunteerYears(v.years, lang) }}{{ close }}
+            <p v-if="v.note" class="mt-1">{{ pick(v.note) }}</p>
+          </li>
+        </ul>
+      </template>
+
+      <template v-if="certifications.length">
+        <h3 class="mt-8 text-h3 leading-heading font-bold text-text">
+          {{ t("about.community.certifications") }}
+        </h3>
+        <ul
+          data-testid="certification-list"
+          class="mt-4 max-w-3xl list-disc space-y-2 pl-5 text-text-secondary"
+        >
+          <li v-for="(c, i) in certifications" :key="i">
+            {{ pick(c.name) }}<span aria-hidden="true"> · </span>{{ pick(c.issuer) }}{{ open
+            }}<time :datetime="c.date" class="font-mono text-small text-text-muted">{{
+              formatYearMonth(c.date, lang)
+            }}</time
+            >{{ close
+            }}<template v-if="c.url"
+              >{{ " "
+              }}<ExternalLink :href="c.url" class="underline underline-offset-4"
+                >{{ t("about.community.verify")
+                }}<span class="sr-only">{{ t("common.newTab") }}</span></ExternalLink
+              ></template
+            >
+          </li>
+        </ul>
+      </template>
+    </section>
+    <LazyServicesSection
+      id="services"
+      hydrate-on-visible
       source="about"
       title-key="about.services.title"
       subtitle-key="about.services.subtitle"
@@ -82,13 +216,13 @@
 
 <script setup lang="ts">
 // 規格見 specs/003-about/spec.md
+import resume from "#resume"
+
 definePageMeta({
   contentSources: [
     "content/{locale}/about.md",
-    "content/{locale}/blog/",
     "content/{locale}/projects/",
     "data/profile.yml",
-    "data/now.yml",
     "data/skills.yml",
     "data/resume.yml",
     "data/talks.yml",
@@ -118,8 +252,16 @@ const { skills, text } = useSkills()
 const colon = lang === "en" ? ": " : "："
 const sep = lang === "en" ? ", " : "、"
 
-const nowItems = pickNowItems(useNow().items)
-const { posts } = await useLatestPosts()
+const work = sortWork(resume.work)
+const volunteer = sortVolunteer(resume.volunteer ?? [])
+const certifications = sortCertifications(resume.certifications ?? [])
+const open = lang === "en" ? " (" : "（"
+const close = lang === "en" ? ")" : "）"
+const comma = lang === "en" ? ", " : "，"
+// 演講日期格式和頁尾「最後更新」相同（中文 2026/06/29、英文 Jun 29, 2026）；
+// YYYY-MM-DD 會被當成 UTC 午夜，換成台北時間仍是同一天
+const talkDate = (date: string) => formatLastUpdated(new Date(date), lang)
+
 // linkedTags：作品的技術標籤有文章時連到文章列表（005 FR-9）
 const { projects, linkedTags } = await useFeaturedProjects()
 const { items: writing } = useWriting()

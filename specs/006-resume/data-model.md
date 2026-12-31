@@ -1,5 +1,7 @@
 # 資料模型：006 經歷
 
+> **已被 003 取代（2026-12-30）**，見 [006 spec](spec.md) 開頭說明。
+
 所有欄位都在 `data/resume.yml`，由 site-data 模組的 `validateResume()` 在建置時檢查（research R1）。任何錯誤都讓建置失敗，訊息格式同 003，例如：
 
 - `data/resume.yml work[1].start：2023-13 不是有效的 YYYY-MM`

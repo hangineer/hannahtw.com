@@ -161,16 +161,6 @@ description: "Task list for 005 作品集"
 - US2 的上一個／下一個只依賴 Phase 2 的 `useProjectIndex`，但 `005-AC6` 要從列表點進詳細頁，所以 US2 的測試要等 US1 完成才會全部通過。
 - 同一檔的任務依序：`nuxt.config.ts`（T002 → T021）、`modules/content-validate.ts`（T007 → T010）、`tests/e2e/005-projects.spec.ts`（T012 → T013 → T020）、`app/utils/blog.ts`（T002 → T005）。
 
-### Parallel Opportunities
-
-```text
-Phase 1：T001、T002 同時
-Phase 2：T003、T004、T006、T008、T009 同時 → T005、T007 → T010 → T011
-US1：T012、T013 → T014、T015、T018 同時 → T016 → T017 → T019
-US2：T020 → T021 → T022 → T023 → T024
-Polish：T025、T026、T029 同時
-```
-
 ## Implementation Strategy
 
 1. **MVP**：Phase 1、2 加上 US1。作品列表可以使用，詳細頁仍是暫時頁。

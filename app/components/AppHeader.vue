@@ -10,7 +10,7 @@
 
     <div class="flex items-center gap-2">
       <div class="hidden items-center gap-2 md:flex">
-        <LazyLocaleSwitcher hydrate-on-interaction />
+        <LocaleSwitcher />
         <ThemeToggle />
       </div>
       <div class="md:hidden">

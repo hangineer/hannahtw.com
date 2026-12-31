@@ -15,10 +15,15 @@
 - Q: 「職涯諮詢」卡片連到哪個申請表單？ → A: Google 表單 `https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform`。
 - Q: `data/*.yml` 的文字內容，英文版從哪裡來？ → A: 同一個 yml 內每個文字欄位分 `zh`／`en`；服務卡片加固定 `id`，事件 `topic` 用 `id`；mailto 主旨用目前語系的卡片名稱。
 
+### Session 2026-12-30
+- Q: 經歷頁併入關於我之後，首頁的「Resume →」連到哪？ → A: 改成「關於我 →」連到 `/about`。
+- Q: 服務卡片點下去做什麼？ → A: 開啟服務視窗，顯示這項服務的細節和證明；聯絡（寫信或填表）移到視窗底部的按鈕。
+- Q: 視窗用什麼形式？ → A: 桌機置中的對話框，手機從底部滑上來的抽屜；同一個 Reka UI Dialog，只換樣式。
+
 ## 使用者故事
 - 身為讀者，我想一打開網站就看到最新文章，以便決定要不要讀下去。
 - 身為社群朋友，我想看到 Hannah 最近在做什麼，以便找到聊天話題。
-- 身為想合作的人，我想知道可以找 Hannah 做哪些事，並直接寫信給她。
+- 身為想合作的人，我想知道可以找 Hannah 做哪些事、她在這件事上有什麼經驗，再直接寫信給她。
 
 ## 頁面結構（由上而下）
 1. 導覽列（見 001）
@@ -31,7 +36,7 @@
 
 ### 自我介紹（F01）
 - FR-1：大頭照 + 一句第一人稱的介紹（H1）+ 一段補充說明。
-- FR-2：下方兩個文字連結：「Resume →」連到 `/resume`；「聯絡 →」平滑捲動到頁尾 `#contact`。
+- FR-2：下方兩個文字連結：「關於我 →」連到 `/about`；「聯絡 →」平滑捲動到頁尾 `#contact`。
 - FR-3：不放數字亮點、不放醒目的推銷按鈕。
 
 ### 狀態泡泡（F13）
@@ -46,40 +51,53 @@
 - FR-9：顯示目前語系最新的文章，最多 3 篇：標題、日期、標籤；右上角「看全部文章 →」連到 `/blog`。不足 3 篇時有幾篇顯示幾篇；0 篇時整個區塊（含標題與「看全部文章」）不輸出。
 
 ### 提供的服務（F09）
-- FR-10：服務卡片（ServiceCard 元件），1～9 張，每張有圖示、名稱、一句說明：
+- FR-10：服務卡片（ServiceCard 元件），1～9 張，每張有圖示、名稱、一句說明。點卡片開啟該服務的服務視窗（FR-15），不直接寄信或開表單：
 
-| 名稱 | 說明 | 點擊行為 |
+| 名稱 | 說明 | 視窗底部的聯絡按鈕 |
 |---|---|---|
-| 專題陪跑 | 陪你把個人專題從規劃做到上線 | mailto，主旨「專題陪跑」 |
-| 職涯諮詢/履歷健檢 | 若有興趣可以填寫表單 | 外部申請表單（新分頁）：Google 表單，網址見 `data/services.yml` |
-| 講者與主持 | 技術分享、研討會議程主持，中英文皆可 | mailto，主旨「講者與主持」 |
-| 網站接案 | 客製化網站開發 | mailto，主旨「網站接案」 |
-| 各種有趣的合作 | 有想法就來聊聊 | mailto，主旨「各種有趣的合作」 |
+| 專題陪跑 | 陪你把個人專題從規劃做到上線 | 「寫信給我」：mailto，主旨「專題陪跑」 |
+| 職涯諮詢/履歷健檢 | 初次提供 30 分鐘的免費諮詢，歡迎填表預約 | 「填表預約」：外部申請表單（新分頁），網址見 `data/services.yml` |
+| 講者與主持 | 技術分享、研討會議程主持，中英文皆可 | 「寫信給我」：mailto，主旨「講者與主持」 |
+| 網站接案 | 客製化網站開發 | 「寫信給我」：mailto，主旨「網站接案」 |
+| 各種有趣的合作 | 有想法就來聊聊 | 「寫信給我」：mailto，主旨「各種有趣的合作」 |
 
 - FR-11：桌機一列 3 張，平板 2 欄，手機單欄；張數不是 3 的倍數時，最後一列不補滿。
 - FR-12：區塊標題列右側「聊聊合作 →」捲動到頁尾 `#contact`。
-- FR-13：點擊卡片時送出 `email_click` 事件（`source: "service_card"`, `topic: 卡片 id`，例如 `project-mentoring`，中英文版相同）；職涯諮詢送出 `career_form_click`。
-- FR-14：卡片資料放在 `data/services.yml`，首頁與關於我頁共用。每張卡片有固定的 `id`；名稱與說明分 `zh`／`en`，依目前語系顯示，mailto 主旨也用目前語系的名稱（例如英文版為英文名稱）。
+- FR-13：事件：開啟服務視窗送出 `service_open`（`source: "home"`、`topic: 卡片 id`）；點視窗的「寫信給我」送出 `email_click`（`source: "service_card"`、`topic: 卡片 id`）；點「填表預約」送出 `career_form_click`（`source: "home"`）。`topic` 中英文版相同。
+- FR-14：卡片與視窗的資料都放在 `data/services.yml`，首頁與關於我頁共用。每張卡片有固定的 `id`；文字分 `zh`／`en`，依目前語系顯示，mailto 主旨也用目前語系的名稱。
+
+### 服務視窗（F09）
+- FR-15：服務視窗用 Reka UI 的 Dialog（modal）。寬度 768 px 以上是畫面置中的對話框；未滿 768 px 是從底部滑上來的抽屜，最高為可見畫面高度的 85%（瀏覽器網址列收合或展開時跟著變），內容超過時在視窗內捲動。兩種只差樣式，行為相同。開啟動畫（手機滑入、桌機淡入）200 ms，關閉動畫 150 ms；系統開啟「減少動態效果」時不做動畫。
+- FR-15a：視窗內容由上而下：圖示與名稱（視窗標題）、一句說明、「服務內容」清單（`details`，2～5 點）、「經驗與實績」清單（`proofs`，0～5 點，每點可附連結，新分頁開啟並有「（在新分頁開啟）」螢幕閱讀器文字；0 點時整個小標與清單不輸出）、底部的聯絡按鈕（FR-10 表格），以及右上角的關閉按鈕。標題列與聯絡按鈕固定不動，內容太長時只有中間（說明到經驗與實績）捲動；手機與桌機相同。
+- FR-15b：按 Esc、點關閉按鈕或點視窗外的背景都會關閉；開啟時焦點移進視窗、Tab 只在視窗內循環、背景不能捲動也不能操作（所以視窗開著時不會切換主題或語系）；關閉後焦點回到原本的卡片。點聯絡按鈕後視窗維持開著，不自動關閉。開視窗不改網址也不加瀏覽紀錄，按瀏覽器「上一頁」就是離開頁面。
+- FR-15c：加入服務視窗後，首頁仍符合憲章的 JS 上限（160 KB gzip），由 Lighthouse CI 的 `resource-summary:script:size` 斷言驗證（做法見 research R11）。
 
 ## 驗收標準
-- **002-AC1** Given 375 × 667 px 的手機視窗，When 開啟首頁，Then 大頭照、自我介紹與「經歷」「聯絡」連結都在第一個畫面內，不用捲動。
-- **002-AC2** When 點「經歷」，Then 導向 `/resume`；When 點「聯絡」，Then 捲動到頁尾聯絡區。
+- **002-AC1** Given 375 × 667 px 的手機視窗，When 開啟首頁，Then 大頭照、自我介紹與「關於我」「聯絡」連結都在第一個畫面內，不用捲動。
+- **002-AC2** When 點「關於我」，Then 導向 `/about`；When 點「聯絡」，Then 捲動到頁尾聯絡區。
 - **002-AC3** Given `data/now.yml` 三個類別各有一筆，When 開啟首頁，Then 狀態泡泡先顯示「在讀」，並每 4 秒依「最近去了 → 在學」換下一筆。
 - **002-AC4** Given 系統開啟「減少動態效果」，Then 泡泡停在第一筆不輪播。
 - **002-AC5** When 修改 `data/now.yml` 並重新部署，Then 泡泡內容更新，不需要改元件。
 - **002-AC6** Given 首頁「提供的服務」，Then 卡片張數與順序同 `data/services.yml`。
-- **002-AC7** Given 中文版，When 點「講者與主持」，Then 開啟 `mailto:hanforwork896@gmail.com?subject=講者與主持`（主旨經 URL 編碼）。
-- **002-AC8** When 點「職涯諮詢」，Then 在新分頁開啟 `https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform`，連結有 `rel="noopener"`。
+- **002-AC7** Given 中文版，When 點「講者與主持」卡片，再點視窗的「寫信給我」，Then 開啟 `mailto:hanforwork896@gmail.com?subject=講者與主持`（主旨經 URL 編碼），並送出一次 `email_click`（`source: "service_card"`、`topic: "speaking-hosting"`）。
+- **002-AC8** When 點「職涯諮詢」卡片，再點視窗的「填表預約」，Then 在新分頁開啟 `https://docs.google.com/forms/d/e/1FAIpQLSfW4O1K8rIxh24MvNBNxT382dmlvsJiKY7Hl5BUjE3OYVwvQQ/viewform`，連結有 `rel="noopener"`。
 - **002-AC9** Given 目前語系有 3 篇以上文章，Then 最新文章區塊顯示 3 篇，依日期由新到舊。
 - **002-AC10** Given 目前語系只有 2 篇文章，Then 最新文章區塊顯示這 2 篇；Given 0 篇，Then 首頁沒有最新文章區塊。
 - **002-AC11** Given 「在讀」有兩筆，Then 泡泡只顯示 `updatedAt` 較新的那筆。
-- **002-AC12** Given `data/now.yml` 只有一筆，Then 泡泡固定顯示該筆不輪播；Given 0 筆，Then 不顯示泡泡，漸層框仍在。
-- **002-AC13** Given 英文版 `/en`，When 點「講者與主持」卡片，Then mailto 主旨是 `data/services.yml` 裡該卡片的英文名稱，送出的事件 `topic` 與中文版相同。
+- ~~**002-AC12**~~ 作廢（2026-12-31：近況預期都有資料，不再測 1 筆與 0 筆的情境）。
+- **002-AC13** Given 英文版 `/en`，When 點「講者與主持」卡片，再點視窗的聯絡按鈕，Then mailto 主旨是 `data/services.yml` 裡該卡片的英文名稱，送出的事件 `topic` 與中文版相同。
+- **002-AC14** When 點任一張服務卡片，Then 開啟該服務的視窗，標題是卡片名稱，內容依序是說明、服務內容、經驗與實績、聯絡按鈕，並送出一次 `service_open`（`source: "home"`、`topic: 卡片 id`）；只點卡片不會開啟 mailto 或新分頁。
+- **002-AC15** Given 1280 × 800 視窗，Then 服務視窗左右留白相差不超過 1 px、上下留白相差不超過 1 px；Given 375 × 667 視窗，Then 服務視窗下緣與畫面底部的距離是 0、寬度等於畫面寬度、高度不超過 567 px（85%），內容較長時可在視窗內捲動，捲到任何位置聯絡按鈕都在畫面內。
+- **002-AC16** Given 服務視窗開著，When 按 Esc（或點關閉按鈕、點背景），Then 視窗關閉，焦點回到剛才的卡片；開著時按 Tab，焦點不會離開視窗；開著時捲動滑鼠滾輪，背後的頁面不會捲動。
+- **002-AC17** Given 某張卡片的 `proofs` 是 0 筆，Then 視窗沒有「經驗與實績」小標與清單；Given 有連結的 proof，Then 連結在新分頁開啟並有 `rel="noopener"`。
+- **002-AC18** Given 系統開啟「減少動態效果」，When 開啟服務視窗，Then 視窗直接出現，沒有滑入或淡入動畫（視窗元素的 `transition-duration`、`animation-duration` 為 0）。
 
 ## 不在範圍
 - 精選作品區塊（放在關於我頁與作品集）。
 - 旅行足跡（獨立頁 `/travel`，見 009）。
 - 數字亮點、證照徽章牆。
+- 服務視窗的分享網址（例如 `/#service-web-development` 直接開啟視窗）。
+- 沒有 JS 時的服務視窗：卡片點了沒反應，仍可以用頁尾 Email 聯絡（research R12）。
 
 
 ## 資料
@@ -87,5 +105,5 @@
 
 - `data/profile.yml`：姓名、一句介紹（zh／en）、大頭照
 - `data/now.yml`：最近在做的事（`type`: reading／travel／learning、`text`（zh／en）、`updatedAt`）
-- `data/services.yml`：服務卡片（`id`、`title`（zh／en）、`description`（zh／en）、`icon`、`action`: mailto｜url、`url`）
+- `data/services.yml`：服務卡片與視窗（`id`、`title`、`description`、`details`、`proofs`、`icon`、`action`: mailto｜url、`url`；格式見 data-model）
 - `content/*/blog/`：文章

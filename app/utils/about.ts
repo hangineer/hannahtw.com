@@ -3,7 +3,7 @@ import type { Talk, WritingItem } from "../../modules/site-data"
 // 關於我的「寫作」「內外部演講」排序（specs/003-about/data-model.md）。
 // 都是新的在前；同一年（同一天）維持檔案裡的順序。回傳新陣列，不改動原本的資料。
 
-/** 寫作：依年份由新到舊（006 經歷頁共用） */
+/** 寫作：依年份由新到舊（003 FR-6） */
 export function sortWriting<T extends Pick<WritingItem, "year">>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => b.year - a.year)
 }

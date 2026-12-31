@@ -6,7 +6,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 
 - **決定**：新增本地模組 `modules/site-data.ts`，做法與 001 的 `modules/profile-schema.ts` 相同：建置時讀 `data/now.yml`、`data/services.yml`、`data/travel.yml`、`data/tags.yml`，驗證格式，不符合就建置失敗並指出檔案與欄位；通過後以虛擬模組 `#now`、`#services`、`#travel`、`#tags` 提供給 app。驗證規則見 [data-model.md](data-model.md)。
 - **E2E 資料覆寫**：環境變數 `E2E_FIXTURES=1` 時，`now.yml` 改讀 `tests/fixtures/data/now.yml`（見 R8）。其他資料檔用正式資料，因為 002-AC6～AC8、AC13 驗的就是正式的卡片內容與網址。
-- **理由**：資料量小，建置時打包最簡單；和 001 的 Profile 一致，錯誤訊息也在同一個地方。003 的「最近在做的事」與服務卡片直接共用。
+- **理由**：資料量小，建置時打包最簡單；和 001 的 Profile 一致，錯誤訊息也在同一個地方。003 的服務卡片直接共用。
 - **考慮過**：Nuxt Content 的 data collection（`type: 'data'`）：可以用 schema 驗證，但每次讀取都經過 `queryCollection`，資料量這麼小不值得；而且建置時錯誤訊息不容易指出是哪一筆。
 
 ## R2. 最新文章：Nuxt Content collections
@@ -23,7 +23,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 ## R3. 狀態泡泡（FR-4～8、002-AC3、AC4、AC11、AC12）
 
 - **決定**：
-  - **選取**：純函式 `pickNowItems(items)`（`app/utils/now.ts`）：每個 `type` 取 `updatedAt` 最新一筆（日期相同時取檔案中較前面的那筆），依 `reading → travel → learning` 排序，沒有資料的類別跳過。003 FR-2 共用。
+  - **選取**：純函式 `pickNowItems(items)`（`app/utils/now.ts`）：每個 `type` 取 `updatedAt` 最新一筆（日期相同時取檔案中較前面的那筆），依 `reading → travel → learning` 排序，沒有資料的類別跳過。
   - **呈現**：`StatusBubble.vue` 自己寫（tech-spec 第 6 節：狀態泡泡不用 Reka UI）。靜態 HTML 輸出第一筆；hydration 後以 `setInterval(4000)` 換下一筆。
   - **暫停**：`mouseenter`／`focusin` 暫停，`mouseleave`／`focusout` 繼續。泡泡本身加 `tabindex="0"`，讓鍵盤使用者也能用焦點暫停。
   - **減少動態**：`matchMedia('(prefers-reduced-motion: reduce)')` 成立時不啟動計時器，停在第一筆；設定在瀏覽中改變時也跟著停止／恢復。
@@ -36,7 +36,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
   - **決定（2026-12-15，Hannah）**：維持 spec 現狀（只靠 hover／focus 暫停），接受這個稽核風險；考慮過的「暫停按鈕」「輪播一輪後停住」都不採用。
 - **考慮過**：CSS 動畫輪播（不用 JS）：無法依 hover／focus 暫停後從同一筆繼續，也無法讓 `aria-live` 正確播報。
 
-## R4. 服務卡片（FR-10～14、002-AC6～8、AC13）
+## R4. 服務卡片（FR-10～14、002-AC6～8、AC13；2026-12-30 改為開視窗，見 R10）
 
 - **決定**：
   - `ServiceCard.vue`：整張卡片是一個連結（`<a>`），內含圖示、`<h3>` 名稱、說明。
@@ -71,7 +71,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
   - **佔位圖**：正式照片由 Hannah 之後提供。實作時先放同尺寸（256 × 256，2 倍解析度）的佔位圖，檔名與格式和正式照片相同，換照片時只替換檔案、不改程式或資料。正式照片要先壓縮（AVIF 目標 ≤ 20 KB），換上後重跑 Lighthouse 確認 LCP。
   - 漸層框：`--color-accent` 到 `--color-warm` 的 `conic-gradient`（只用 tokens）。
   - H1 用 Profile.intro（一句第一人稱介紹），補充說明用新欄位 Profile.bio（見 data-model）。
-  - 「Resume →」用 `NuxtLinkLocale` 連到 `/resume`；「聯絡 →」是 `<a href="#contact">`。平滑捲動由 `base.css` 的 `html { scroll-behavior: smooth }` 處理，只在 `prefers-reduced-motion: no-preference` 時開啟。
+  - 「關於我 →」用 `NuxtLinkLocale` 連到 `/about`（R16）；「聯絡 →」是 `<a href="#contact">`。平滑捲動由 `base.css` 的 `html { scroll-behavior: smooth }` 處理，只在 `prefers-reduced-motion: no-preference` 時開啟。
   - 375 × 667 px 第一個畫面的高度預算：導覽列 64 + 泡泡 48 + 大頭照 96 + H1（`--text-display` 32 px × 1.2，最多 3 行）約 116 + 補充說明（16 px × 1.75，最多 4 行）約 112 + 連結 28 + 間距約 120 ≈ 584 px。補充說明在 data-model 限制長度（中文 ≤ 60 字、英文 ≤ 200 字元）。
 - **理由**：002-AC1 的高度是硬限制，要先算好再寫樣式；文字長度靠資料驗證保證。
 - **考慮過**：`@nuxt/image`：不在憲章技術基準，一張大頭照手動準備兩種格式就好。
@@ -88,7 +88,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 - **決定**：002 的第一個實作任務是先騰出空間，再做首頁內容：
   1. `MobileMenu`、`LocaleSwitcher` 改成 `Lazy` 元件，加 `hydrate-on-interaction`（Nuxt 4 的延遲 hydration），Reka UI 的 Dialog、DropdownMenu 與 floating-ui 移出入口 chunk。
   2. 確認 vue-i18n 只打包 runtime（翻譯已預先編譯）。
-  3. 服務卡片、最新文章都只有連結與點擊事件，不需要額外的 client 元件；`StatusBubble` 是首頁唯一有狀態的元件。
+  3. 最新文章只有連結，不需要額外的 client 元件（服務卡片 2026-12-30 改成開視窗，見 R11）；`StatusBubble` 是首頁唯一有狀態的元件。
   4. 每做完一個區塊跑一次 `pnpm lhci`，看 `resource-summary:script:size`。
 - **理由**：不先處理，加上任何首頁內容都會讓 Lighthouse CI 失敗，部署會被擋下。
 - **備案**：如果 1～2 做完仍然超標，`LocaleSwitcher` 改成兩個普通連結（不用 DropdownMenu），這需要改 001 spec 與 tech-spec 第 6 節。
@@ -99,7 +99,7 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
   - **Vitest**：`pickNowItems`（同類多筆、日期相同、缺類別、0 筆）、`countVisited`（台灣不計、重複代碼、HK／MO 各算一個）、`site-data` 驗證函式（每條規則一個案例）、服務卡片 href 產生（中英文主旨編碼）。
   - **Playwright**：每條 002-AC 一個測試，名稱以驗收編號開頭（檔案 `tests/e2e/002-home.spec.ts`）。
     - E2E 建置加 `E2E_FIXTURES=1`：`now.yml` 改讀 `tests/fixtures/data/now.yml`（reading 兩筆、travel、learning 各一筆，涵蓋 AC3、AC11）；`blog_zh`、`blog_en` 的來源改成 `tests/fixtures/content/`（中文 4 篇含 1 篇外部、另有 1 篇 draft；英文 2 篇，涵蓋 AC9、AC10 前半）。
-    - **互相衝突的資料情境**（AC10 的 0 篇、AC12 的 1 筆與 0 筆）沒辦法在同一次建置的首頁同時成立。`E2E_FIXTURES=1` 時，本地模組 `modules/e2e-fixtures.ts` 另外加上 `/__e2e/home/[variant]` 頁面（`now-single`、`now-empty`、`posts-empty`），用**同一組首頁元件**搭配不同的資料渲染。正式建置不會有這些頁面（quickstart 有檢查步驟）。
+    - **互相衝突的資料情境**（AC10 的 0 篇）沒辦法在同一次建置的首頁同時成立。`E2E_FIXTURES=1` 時，本地模組 `modules/e2e-fixtures.ts` 另外加上 `/__e2e/home/[variant]` 頁面（`posts-empty`；`now-single`、`now-empty` 隨 AC12 作廢於 2026-12-31 刪除），用**同一組首頁元件**搭配不同的資料渲染。正式建置不會有這些頁面（quickstart 有檢查步驟）。
     - 輪播時間用 Playwright 的 `page.clock` 快轉，不真的等 4 秒。
     - 減少動態效果用 `page.emulateMedia({ reducedMotion: 'reduce' })`。
     - 分析事件：`useAnalytics().track()` 在送出前一律觸發 `window` 上的 `hannahtw:track` CustomEvent（`detail: { event, props }`），測試監聽這個事件驗證 FR-13 與 AC13。這不會送出任何資料，008 接上 PostHog 後保留。
@@ -121,3 +121,54 @@ Phase 0 的研究結果。每一項都寫「決定、理由、考慮過的其他
 地圖相關套件都只在建置時使用，不進瀏覽器的 bundle。另外補了對應的 `@types/*`。
 
 **地圖實作補充（T062）**：產出檔放在 `node_modules/.cache/hannahtw/travel-map/`（`.nuxt` 會在建置開始時清空）；`E2E_FIXTURES=1` 時改放 `travel-map-e2e/`，避免跑完 E2E 後，開發中的網站顯示測試資料的地圖。以 `nitro.publicAssets` 掛到 `/images/`；座標取整數、南極洲不畫；尺寸以 `#travel-map` 虛擬模組提供給 `<img width height>`。
+
+---
+
+# 2026-12-30：服務視窗與「關於我 →」
+
+## R10. 卡片從連結改成按鈕
+
+- **決定**：`ServiceCard` 改成 `<button type="button" aria-haspopup="dialog">`，emit `open`；`href`、`ExternalLink`、點擊事件從卡片移到視窗的聯絡按鈕。`app/utils/service.ts` 的 `serviceHref()` 與它的單元測試原封不動，改由 ServiceDialog 呼叫。
+- **理由**：卡片的動作從「離開網站」變成「在頁內開視窗」，用按鈕才是正確語意；R4 當初選連結的理由（只有一個動作）已經不成立。
+- **考慮過**：卡片維持連結、用 `@click.prevent` 開視窗。螢幕閱讀器會讀成連結卻不跳頁，右鍵複製也會拿到 mailto，反而誤導。
+
+## R11. 視窗的 JS 怎麼不撐爆首頁預算
+
+- **現況**：憲章 III 首頁 JS ≤ 160 KB gzip；2026-12-28 首頁約 151,430 bytes，剩約 5 KB。Reka UI 的 Dialog 已經在 `LazyMobileMenu` 的延遲 chunk 裡（R7）。
+- **基準（T071，2026-12-30，E2E 建置）**：`/` 155,643 bytes、`/en` 155,643、`/about` 153,576、`/en/about` 153,016；LHCI 斷言上限 163,840，首頁剩約 8 KB。正式資料建置跑 `pnpm lhci` 會在 `/blog/page/2` 拿到 404（正式文章只有 2 篇），所以量測一律用 `E2E_FIXTURES=1 pnpm generate`。
+- **實作後（T088，2026-12-30）**：`/` 153,960 bytes（−1,683）、`/en` 153,960、`/about` 151,925、`/en/about` 151,365；17 個網址的 LHCI 斷言全過。服務區塊改成延遲 hydrate 後，卡片的 `track()`／`serviceHref` 移進延遲載入的視窗，所以首頁反而變小。第一下點卡片就會開視窗（E2E 的 `openServiceDialog` 不等 hydrate 直接點），不需要備案。
+- **決定**：
+  1. 首頁、關於我都用 `<LazyServicesSection hydrate-on-visible>`：卡片在靜態 HTML 裡就有，捲到服務區塊時才下載並 hydrate，同時預先下載視窗 chunk，點擊時資源已就緒。（2026-12-31 由 `hydrate-on-interaction` 改：互動才 hydrate 會讓第一次點擊等兩段網路，開窗太慢。）
+  2. ServicesSection 裡用 `<LazyServiceDialog>`，區塊 hydrate 後（`onMounted`）就渲染（關閉狀態），讓視窗 chunk 在使用者點擊前就下載好；Reka 的 Dialog 程式和手機選單共用同一個 chunk。（2026-12-31 改：原本第一次點擊才渲染。）
+  3. 每做完一步跑 `pnpm lhci`，看 `/`、`/about` 的 `resource-summary:script:size`。
+- **理由**：初始載入的 JS 應該幾乎不變（服務卡片原本就沒有 client 狀態），新增的程式都在使用者互動之後才下載。
+- **備案**：如果 hydrate-on-interaction 在 Safari 上第一下點擊沒有重送，改成 `hydrate-on-visible`（捲到服務區塊時就 hydrate）。
+
+## R12. 沒有 JS 時
+
+- **決定**：接受。卡片是 `<button>`，沒有 JS 時點了沒反應；頁尾 `#contact` 的 Email 不受影響，仍是一般連結，所以還是聯絡得到。
+- **理由**：全站本來就依賴 JS 做語系切換、手機選單；為了無 JS 做每張卡片的 fallback 頁面（例如 `/services/<id>`）超出範圍（spec「不在範圍」已排除分享網址）。
+
+## R13. 手機抽屜與桌機對話框的樣式
+
+- **決定**：同一個 `DialogContent`，用 Tailwind 斷點切換：
+  - < 768 px：`fixed inset-x-0 bottom-0`、上方圓角、`max-h-[85dvh]`，內容區 `overflow-y-auto`；開啟時由下往上滑入。
+  - ≥ 768 px：`fixed` 置中、`max-w-lg`；開啟時淡入。
+  - 動畫用 Reka 的 `data-state="open|closed"` 加 `motion-safe:` 前綴，系統開啟減少動態時不動（FR-15）。
+  - 焦點陷阱、Esc、點背景關閉、關閉後焦點回到卡片、背景不能捲動，都用 Reka Dialog 的預設行為（憲章 II：不自己寫無障礙行為）。
+  - 顏色只用 tokens，背景遮罩沿用 MobileMenu 的 `bg-bg/80`。
+- **考慮過**：手機用 Reka 以外的 drawer 套件（例如 vaul-vue）。多一個套件只為了拖曳關閉，不值得（憲章 VIII）。
+
+## R14. `services.yml` 的新欄位與驗證
+
+- **決定**：`modules/site-data.ts` 的 services 驗證加上 `details`（2～5 點、字數上限）與 `proofs`（0～5 點、`url` 須 `https://`），錯誤訊息格式同既有欄位。正式資料先放佔位內容（每張 2 點 details、1 點 proof），fixture 補一張 `proofs` 0 筆的卡片給 002-AC17。
+- **理由**：沿用 site-data 模式（R1），新增內容不改元件（憲章 VI）。
+
+## R15. 事件
+
+- **決定**：新增 `service_open`（`source`、`topic`），在 ServiceDialog 開啟時送出；`email_click`、`career_form_click` 改在視窗的聯絡按鈕送出，屬性不變。008 的事件表已同步。聯絡按鈕加 `ph-sensitive`（網址含 Email）。
+- **理由**：拆開「看了哪項服務」和「真的聯絡了」，才看得出哪個服務有興趣但沒人聯絡。
+
+## R16. 「Resume →」改「關於我 →」
+
+- **決定**：`HomeIntro.vue` 的連結改成 `NuxtLinkLocale to="/about"`，文案鍵 `home.intro.about`；刪 `home.intro.resume`。文字長度和原本差不多，不影響 R6 的第一個畫面高度預算。

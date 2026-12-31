@@ -1,5 +1,7 @@
 # 006 經歷：UI Contract
 
+> **已被 003 取代（2026-12-30）**，見 [006 spec](../spec.md) 開頭說明。
+
 `/resume` 與 `/en/resume` 輸出的 HTML 結構與列印規則。E2E 測試依這份文件撰寫；資料格式見 [data-model.md](../data-model.md)。
 
 ## 1. 頁面結構

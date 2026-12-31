@@ -21,19 +21,9 @@
 
 @import "tailwindcss";
 
-/* wide：768 px 以上或列印時 */
 /* light：淺色主題或列印時（列印一律用淺色）。只用來切換圖片等內容；顏色靠 tokens 自動切換，不需要這個 */
 @custom-variant light {
   &:where([data-theme="light"] *) {
-    @slot;
-  }
-  @media print {
-    @slot;
-  }
-}
-
-@custom-variant wide {
-  @media (min-width: 768px) {
     @slot;
   }
   @media print {

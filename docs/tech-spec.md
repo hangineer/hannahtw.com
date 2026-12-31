@@ -38,13 +38,13 @@ hannahtw/
 │  ├─ now.yml                        最近在做的事
 │  ├─ services.yml                   服務卡片（首頁與關於我共用）
 │  ├─ tags.yml                       文章標籤與作品技術標籤清單（id 與中英文名稱）
-│  ├─ resume.yml                     年資、期望職位、工作經歷、證照、志工經歷；writing（寫作，關於我與經歷頁共用）
-│  ├─ skills.yml                     關於我的技術專長（3～6 項）
-│  ├─ talks.yml                      內外部演講（關於我與經歷頁共用）
+│  ├─ resume.yml                     關於我的工作經歷、寫作、社群志工、證照
+│  ├─ skills.yml                     關於我的技術專長
+│  ├─ talks.yml                      內外部演講（關於我）
 │  └─ travel.yml                     旅行足跡（代碼、城市、連結；/travel 使用）
 ├─ locales/                          zh-TW.json、en.json
 ├─ app/                              Nuxt 4 預設的程式碼目錄
-│  ├─ components/                    Nav、Footer、ServiceCard、StatusBubble、ProjectCard、ProjectIndex、ProjectDetail、BlogIndex、TravelFootprint…
+│  ├─ components/                    Nav、Footer、ServiceCard、ServiceDialog、StatusBubble、ProjectCard、ProjectIndex、ProjectDetail、BlogIndex、TravelFootprint…
 │  ├─ composables/                   useMailto、useTheme、useAnalytics、useBlogIndex、useProjectIndex…
 │  ├─ utils/                         純函式（blog.ts、project.ts…，Vitest 測試）
 │  ├─ e2e/                           E2E 測試頁（只在 E2E 建置加入，如 ProjectsVariant.vue）
@@ -81,7 +81,7 @@ hannahtw/
 | 項目 | 選擇 | 理由 |
 |---|---|---|
 | 框架 | Nuxt（SSG 模式） | 與日常 Vue 技術棧一致，SEO 友善 |
-| 內容 | Nuxt Content（Markdown／YAML） | 用 Git 管理文章、專案與經歷資料，不需後台 |
+| 內容 | Nuxt Content（Markdown／YAML） | 用 Git 管理文章、作品與關於我的資料，不需後台 |
 | 樣式 | Tailwind CSS | 與工作技術棧一致，方便做深淺色主題 |
 | 多語系 | @nuxtjs/i18n | 路由前綴與 hreflang 自動處理 |
 | 分析 | PostHog（同意後才用 Cookie） | 內建跳出率等網站分析，也能追蹤自訂事件；同意 Cookie 後可記錄地理位置 |
@@ -135,8 +135,9 @@ PostHog 以 `cookieless_mode: "on_reject"` 初始化：訪客同意前不寫入 
 
 | 事件 | 觸發時機 | 屬性 |
 |---|---|---|
-| `email_click` | 點擊頁尾、服務卡片或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
-| `career_form_click` | 點擊職涯諮詢卡片 | `source`（home、about） |
+| `service_open` | 點服務卡片打開服務視窗 | `source`（home、about）、`topic`（卡片 `id`） |
+| `email_click` | 點擊頁尾、服務視窗的「寫信給我」或關於我頭部的 Email 連結 | `source`（footer、service_card、about）、`topic`（卡片 `id`，中英文版相同） |
+| `career_form_click` | 點擊職涯諮詢視窗的「填表預約」 | `source`（home、about） |
 | 首頁跳出率 | 不必自訂事件 | 由 PostHog 網站分析從自動收集的瀏覽資料計算 |
 
 事件名稱一律用小寫英文加底線，屬性不放姓名、Email 等可識別個人的資料。

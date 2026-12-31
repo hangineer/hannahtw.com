@@ -100,7 +100,7 @@ description: "Task list for 002 首頁"
 - [X] T033 [P] [US1] 002-AC4：`page.emulateMedia({ reducedMotion: 'reduce' })` 後開 `/`，`data-rotating="false"`，`clock.runFor(12000)` 後仍是第一筆
 - [X] T034 [P] [US1] 002-AC5：讀 `tests/fixtures/data/now.yml`，用 `pickNowItems` 算出第一筆，斷言建置輸出的 `/` HTML（`page.request.get('/')`，不執行 JS）中泡泡文字等於該筆的 `text.zh`，證明內容來自資料檔
 - [X] T035 [P] [US1] 002-AC11：泡泡所有輪播項目（`runFor` 走完一輪）都不包含 fixtures 中較舊那筆 reading 的書名
-- [X] T036 [P] [US1] 002-AC12：`/__e2e/home/now-single` 泡泡 `data-count="1"`、`data-rotating="false"`，`runFor(8000)` 文字不變；`/__e2e/home/now-empty` 沒有 `[data-testid=status-bubble]`，但 `[data-testid=avatar-ring]` 存在
+- [X] ~~T036 [P] [US1] 002-AC12：`/__e2e/home/now-single` 泡泡 `data-count="1"`、`data-rotating="false"`，`runFor(8000)` 文字不變；`/__e2e/home/now-empty` 沒有 `[data-testid=status-bubble]`，但 `[data-testid=avatar-ring]` 存在~~（2026-12-31 隨 AC12 作廢刪除）
 
 ### Implementation for User Story 1
 
@@ -110,7 +110,7 @@ description: "Task list for 002 首頁"
 - [X] T040 [US1] 改寫 `app/pages/index.vue`：移除暫時內容；`definePageMeta({ contentSources: ['data/profile.yml', 'data/now.yml', 'data/services.yml', 'data/travel.yml', 'content/{locale}/blog/'] })`；用 `useNow()` + `pickNowItems` 取得泡泡資料並放入 `HomeIntro`
 - [X] T041 [US1] 建立 `app/e2e/HomeVariant.vue`：依路由參數 `variant` 渲染 `HomeIntro`（`now-single` 傳 1 筆、`now-empty` 傳空陣列）或 `LatestPosts`（`posts-empty` 傳空陣列，US2 完成後才接上），資料寫死在檔案內
 
-**Checkpoint**: T030～T036 通過；在 375 × 667 手動確認第一個畫面（quickstart §4）；`pnpm lhci` 首頁仍在 JS 預算內
+**Checkpoint**: T030～T036 通過；在 375 × 667 手動確認第一個畫面（quickstart §4）；`pnpm lhci` 首頁仍在 JS 預算內~~（2026-12-31 隨 AC12 作廢刪除）
 
 ---
 
@@ -214,16 +214,6 @@ description: "Task list for 002 首頁"
 - 測試 → 資料／函式 → 元件 → 放進 `index.vue`
 - 標 [P] 的任務檔案不同，可平行；E2E 測試雖然都在 `tests/e2e/002-home.spec.ts`，但各自是獨立的 `test()`，可以分開寫完再合併
 
-## Parallel Example
-
-```text
-# Foundational：T006、T007 先寫測試；T011～T015 資料檔同時進行；T017、T018 → T019、T020 同時；T021、T023、T024、T025 同時
-# US1：T030～T036 同時寫；T037 → T038 → T040；T039、T041 可和 T037 同時
-# US2：T042、T043 同時；T044 → T045、T046 同時 → T047 → T048 → T049
-# US3：T050～T055 同時；T056 和 T057 同時 → T058 → T059
-# US4：T060 → T062
-```
-
 ## Implementation Strategy
 
 ### MVP First（只做 US1）
@@ -242,3 +232,87 @@ description: "Task list for 002 首頁"
 6. Polish → 無障礙、Lighthouse、quickstart 全過，002 完成
 
 `pnpm spec:status` 會依 `tasks.md` 的勾選數顯示 002 的進度。
+
+---
+
+# 2026-12-30 改版：服務視窗與「關於我 →」
+
+**依據**：spec Clarifications Session 2026-12-30、FR-2、FR-10～FR-15c、002-AC1、AC2、AC7、AC8、AC13～AC18；research R10～R16；contracts §2、§4、§5。上面 T001～T070 是初版，已全部完成，不重做。
+
+| 標籤 | 內容 | 對應 |
+|---|---|---|
+| US5 | 服務視窗：看細節與實績，再決定要不要聯絡 | 故事 3；FR-10～FR-15c；002-AC7、AC8、AC13～AC18 |
+| US6 | 首頁「關於我 →」 | FR-2；002-AC1、AC2；research R16 |
+
+## Phase 8: Setup（JS 基準）
+
+- [X] T071 跑 `pnpm generate && pnpm lhci`，把 `/`、`/about` 目前的 `resource-summary:script:size` 寫進 `specs/002-home/research.md` R11 的「現況」下方，當作比較基準
+
+## Phase 9: Foundational（`services.yml` 新欄位）
+
+**⚠️ US5 的視窗內容依賴這一段。**
+
+- [X] T072 [P] 在 `tests/unit/siteData.test.ts` 的 `validateServices` 區塊先寫會失敗的測試：`details` 少於 2 點或多於 5 點、單點超過字數、`proofs` 超過 5 點、`proofs[i].text` 缺語系或超過字數、`proofs[i].url` 不是 `https://` 都報錯，錯誤訊息含 `data/services.yml [i].details` 或 `[i].proofs[j].url`；沒有 `proofs` 欄位不報錯（data-model.md `Service.details`、`Service.proofs`、`Proof.text`、`Proof.url`）
+- [X] T073 在 `modules/site-data.ts` 的 `Service` 型別加 `details: Localized[]`、`proofs?: Proof[]`，新增 `Proof` 型別；`validateServices()` 依 data-model.md `Service.details`、`Service.proofs`、`Proof.text`、`Proof.url` 加檢查，讓 T072 通過
+- [X] T074 在 `data/services.yml` 每張卡片加佔位的 `details`（2 點）與 `proofs`（1 點，`speaking-hosting` 那點附一個 `https://` 連結），檔頭註解寫「details、proofs 待 Hannah 提供」；`pnpm generate` 通過
+- [X] T075 [P] 在 `locales/zh-TW.json`、`locales/en.json` 加 `services.dialog.details`、`services.dialog.proofs`、`services.dialog.email`、`services.dialog.form`、`services.dialog.close`（文案見 data-model.md「介面文案」）
+
+## Phase 10: User Story 5 - 服務視窗（Priority: P1）🎯
+
+**Goal**：點服務卡片開視窗，看說明、服務內容、經驗與實績，再從視窗底部聯絡。
+
+**Independent Test**：002-AC7、AC8、AC13～AC18 與 003-AC4 通過；`/` 的 JS 仍符合 Lighthouse CI 斷言。
+
+### 測試（先寫、先確認失敗）
+
+- [X] T076 [US5] 在 `tests/e2e/helpers.ts` 加 `openServiceDialog(page, id)`：先 `gotoHydrated`（app 本體已 hydrate，服務區塊是延遲 hydrate，不在這個判斷裡），再點 `[data-service-id="<id>"]`，等 `[data-testid="service-dialog"]` 可見後回傳；T077～T082 開視窗一律用它，不自己等服務區塊 hydrate（research R11）
+- [X] T076a [P] [US5] 在 `tests/e2e/002-home.spec.ts` 改寫 `002-AC7`、`002-AC8`、`002-AC13`：先點卡片開視窗，再點 `[data-testid="service-cta"]`；斷言 mailto `href`、表單新分頁與 `rel="noopener"`、`email_click`／`career_form_click` 事件（helpers 的 `hannahtw:track` 紀錄）
+- [X] T077 [P] [US5] 在 `tests/e2e/002-home.spec.ts` 加 `002-AC14`：每張卡片點開後 `[data-testid="service-dialog"]` 的 `data-service-id` 正確、標題是卡片名稱、內容順序依 contracts §4、送出一次 `service_open`（`source: "home"`）、只點卡片時沒有新分頁也沒有 `email_click`
+- [X] T078 [P] [US5] 在 `tests/e2e/002-home.spec.ts` 加 `002-AC15`：1280 × 800 時左右、上下留白差 ≤ 1 px；375 × 667 時下緣距底部 0、寬度等於視窗寬、高度 ≤ 567 px；用 `/__e2e/home/services-long`（T084）確認內容區可捲、捲到底時 `service-cta` 仍在畫面內
+- [X] T079 [P] [US5] 在 `tests/e2e/002-home.spec.ts` 加 `002-AC16`：Esc、× 、點背景各關一次，焦點回到觸發的卡片；開著時連按 Tab 焦點都在視窗內；開著時 `mouse.wheel` 後 `window.scrollY` 不變；點聯絡按鈕後視窗仍開著（FR-15b）
+- [X] T080 [P] [US5] 在 `tests/e2e/002-home.spec.ts` 加 `002-AC17`：`/__e2e/home/services-no-proofs`（T084）沒有「經驗與實績」小標與 `[data-testid="service-proofs"]`；首頁 `speaking-hosting` 的 proof 連結 `target="_blank"`、`rel="noopener"`、含「（在新分頁開啟）」
+- [X] T081 [P] [US5] 在 `tests/e2e/002-home.spec.ts` 加 `002-AC18`：`emulateMedia({ reducedMotion: "reduce" })` 後開視窗，視窗元素的 `transition-duration`、`animation-duration` 計算值為 `0s`
+- [X] T082 [P] [US5] 在 `tests/e2e/003-about.spec.ts` 改寫 `003-AC4`：先開視窗再點聯絡按鈕；`service_open`、`career_form_click` 的 `source` 是 `about`
+
+### 實作
+
+- [X] T083 [US5] 新增 `app/components/ServiceDialog.vue`（contracts §4「服務視窗」）：Reka `DialogRoot`／`DialogPortal`／`DialogOverlay`／`DialogContent`／`DialogTitle`／`DialogDescription`／`DialogClose`；props `service`、`source`、`v-model:open`；內容依 FR-15a（`details`、`proofs` 用 `ExternalLink`，0 筆時不輸出小標與清單）；聯絡按鈕用 `serviceHref()`（`app/utils/service.ts`，不改），mailto 送 `email_click`、表單送 `career_form_click`，加 `ph-sensitive`；flex 直排、只有中間內容區捲動；< 768 px 抽屜（`max-h-[85dvh]`、貼底、上方圓角）、≥ 768 px 置中 `max-w-lg`；`motion-safe:` 動畫開 200 ms、關 150 ms（research R13）；開啟時送 `service_open`
+- [X] T084 [US5] 在 `modules/e2e-fixtures.ts` 的 `home` 加 `services-no-proofs`、`services-long`；`app/e2e/HomeVariant.vue` 這兩個 variant 直接渲染開著的 `ServiceDialog`，資料分別是沒有 `proofs` 的卡片、`details` 與 `proofs` 各 5 點且文字較長的卡片
+- [X] T085 [US5] 改 `app/components/ServiceCard.vue`：整張改成 `<button type="button" aria-haspopup="dialog" :data-service-id>`，emit `open`；移除 `href`、`ExternalLink`、`track()`、`ph-sensitive` 與 `source` prop（contracts §6，research R10）；hover 樣式不變
+- [X] T086 [US5] 改 `app/components/ServicesSection.vue`：記住目前選到的服務與開關狀態，接 ServiceCard 的 `open`；放一個 `<LazyServiceDialog>`，`v-if` 在第一次開啟後才成立
+- [X] T087 [US5] 在 `app/pages/index.vue`、`app/pages/about.vue` 改成 `<LazyServicesSection hydrate-on-interaction …>`（props 不變，research R11）。`about.vue` 只改這一行；003 tasks 重排 `about.vue` 時必須在這個任務之後，並保留這個寫法
+- [X] T088 [US5] 跑 `pnpm test:e2e -g "002-AC(7|8|1[3-8])|003-AC4"` 全部通過；跑 `pnpm generate && pnpm lhci`，把 `/`、`/about` 的 JS 寫進 research R11；超過斷言或第一下點擊沒開視窗時改走 R11 的備案並回報
+
+## Phase 11: User Story 6 - 首頁「關於我 →」（Priority: P2）
+
+**Goal**：首頁的經歷連結改成關於我。
+
+**Independent Test**：002-AC1、AC2 通過。
+
+- [X] T089 [P] [US6] 在 `tests/e2e/002-home.spec.ts` 改寫 `002-AC1`（第一個畫面內有「關於我」連結）與 `002-AC2`（點「關於我」到 `/about`，`/en` 到 `/en/about`）
+- [X] T090 [US6] 改 `app/components/HomeIntro.vue`：`NuxtLinkLocale to="/about"`，文案 `home.intro.about`；`locales/zh-TW.json`、`en.json` 新增 `home.intro.about`（「關於我 →」／「About →」）。**不刪** `home.intro.resume`：`about.vue` 頭部還在用，由 003 tasks 移除頭部連結時一起刪
+
+## Phase 12: Polish
+
+- [X] T091 [P] 在 `tests/e2e/a11y.spec.ts` 加一個情境：首頁打開「講者與主持」視窗後跑 axe，深色、淺色各一次，0 個 critical 或 serious
+- [X] T092 [P] 更新 `docs/tech-spec.md`：元件清單加 `ServiceDialog`；第 7 節事件表加 `service_open`
+- [ ] T093 依 `specs/002-home/quickstart.md` 跑 §1 資料驗證（新增的 `details`、`proofs` 兩列）、§4 手動檢查（服務視窗、關閉、減少動態）、§5 事件
+- [X] T094 列出待 Hannah 提供的內容並回報：每張卡片的 `details`、`proofs` 真實文字（含英文）
+
+## Dependencies（2026-12-30 改版）
+
+- T071 → T072～T075（Foundational）→ US5、US6
+- US5：T076 → T076a～T082 先寫 → T083、T084 → T085 → T086 → T087 → T088
+- US6 只依賴 Foundational 的 locales（T075 之後可做），和 US5 獨立；`home.intro.resume` 由 003 tasks 刪除
+- 003 tasks 依賴 T085～T087（003-AC4 用到服務視窗；`about.vue` 的改動排在 T087 之後）
+- Polish 依賴 US5、US6
+
+## Implementation Strategy（2026-12-30 改版）
+
+1. T071 先記下 JS 基準。
+2. Foundational → US5（MVP：服務視窗可用、JS 沒爆）→ **停下來驗證** 002-AC7、AC8、AC13～AC18、003-AC4 與 LHCI。
+3. US6 → Polish。
+
+## Phase 13: Convergence
+
+- [X] T095 讓 `tests/e2e/a11y.spec.ts` 的首頁掃描穩定：axe 前等 StatusBubble 淡入淡出結束（`getAnimations()` 全部 `finished`），避免量到半透明文字而偶發 `color-contrast: .bubble-text` per Constitution II (partial)

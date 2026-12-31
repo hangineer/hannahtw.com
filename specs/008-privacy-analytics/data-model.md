@@ -40,6 +40,8 @@
 |---|---|---|
 | `email_click` | `source` | `footer`、`service_card`、`about` |
 | | `topic` | 服務卡片 `id`（只有 `service_card` 才有） |
+| `service_open` | `source` | `home`、`about` |
+| | `topic` | 服務卡片 `id` |
 | `career_form_click` | `source` | `home`、`about` |
 | `$pageview`、`$pageleave` | PostHog 內建 | |
 | `$autocapture` | PostHog 內建（只有點擊） | Email 字串一律換成 `[email]`（`scrubEmails()`） |

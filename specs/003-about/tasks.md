@@ -287,13 +287,13 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 ## Phase 11: User Story 6 - 專業技術（Priority: P2）
 
-**Goal**: 「專業技術」條列「**類別**：技術清單」，資料來自 `data/skills.yml`，3～6 項。
+**Goal**: 「專業技術」條列「**類別**：技術清單」，資料來自 `data/skills.yml`，至少 1 項（2026-12-31 由 3～6 項放寬）。
 
 **Independent Test**: `/about` 的 `#skills-title` 區塊項目數與順序和 fixture 相同，類別是 `<strong>`；英文版用 `, ` 連接。
 
 ### Tests for User Story 6 ⚠️
 
-- [X] T068 [P] [US6] 在 `tests/unit/siteData.test.ts` 寫 `validateSkills` 測試：涵蓋 data-model.md `Skill.label`（Localized、長度）、`Skill.items`（字串或 Localized、1～12 個、每個長度上限）與檔案層級的 3～6 筆；錯誤訊息含 `data/skills.yml` 與索引
+- [X] T068 [P] [US6] 在 `tests/unit/siteData.test.ts` 寫 `validateSkills` 測試：涵蓋 data-model.md `Skill.label`（Localized、長度）、`Skill.items`（字串或 Localized、1～12 個、每個長度上限）與檔案層級的至少 1 筆；錯誤訊息含 `data/skills.yml` 與索引
 - [X] T069 [P] [US6] 在 `tests/e2e/003-about.spec.ts` 寫 `003-AC8`：讀 fixture `skills.yml` 比對項目數、順序、`<strong>` 類別；中文用「、」、英文用 `, ` 連接
 
 ### Implementation for User Story 6
@@ -393,23 +393,6 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 
 測試 → 資料／函式 → 元件 → 放進 `about.vue` → 測試頁
 
-## Parallel Example
-
-```text
-# Setup：T001、T002、T003 同時
-# Foundational：T004 → T005 → T006 → T007；T008、T009、T010 在 T005 後同時；T011、T013 同時；T012 在 T007 後
-# US1：T014～T017 同時寫；T019 與 T020、T021 同時 → T023 → T024
-# US3：T035 → T036 → T037
-# US4：T038～T042 同時；T043 與 T044 同時 → T045 → T046 → T047
-# Polish：T048、T049、T050 同時 → T051 → T052 → T053
-# Phase 9：T058、T060、T061 同時
-# US5：T063、T064、T065 同時 → T066 → T067
-# US6：T068、T069 同時；T070 → T071、T072 同時 → T073 → T074
-# US7：T075、T076、T077 同時；T078 → T079、T080、T081 同時 → T082 → T083
-# US8：T084、T085、T086 同時；T087 → T088、T089、T090 同時 → T091 → T092
-# Polish：T093、T094 同時 → T095 → T096 → T097
-```
-
 ## Implementation Strategy
 
 ### MVP First（只做 US1）
@@ -432,3 +415,103 @@ FR-10（版面）分散在各故事的元件裡，由 Polish 階段的手動檢�
 10. Polish → 區塊順序、無障礙、Lighthouse、quickstart 全過，003 完成
 
 `pnpm spec:status` 會依 `tasks.md` 的勾選數顯示 003 的進度。
+
+---
+
+# 2026-12-30 改版：併入經歷頁
+
+**依據**：spec Clarifications Session 2026-12-30、FR-1、FR-1a、FR-2～FR-2b、FR-7～FR-7b、FR-8、FR-10、FR-11；003-AC1、AC3、AC4、AC12～AC16（AC2、AC6 作廢）；research R14～R21；contracts §1、§3、§6a、§7、§9。上面 T001～T097 是初版，已全部完成，不重做。
+
+**前置**：002 tasks 的 T085～T087（服務卡片改按鈕、ServicesSection 延遲 hydrate）。本段改 `app/pages/about.vue` 的任務一律排在 002 T087 之後，並保留 `<LazyServicesSection hydrate-on-visible>` 的寫法。
+
+| 標籤 | 內容 | 對應 |
+|---|---|---|
+| US9 | 經歷併入關於我：工作經歷、社群與證照 | 故事 2；FR-2～FR-2b、FR-7～FR-7b；003-AC3、AC12、AC15 |
+| US10 | 精簡頁面：拿掉近況、最新文章、「經歷 →」；區塊順序與錨點 | 故事 1、2；FR-1、FR-11；003-AC1、AC14、AC16 |
+| US11 | 移除 `/resume` | FR-10；003-AC13；001 FR-2、001-AC1、AC8；007 FR-2 |
+
+## Phase 15: Foundational（`resume.yml` 與文案）
+
+**⚠️ US9～US11 都依賴這一段。**
+
+- [X] T098 [P] 在 `tests/unit/siteData.test.ts` 的 `validateResume` 區塊先寫會失敗的測試：有 `years` 或 `title` 時各報一筆「已移除，請刪除這個欄位」（research R18）；刪掉舊的 `years`、`title` 正向測試
+- [X] T099 改 `modules/site-data.ts` 的 `validateResume()`：`years`、`title` 出現時報 `data/resume.yml years：已移除，請刪除這個欄位`（`title` 同理），不再要求必填；`Resume` 型別拿掉這兩個欄位。其他欄位沿用現有檢查，對照 data-model.md `Resume.work`、`Resume.writing`、`Resume.volunteer`、`Resume.certifications`、`WorkItem.company`、`WorkItem.role`、`WorkItem.start`、`WorkItem.end`、`WorkItem.highlights`、`VolunteerItem.name`、`VolunteerItem.role`、`VolunteerItem.years`、`VolunteerItem.note`、`CertificationItem.name`、`CertificationItem.issuer`、`CertificationItem.date`、`CertificationItem.url` 確認規則一致（不一致時以 data-model 為準修正並補測試）；讓 T098 通過
+- [X] T100 [P] `data/resume.yml` 與 `tests/fixtures/data/resume.yml` 刪掉 `years`、`title`；fixture 補一筆志工 `years: [2021, 2023, 2024, 2025]`（003-AC15）；改檔頭註解（不再提 006 經歷頁）
+- [X] T101 [P] 在 `tests/unit/resume.test.ts` 先寫 `formatVolunteerYears` 會失敗的測試：`[2021, 2023, 2024, 2025]` → `2023–2025、2021`／`2023–2025, 2021`；`[2024]` → `2024`；`[2025, 2024]` → `2024–2025`；未排序的輸入結果相同（data-model.md「年份顯示」）
+- [X] T102 改 `app/utils/resume.ts` 的 `formatVolunteerYears`：連續年份合併成「最小–最大」（en dash），各段由新到舊，用「、」／`, ` 連接；讓 T101 通過
+- [X] T103 [P] 改 `locales/zh-TW.json`、`locales/en.json`（data-model.md「介面文案」）：新增 `about.work.title`、`about.work.present`、`about.community.title`、`about.community.volunteerOnly`、`about.community.certificationsOnly`、`about.community.verify`；`about.services.subtitle` 改成「點卡片看細節，歡迎聯繫！」與英文對應句。這一步先不刪舊鍵（`resume.*` 等在 T121 刪）
+
+## Phase 16: User Story 9 - 經歷併入關於我（Priority: P1）🎯 MVP
+
+**Goal**：在關於我看得到工作經歷時間軸、社群與證照。
+
+**Independent Test**：003-AC3、AC12、AC15 通過。
+
+### 測試（先寫、先確認失敗）
+
+- [X] T104 [P] [US9] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC3`：從 `006-resume.spec.ts` 的 `006-AC1` 搬過來改成 `/about`、`/en/about`；`[data-testid="work-item"]` 依 `start` 新到舊、每筆 2～5 點、沒有 `end` 的那筆 `data-current="true"` 且顯示「至今」／`Present`；年月 `2023/04`／`Apr 2023`；最後一筆沒有往下的直線（FR-2a）
+- [X] T105 [P] [US9] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC12`：`/about` 的 `#community-title` 是「社群與證照」，下面依序 H3「社群志工」、`volunteer-list`、H3「證照」、`certification-list`，各自新到舊，證照驗證連結新分頁 + `rel="noopener"`（搬自 `006-FR5`、`006-FR5a`）；`/__e2e/about/community-volunteer-only` 標題「社群志工」、沒有 H3；`/__e2e/about/community-empty` 沒有區塊
+- [X] T106 [P] [US9] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC15`：fixture 那筆志工中文顯示「2023–2025、2021」、英文「2023–2025, 2021」
+
+### 實作
+
+- [X] T107 [US9] 在 `app/pages/about.vue` 故事之後加工作經歷 `<section id="experience" aria-labelledby="work-title">`：template 從 `app/pages/resume.vue` 搬過來（contracts §3），`wide:` 全部改成 `md:`，文案改用 `about.work.*`；用 `sortWork`、`formatYearMonth`
+- [X] T108 [US9] 新增 `app/components/CommunityList.vue`（contracts §6a，research R14），放進 `app/pages/about.vue` 寫作之後，外層 `<section id="community" aria-labelledby="community-title">`：依 FR-7b 決定 H2 文案與是否輸出 H3；用 `sortVolunteer`、`sortCertifications`、`formatVolunteerYears`、`formatYearMonth`、`ExternalLink`；兩邊都 0 筆時不輸出
+- [X] T109 [US9] 在 `modules/e2e-fixtures.ts` 的 `about` 加 `community-volunteer-only`、`community-empty`；`app/e2e/AboutVariant.vue` 對應這兩個 variant，用 T108 的 `CommunityList` 搭配 fixture 資料
+- [X] T110 [US9] 跑 `pnpm test:unit` 與 `pnpm test:e2e -g "003-AC(3|12|15)"` 全部通過
+
+## Phase 17: User Story 10 - 精簡頁面、區塊順序與錨點（Priority: P2）
+
+**Goal**：頭部只剩三個連結；區塊依新順序；每個區塊有可分享的錨點。
+
+**Independent Test**：003-AC1、AC14、AC16 通過。
+
+### 測試（先寫、先確認失敗）
+
+- [X] T111 [P] [US10] 在 `tests/e2e/003-about.spec.ts` 改寫 `003-AC1`：頭部只有 GitHub、LinkedIn、Email 三個連結，沒有連到 `/resume` 的連結；刪掉「英文版『經歷 →』連到 /en/resume」那個測試
+- [X] T112 [P] [US10] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC14`，並把檔尾「003 頁面結構」測試的區塊順序改成 contracts §1（`about-intro-title`、`work-title`、`skills-title`、`projects-title`、`talks-title`、`writing-title`、`community-title`、`services-title`）；斷言沒有 `now-title`、`posts-title`
+- [X] T113 [P] [US10] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC16`：開 `/about#experience`、`/en/about#talks`，該區塊 H2 的 `boundingBox().y` 大於等於導覽列高度且小於視窗高度
+- [X] T114 [P] [US10] 刪掉 `tests/e2e/003-about.spec.ts` 的 `003-AC2`、`003-AC6`、`003-FR3`（最新文章）測試
+
+### 實作
+
+- [X] T115 [US10] 改 `app/pages/about.vue`：刪頭部「經歷 →」、`<NowList>`、`<LatestPosts>` 與對應的 `useNow`／`pickNowItems`／`useLatestPosts`；區塊依 contracts §1 排序；各 `<section>` 加 FR-11 的 `id`（共用元件的 `id` 用外層包裝或 prop 傳入，contracts §1「錨點」）；`contentSources` 改成 FR-10 的清單
+- [X] T116 [US10] 錨點不被導覽列蓋住：在 `assets/css/base.css` 給 `main section[id]` 加 `scroll-margin-top`，值用導覽列高度的 token 或變數（不寫死數字；沒有變數就在 `tokens.css` 新增並同步 Figma Variables，憲章 IV）
+- [X] T117 [US10] 刪 `app/components/NowList.vue`、`app/utils/now.ts` 的 `formatNowMonth`、`tests/unit/nowMonth.test.ts`；`modules/e2e-fixtures.ts` 與 `AboutVariant.vue` 刪 `now-no-learning`、`now-empty`；刪 `about.now.title` 文案
+- [X] T118 [US10] 跑 `pnpm test:e2e -g "003-"` 全部通過
+
+## Phase 18: User Story 11 - 移除 `/resume`（Priority: P3）
+
+**Goal**：網站沒有經歷頁，導覽列四個連結。
+
+**Independent Test**：003-AC13、001-AC1、001-AC8、007-AC1 通過。
+
+- [X] T119 [P] [US11] 在 `tests/e2e/003-about.spec.ts` 加 `003-AC13`：`/resume`、`/en/resume` 回應 404，導覽列沒有「經歷」
+- [X] T120 [P] [US11] 改其他功能的測試：`tests/e2e/001-site-shell.spec.ts`（001-AC1、AC2 四個連結；001-AC8 改用 `/travel` 與 `data/travel.yml`）、`tests/unit/lastUpdated.test.ts`（同 001-AC8）、`tests/unit/useNavState.test.ts`（沒有 `resume`）、`tests/e2e/007-i18n.spec.ts`（007-AC1 改 `/about`；hreflang 清單拿掉 `/resume`）、`tests/e2e/a11y.spec.ts`（掃描清單拿掉 `/resume`）
+- [X] T121 [US11] 刪 `app/pages/resume.vue`、`tests/e2e/006-resume.spec.ts`；`app/utils/navState.ts` 拿掉 `resume`；`locales/*.json` 刪 `nav.resume`、`home.intro.resume`、`resume.*`（確認 002 T090 已把首頁改用 `home.intro.about`）；`assets/css/tokens.css` 刪 `@custom-variant wide`（先 grep 確認沒有其他地方用 `wide:`）；保留 `base.css` 的 `[data-print-hide]` 與 `tokens.css` 的列印配色（research R17）
+- [X] T122 [US11] 跑 `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm test:e2e` 全部通過；`pnpm generate` 後 `.output/public/resume` 不存在
+
+## Phase 19: Polish
+
+- [X] T123 [P] 跑 `pnpm generate && pnpm lhci`，`/about`、`/en/about` 四項 ≥ 95，把 JS bytes 寫進 research R21
+- [X] T124 [P] axe：`tests/e2e/a11y.spec.ts` 的 `/about` 深淺兩色 0 個 critical 或 serious；在 `tests/e2e/focus.spec.ts` 加一個測試：只用 Tab 從 `/about` 頂端走到頁尾，焦點順序依畫面順序、每個焦點都看得見（補 006-AC4 刪掉後的空缺，憲章 II）
+- [X] T125 [P] 更新 `docs/tech-spec.md`：頁面清單拿掉 `/resume`、目錄樹拿掉 `resume.vue`、`NowList.vue`，加 `CommunityList.vue`
+- [ ] T126 依 `specs/003-about/quickstart.md` 跑 §1 建置時檢查（含 `work`、`years` 三列）、§4 手動檢查（時間軸、服務視窗、英文版）
+- [X] T127 列出待 Hannah 提供的內容並回報：`about.md` 故事改寫（只寫動機與意義）、`resume.yml` 的真實 `work`、`volunteer`、`certifications`（含英文）；提醒工作成果要遵守憲章 VII 與 FR-2b：不寫內部系統名稱、架構細節、數據或程式碼
+
+## Dependencies（2026-12-30 改版）
+
+- 002 T085～T087 → 本段所有改 `about.vue` 的任務
+- Foundational T098～T103 → US9、US10、US11
+- US9（T104～T110）→ US10（T115 要重排 US9 加進來的區塊）→ US11（T121 刪舊文案，要等 about 不再用）
+- Polish 依賴全部完成
+
+## Implementation Strategy（2026-12-30 改版）
+
+1. 先完成 002 T085～T087。
+2. Foundational → US9（MVP：關於我看得到經歷）→ **停下來驗證** 003-AC3、AC12、AC15。
+3. US10 → US11（刪 `/resume` 放最後，之前經歷頁仍可對照）→ Polish。
+
+## Phase 20: Convergence
+
+- [X] T128 把還指向已取代的 006 的測試名稱與註解改成 003 編號：`tests/unit/resume.test.ts`（006 FR-3、006-AC1、006 FR-5、006 FR-5a → 003 FR-2、003-AC3、003 FR-7a、003 FR-7）、`app/utils/about.ts`（「006 經歷頁共用」）、`modules/site-data.ts:95` 的註解；`tests/unit/printTokens.test.ts` 改註明依 003 research R17 保留的全站列印規則 per Constitution V (partial)
