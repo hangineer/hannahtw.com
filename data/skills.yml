@@ -1,28 +1,25 @@
 # 關於我的「技術專長」（specs/003-about/data-model.md「Skill」）
 # 至少 1 項，依檔案順序顯示。items 中英相同時寫字串；不同時寫 { zh, en }
 - label:
-    zh: Vue / Nuxt
-    en: Vue / Nuxt
-  items: [Vue 3, Nuxt 4, Nuxt Content, VueUse]
+    zh: 前端
+    en: Front-end
+  items: [JavaScript, TypeScript, Vue, Nuxt, React, Next.js, SCSS, Tailwind CSS, Storybook, i18n]
 - label:
-    zh: TypeScript
-    en: TypeScript
-  items:
-    - zh: 型別設計
-      en: Type design
-    - Zod
+    zh: 後端
+    en: Back-end
+  items: [PostgreSQL, Drizzle ORM, Turso (libSQL), Auth.js]
 - label:
-    zh: 無障礙與效能
-    en: Accessibility & performance
-  items:
-    - WCAG 2.2
-    - Lighthouse
-    - zh: SEO 與預渲染
-      en: SEO & prerendering
+    zh: AI 輔助開發
+    en: AI-assisted development
+  items: [AI coding agents (Claude Code), MCP, agent skills]
 - label:
-    zh: 工程實務
-    en: Engineering practice
-  items: [Tailwind CSS, Playwright, Vitest, ESLint]
+    zh: 測試工具
+    en: Testing tools
+  items: [Vitest, Cypress, Playwright, Lighthouse]
+- label:
+    zh: DevOps 與自動化
+    en: DevOps and automation
+  items: [GitLab CI/CD, GitHub Actions, Docker, Google Cloud, Shell script]
 
 ## 工作經歷
 

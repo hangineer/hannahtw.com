@@ -2,15 +2,15 @@
 # 範例作品：用來在 pnpm dev 預覽作品列表與詳細頁。作品沒有 draft 欄位，正式建置也會輸出；上線前請改成真的作品或刪掉
 # （連同 content/en/projects/example-site.md 與 public/images/projects/example-site.{avif,webp,jpg}）
 title: 個人網站 hannahtw.com
-summary: 用 Nuxt 4 打造的中英雙語個人網站，從規格開始寫，兼顧無障礙與效能。
+summary: 用 Nuxt 4 打造的中英雙語個人網站，使用 SDD 開發，兼顧無障礙與效能。
 cover: /images/projects/example-site
-coverAlt: 抽象插圖：深藍底上兩張疊在一起的卡片，代表網站的頁面
+coverAlt: hannahtw.com 首頁截圖：深藍底，有 Hannah 的大頭照、自我介紹與導覽列
 category: [design]
 tech: [nuxt, vue, a11y]
 period: 2026-11 – 至今
 role: 設計、開發與內容
 featured: true
-order: 1
+order: 2
 links:
   - label: 網站
     url: https://hannahtw.com

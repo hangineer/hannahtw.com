@@ -16,3 +16,15 @@
   name:
     zh: 職涯
     en: Career
+- id: react
+  name:
+    zh: React
+    en: React
+- id: nextjs
+  name:
+    zh: Next.js
+    en: Next.js
+- id: typescript
+  name:
+    zh: TypeScript
+    en: TypeScript

@@ -1,16 +1,16 @@
 ---
 # Example project for previewing the project list and detail page in pnpm dev. Projects have no draft field, so this also ships in production builds;
-# replace it with a real project or delete it before launch (along with content/zh/projects/example-site.md and public/images/projects/example-site.{avif,webp,jpg})
+# replace it with a real project or delete it before launch (along with content/zh/projects/example-site.md and public/images/projects/example-site{,-en}.{webp,jpg})
 title: Personal site hannahtw.com
-summary: A bilingual Nuxt 4 personal site, built spec-first for accessibility and speed.
-cover: /images/projects/example-site
-coverAlt: "Abstract illustration: two overlapping cards on a dark blue background, representing the site's pages"
+summary: A bilingual Nuxt 4 personal site built with spec-driven development (SDD), accessible and fast.
+cover: /images/projects/example-site-en
+coverAlt: "Screenshot of the hannahtw.com home page: a dark blue background with Hannah's photo, introduction and navigation bar"
 category: [design]
 tech: [nuxt, vue, a11y]
 period: 2026-11 – present
 role: Design, development and content
 featured: true
-order: 1
+order: 2
 links:
   - label: Website
     url: https://hannahtw.com
